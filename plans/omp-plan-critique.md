@@ -40,7 +40,7 @@ Originally checked against omp **18.22.2** and **18.18.6**; the smoke test last 
 - **Read the `continue with` slider's highlighted role** — public API: no, the slider `index` and `onChange(idx)` live in a closure inside `handlePlanApproval`, and `tiers` only lists available roles. Host prototype: yes, `extra.slider.onChange` can be wrapped.
 - **Intercept keys while `PlanReviewOverlay` is open** — public API: no, the overlay captures terminal input until `Esc`. Host prototype: yes, native arrow/Enter/mouse selection works on the injected row.
 
-Like `turn-count.ts` (`SEGMENTS` registry mutation) and `zed-plan-in-chat.ts` (`AgentSideConnection` / `AcpAgent` prototype wrappers), extensions loaded by omp receive the **host's live in-process module instances**, making `@oh-my-pi/pi-coding-agent/modes/interactive-mode` patchable without a fork.
+Like `zed-plan-in-chat.ts` (`AgentSideConnection` / `AcpAgent` prototype wrappers), extensions loaded by omp receive the **host's live in-process module instances**, making `@oh-my-pi/pi-coding-agent/modes/interactive-mode` patchable without a fork.
 
 ### 2. What the three stock Approve options actually do
 
@@ -130,6 +130,12 @@ bun omp/tests/plan-critique-smoke.ts
 ```
 
 Also check `which -a omp`: if an older `~/.local/bin/omp` exists, the test runs against it too (that is how the 18.18 string-options path gets covered).
+
+### Known issue on omp 19.2.1 (2026-11-30)
+
+The injected **Critique plan (subagent)** row vanishes once the `continue with` slider moves. The slider's `onChange` in `handlePlanApproval` calls the overlay model's `setChoices` with a freshly built list (execute, compact, keep), which replaces the options this extension injected; arrow keys then skip the row and Enter picks a stock option. Without moving the slider the row works. The smoke test fails for this reason (it presses → first). It also no longer assumes the cursor starts on "Approve and execute": it presses Down until the highlighted row is the Critique row (19.x starts elsewhere and adds a `Save` row).
+
+No clean fix from an extension: the model class (`plan-review-model.ts`, minified `xt`) is not an importable export, so the wrapper cannot re-add the row after `setChoices`. Needs an upstream hook (callback after choices change, or an extension-owned option API). Revisit then.
 
 ---
 

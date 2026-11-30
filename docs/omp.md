@@ -118,6 +118,15 @@ level (`modelRoles[role]`), post a **Critique TL;DR** via `out://`, revise the
 plan, and reopen `Plan Review` (while **Approve** options still execute on that
 slider role; design in [`plans/omp-plan-critique.md`](../plans/omp-plan-critique.md)).
 
+**Known issue (omp 19.2.1):** the Critique row disappears as soon as you move
+the `continue with` slider (←/→). omp's slider handler rebuilds the menu with
+only execute, compact and keep (`setChoices`), which drops the row the
+extension injected; the Critique row cannot be reselected until the plan review
+is reopened. Without touching the slider it works. The menu model class is not
+importable from an extension, so there is no clean fix here; it needs an
+upstream hook. `omp/tests/plan-critique-smoke.ts` fails on 19.2.1 for this
+reason (it moves the slider first), which is expected until that is fixed.
+
 **Which model plans** depends on where omp runs (probed on 18.20.2; evidence
 in [`plans/omp-plan-mode-models.md`](../plans/omp-plan-mode-models.md)):
 
@@ -280,17 +289,17 @@ statusLine:
   transparent: true
   compactThinkingLevel: true
   contextLine: percentage
-  leftSegments: [model, context_pct, cache_hit, turn_count]
+  leftSegments: [model, context_pct, cache_hit]
   rightSegments: [cwd_name, cost]
   segmentOptions:
     model: { showThinkingLevel: true }
 ```
 
-The footer isn't replaced by a stowed TypeScript port — it's
-omp's native status line configured through settings, plus extension-registered
-segments (`turn_count` and `cwd_name`, below) and a narrow wrapper around the
-native `cost` segment. Changing the layout still means editing
-`setup-settings.sh` (the forced block) and re-running it.
+The status line is OMP's native renderer, including the right-aligned `cost`
+segment. The `cwd_name` extension adds an inline segment on builds that still
+expose the old mutable registry (19.x does not, so it renders invisible).
+Changing the configured
+layout still means editing `setup-settings.sh` and re-running it.
 
 The thinking level replaces the usual model badge as a single glyph before
 the model name. Both `showThinkingLevel: true` and
@@ -301,19 +310,16 @@ version/default changes; setting the latter to `false` adds the verbose
 The context gauge uses `percentage`: its colored fill shows context use without
 the speculative-compaction and auto-compaction divider markers.
 
-The segment registry has no extension API, but it isn't sealed: the package
-root exports the live `SEGMENTS` record and segment ids are looked up there at
-render time. OMP 18.2 warns about unknown ids while loading and its `config set`
-command rejects them, so `setup-settings.sh` writes only the two segment arrays
-with the system Ruby YAML parser, under OMP's config-file lock and with an
-atomic rename. The stowed `turn-count.ts` extension registers a `turn_count`
-segment there, so `#N` (assistant messages on the active branch —
-resume/branch/tree stay accurate) plus Claude Code's context-growth bars
-(`▁▂▃▄▅▆▇█`, same algorithm as `claude/.claude/statusline-command.sh`) render
-*inside* the native status line. Without the extension the unknown id renders
-invisible; if the `SEGMENTS` export ever disappears the extension falls back
-to the `ctx.ui.setStatus` hook-status row. (`setFooter`, the whole-footer
-escape hatch, is still a no-op.) Full audit and caveats:
+Older OMP builds expose the live `SEGMENTS` record. OMP 18.2 warns about
+unknown ids while loading and its `config set` command rejects them, so
+`setup-settings.sh` writes only the two segment arrays with the system Ruby
+YAML parser, under OMP's config-file lock and with an atomic rename.
+
+There is no turn counter or context-growth bar (`#N ▁▃█`): the `turn-count.ts`
+extension that drew them was removed on 2026-11-30. omp 19.x has no extension
+API for status-line segments, and its hook-status fallback draws a separate row
+under the prompt, which looked misaligned next to the status line. Revisit if
+omp adds a custom-segment API. Background:
 [plans/omp-fork-customization.md](../plans/omp-fork-customization.md).
 
 The stowed `cwd-name.ts` registers `cwd_name` the same way, on the right
@@ -323,14 +329,13 @@ without spending status-line width on the project prefix. When omp runs inside
 an nvim sidekick terminal (`$NVIM` inherited) the factory skips registration —
 nvim already shows the project — and the configured id renders invisible.
 
-The stowed `openrouter-session-cost.ts` wraps the native `cost` renderer only
-while the primary session's active model uses OpenRouter. Its session-owned
-aggregate includes every unique OpenRouter assistant response in the primary
-transcript (including abandoned branches), default/named advisor transcripts,
-top-level and nested subagent transcripts, and advisors owned by those
-subagents. OpenRouter generation metadata remains authoritative: BYOK
-generations use `upstream_inference_cost`; other generations use `total_cost`.
-OMP's catalog estimate is never substituted.
+The stowed `openrouter-session-cost.ts` reconciles the session's OpenRouter
+spend, available in the TUI via `/openrouter-cost`. Its aggregate includes
+every unique OpenRouter assistant response in the primary transcript (including
+abandoned branches), default/named advisor transcripts, top-level and nested
+subagent transcripts, and advisors owned by those subagents. BYOK generations
+use `upstream_inference_cost`; others use `total_cost`. The command never
+substitutes OMP's estimate or adds a permanent status row.
 
 Each resolved response is stored as a hidden `openrouter-session-cost/v2` entry
 with root-session, source, full-agent-id, and advisor-slug attribution. Response
@@ -338,10 +343,10 @@ id is the accounting identity, so duplicate transcript observations count once;
 a durable v2 attribution wins on resume, otherwise a primary observation wins
 before the auxiliary tree's stable path/line order. Existing v1 entries still
 restore primary-response costs but are not rewritten solely for migration. A
-resumed session therefore paints its saved aggregate before filesystem or
-network reconciliation.
+resumed session restores its saved aggregate before filesystem or network
+reconciliation.
 
-The display is `$2.87` while settled. `$2.87 + …` means the primary agent is
+The command shows `$2.87` while settled. `$2.87 + …` means the primary agent is
 responding, the initial auxiliary scan is running, or a discovered generation
 is awaiting metadata. Advisor/subagent calls have no primary extension event,
 so they cannot be marked in flight before their finalized assistant line reaches
@@ -366,13 +371,11 @@ OpenRouter accounts cannot prove which account billed an advisor request; a
 failed lookup remains `+ ?` instead of probing arbitrary credentials. This
 repo's single configured OpenRouter key is unaffected.
 
-Subscription and other non-OpenRouter models, plus focused subagent views,
-delegate to the native renderer unchanged — including its `S0.66`-style
-subscription-equivalent spend. Returning to the primary OpenRouter view shows
-the same aggregate. Title/internal `completeSimple()` calls remain excluded, as
-does per-turn subagent attribution because child transcripts do not persist the
-spawning `parentToolCallId`. If the mutable segment export disappears, the same
-OpenRouter value falls back to the hook-status row instead of breaking startup.
+The top-right cost remains OMP's native readout for all providers, including
+subscription-equivalent spend and focused subagent views. Title/internal
+`completeSimple()` calls remain excluded from the OpenRouter total, as does
+per-turn subagent attribution because child transcripts don't persist the
+spawning `parentToolCallId`.
 
 One gap against Claude Code's own status line is accepted, not chased. **Context
 colors are baked constants** (error ≥90%, purple ≥70%, warning ≥50%, plus
@@ -494,11 +497,16 @@ replaced Gemini 4 Carbon, which scored lower on coding at a higher cost per
 task, and GPT-6.2 Astra, which trailed Neon and Opus on coding. Neon is
 verbose at `xhigh`; check current OpenRouter pricing before long runs.
 
-Three models get model-specific automatic fallback chains, seeded
-fill-in-only so later hand edits survive setup re-runs. Subscription Fable
-falls back to OpenRouter Opus 5.5 when its weekly cap is hit or the login
-fails; OpenRouter Terra and Sol fall back to their Codex subscription ids
-(unverified in the Codex catalog; omp skips a step it can't resolve):
+Every cycle model gets a model-specific automatic fallback chain. Subscription
+Fable falls back to OpenRouter Opus 5.5 when its weekly cap is hit or its login
+fails. Every OpenRouter model first tries a cross-vendor OpenRouter peer (so a
+single-provider outage is survived without touching the capped subscription),
+then ends on a direct Anthropic subscription model as the exit from an
+OpenRouter-wide failure: Opus and Neon go to Sol then Opus sub; Sonnet and
+Hydrogen go to Terra then Sonnet sub; Haiku goes to Hydrogen then Haiku sub;
+Terra and Sol go to each other, then Opus sub. Setup
+migrates earlier stock chains (including ones that pointed at unavailable Codex
+IDs) to these; it leaves custom chains alone.
 
 ```yaml
 retry:
@@ -506,11 +514,26 @@ retry:
     anthropic/claude-fable-5-2:
       - openrouter/anthropic/claude-opus-5.5:high
     openrouter/openai/gpt-6.1-terra:
-      - openai-codex/gpt-6.1-terra:high
-      - openai-codex/gpt-6.2-sol:xhigh
+      - openrouter/openai/gpt-6.2-sol:xhigh
+      - anthropic/claude-opus-5-5:high
     openrouter/openai/gpt-6.2-sol:
-      - openai-codex/gpt-6.2-sol:xhigh
-      - openai-codex/gpt-6.1-terra:high
+      - openrouter/openai/gpt-6.1-terra:high
+      - anthropic/claude-opus-5-5:high
+    openrouter/anthropic/claude-opus-5.5:
+      - openrouter/openai/gpt-6.2-sol:xhigh
+      - anthropic/claude-opus-5-5:high
+    openrouter/anthropic/claude-sonnet-5.5:
+      - openrouter/openai/gpt-6.1-terra:high
+      - anthropic/claude-sonnet-5-5:high
+    openrouter/anthropic/claude-haiku-5.5:
+      - openrouter/google/gemini-4-hydrogen:high
+      - anthropic/claude-haiku-5-5:medium
+    openrouter/google/gemini-4-neon:
+      - openrouter/openai/gpt-6.2-sol:xhigh
+      - anthropic/claude-opus-5-5:high
+    openrouter/google/gemini-4-hydrogen:
+      - openrouter/openai/gpt-6.1-terra:high
+      - anthropic/claude-sonnet-5-5:high
 ```
 
 `retry.modelFallback` is on by default. Model-selector keys apply whenever
@@ -669,7 +692,7 @@ Session controls worth knowing:
 <a id="nvim-bridge"></a>
 ## nvim bridge
 
-`~/.omp/agent/extensions/nvim-notify.ts` (stowed, alongside `turn-count.ts`,
+`~/.omp/agent/extensions/nvim-notify.ts` (stowed, alongside
 `cycle-model-picker.ts`, `plan-critique.ts`, `cwd-name.ts`,
 `openrouter-session-cost.ts`, `zed-plan-in-chat.ts`, and `rtk.ts`) is the sidekick attention
 bridge (running `»` / done `●` marks in nvim's agent view). omp has no
@@ -734,19 +757,19 @@ ACP-specific catches:
   them up was not confirmed, so reload to be sure.
 - The Zed model scope (`~/.omp/agent/zed-models.yml`) skips the `oa-*` Codex
   roles on purpose: their ids also matched an OpenRouter and a Codex
-  "GPT-5.6 Terra" that sat next to the intended GPT-6.1 Terra, and a plan ran
-  on the wrong one. The roles still work in the terminal and for subagents. To
+  "GPT-5.6 Terra" next to the intended GPT-6.1 Terra, and a plan ran on the
+  wrong one. Keep the roles out of the scope even if their current selectors
+  become available in the Codex catalog. To
   get them back in Zed (for example with a Codex subscription), remove the
   `oa-` filter in `omp/setup-zed-models.sh` and re-run
   `omp/setup-settings.sh`.
 - Unverified: whether fallback chains honour the `zed-models.yml`
-  `enabledModels` scope. The Fable chain's OpenRouter Opus step is inside it;
-  the Codex steps of the OpenAI chains may not be.
+  `enabledModels` scope. The stock Fable, Terra and Sol steps are inside it.
 
 What you lose in an ACP thread:
 
-- The extensions: `nvim-notify` needs `$NVIM`, and `turn-count`,
-  `cycle-model-picker` (`Alt+O`), and `plan-critique` only act in the TUI. The
+- The extensions: `nvim-notify` needs `$NVIM`, and
+  `cycle-model-picker` (`Alt+O`) and `plan-critique` only act in the TUI. The
   exception is `zed-plan-in-chat`, which only acts in ACP threads.
 - omp's TUI: status line, theme, keybindings (Ctrl+P cycling), and launch
   flags such as `--goal` and `--profile`.

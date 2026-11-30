@@ -11,10 +11,12 @@ type CtxLike = { worktree?: { worktreeName?: string } };
  * Launch-folder segment for the native status line, so a shell-launched omp
  * shows which project it's in: the basename of the working directory, or the
  * worktree basename when the segment context identifies a linked worktree.
- * Registered through the live `SEGMENTS` record like turn-count.ts (which
- * documents the mechanism and theme/render caveats followed here). Inside an
- * nvim sidekick terminal ($NVIM inherited) nvim already shows the project, so
- * skip registration — the configured id then renders invisible.
+ * Registered through the live `SEGMENTS` record, which only older omp builds
+ * export (the rewritten TUI in 19.x removed it, so this is then a no-op and the
+ * id renders invisible). `theme` is a reassigned module `var`, so resolve it per
+ * render and call `fg` as a method. Inside an nvim sidekick terminal ($NVIM
+ * inherited) nvim already shows the project, so skip registration — the
+ * configured id then renders invisible.
  */
 export default function cwdName(_pi: ExtensionAPI) {
   if (process.env.NVIM) return;

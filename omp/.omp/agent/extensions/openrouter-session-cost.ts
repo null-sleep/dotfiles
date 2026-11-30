@@ -3,10 +3,8 @@ import type { Dirent, Stats } from "node:fs";
 import { lstat, open, readdir, realpath } from "node:fs/promises";
 import type { FileHandle } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
-import * as host from "@oh-my-pi/pi-coding-agent";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 
-const STATUS_KEY = "openrouter-session-cost";
 const CUSTOM_TYPE_V1 = "openrouter-session-cost/v1";
 const CUSTOM_TYPE_V2 = "openrouter-session-cost/v2";
 const JSONL_SUFFIX = ".jsonl";
@@ -21,7 +19,6 @@ const RECENT_ACTIVITY_MS = 5_000;
 const READ_BUFFER_BYTES = 64 * 1024;
 const HEADER_READ_BYTES = 64 * 1024;
 const OPEN_READ_FLAGS = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0);
-const ORIGINAL_SEGMENT = Symbol.for("dotfiles.openrouter-session-cost.original");
 
 type CostRecord = {
   responseId: string;
@@ -80,17 +77,6 @@ type TranscriptCandidate = {
   attribution: Readonly<CostAttribution>;
   credentialSessionId: string;
   orderKey: string;
-};
-
-type RenderedSegment = { content: string; visible: boolean };
-type SegmentContextLike = {
-  focusedAgentId?: string;
-  session?: { state?: { model?: { provider?: string } } };
-};
-type SegmentLike = {
-  id: string;
-  render(ctx: unknown): RenderedSegment;
-  [ORIGINAL_SEGMENT]?: SegmentLike;
 };
 
 type SessionState = {
@@ -357,80 +343,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
     });
   };
 
-  // Keep the dynamic wrapper marker out of OMP's closed StatusLineSegment type;
-  // runtime lookup still uses this live mutable record.
-  const runtimeExports = host as typeof host & {
-    theme?: { fg(color: string, text: string): string };
-    SEGMENTS?: unknown;
-  };
-  let inline = false;
-  let original: SegmentLike | undefined;
-  let rendererInstalled = false;
-
-  const renderOriginal = (ctx: unknown): RenderedSegment => {
-    try {
-      return original?.render(ctx) ?? { content: "", visible: false };
-    } catch {
-      return { content: "", visible: false };
-    }
-  };
-
-  const ensureRenderer = () => {
-    if (rendererInstalled) return;
-    rendererInstalled = true;
-    const registry = runtimeExports.SEGMENTS as Record<string, SegmentLike> | undefined;
-    const registered = registry?.cost;
-    original = registered?.[ORIGINAL_SEGMENT] ?? registered;
-    if (!registry || !original) return;
-    try {
-      const wrapped: SegmentLike = {
-        id: "cost",
-        [ORIGINAL_SEGMENT]: original,
-        render: (ctx) => {
-          try {
-            const segmentCtx = ctx as SegmentContextLike;
-            if (
-              segmentCtx.focusedAgentId ||
-              segmentCtx.session?.state?.model?.provider !== "openrouter" ||
-              !activeState
-            ) {
-              return renderOriginal(ctx);
-            }
-            const text = displayText(activeState);
-            return {
-              content: runtimeExports.theme?.fg("statusLineCost", text) ?? text,
-              visible: true,
-            };
-          } catch {
-            return renderOriginal(ctx);
-          }
-        },
-      };
-      registry.cost = wrapped;
-      inline = registry.cost === wrapped;
-    } catch {
-      // A frozen or removed registry falls back to the hook-status row.
-    }
-  };
-
-  const repaint = (state: SessionState) => {
-    if (activeState !== state || !state.ctx.hasUI) return;
-    if (inline) {
-      // A clear for an absent key does not invalidate OMP's segment cache.
-      // Toggle an empty (non-rendering) hook status so async work repaints the
-      // wrapped cost segment after the agent becomes idle.
-      state.ctx.ui.setStatus(STATUS_KEY, "");
-      state.ctx.ui.setStatus(STATUS_KEY, undefined);
-      return;
-    }
-    if (state.ctx.model?.provider !== "openrouter") {
-      state.ctx.ui.setStatus(STATUS_KEY, undefined);
-      return;
-    }
-    const text = displayText(state);
-    state.ctx.ui.setStatus(STATUS_KEY, state.ctx.ui.theme.fg("statusLineCost", text));
-  };
-
   const warnOnce = (
     state: SessionState,
     key: string,
@@ -653,11 +565,7 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
           ) {
             enqueue(state, item.responseId);
           }
-          try {
-            repaint(state);
-          } finally {
-            pump(state);
-          }
+          pump(state);
         })
         .catch((error) => {
           try {
@@ -786,7 +694,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
       observe(state, responseId, observation);
     }
     for (const responseId of state.observations.keys()) enqueue(state, responseId);
-    repaint(state);
   };
 
   const safeFileStats = async (
@@ -1202,7 +1109,7 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
   };
 
   const scanAuxiliaryTranscripts = async (state: SessionState): Promise<void> => {
-    if (refreshTranscriptRoots(state)) repaint(state);
+    refreshTranscriptRoots(state);
     const root = state.artifactsDir;
     const sessionFile = state.sessionFile;
     if (!root || !sessionFile?.endsWith(JSONL_SUFFIX)) return;
@@ -1220,7 +1127,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
       if (isMissingPath(error)) {
         if (refreshTranscriptRoots(state)) {
           state.scanRequested = true;
-          repaint(state);
         } else {
           state.cursors.clear();
           state.transcriptHeaders.clear();
@@ -1264,7 +1170,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
     }
     if (refreshTranscriptRoots(state)) {
       state.scanRequested = true;
-      repaint(state);
     }
   };
 
@@ -1318,11 +1223,7 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
           const rerun = state.scanRequested;
           state.scanRequested = false;
           state.initialScanPending = rerun && state.initialScanPending;
-          try {
-            repaint(state);
-          } finally {
-            armScan(state, rerun ? 0 : nextScanDelay(state));
-          }
+          armScan(state, rerun ? 0 : nextScanDelay(state));
         }
       }
     }, delayMs);
@@ -1349,7 +1250,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
 
   const activate = (ctx: ExtensionContext) => {
     if (!ctx.hasUI) return;
-    ensureRenderer();
     if (activeState) stopState(activeState);
     const sessionFile = ctx.sessionManager.getSessionFile() ?? undefined;
     const artifactsDir = ctx.sessionManager.getArtifactsDir();
@@ -1396,6 +1296,18 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
     requestScan(activeState, true);
   };
 
+  pi.registerCommand("openrouter-cost", {
+    description: "Show the reconciled OpenRouter spend for this session",
+    handler: async (_args, ctx) => {
+      const state = activeState;
+      if (!state || state.manager !== ctx.sessionManager) {
+        ctx.ui.notify("OpenRouter cost tracking is not active for this session", "warning");
+        return;
+      }
+      ctx.ui.notify(`OpenRouter session cost: ${displayText(state)}`, "info");
+    },
+  });
+
   pi.on("session_start", (_event, ctx) => activate(ctx));
   pi.on("session_switch", (_event, ctx) => activate(ctx));
   pi.on("session_branch", (_event, ctx) => activate(ctx));
@@ -1408,7 +1320,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
     state.responding = true;
     markActivity(state);
     requestScan(state, false);
-    repaint(state);
   });
 
   pi.on("message_end", (event, ctx) => {
@@ -1432,7 +1343,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
       enqueue(state, responseId);
     }
     markActivity(state);
-    repaint(state);
   });
 
   pi.on("agent_end", (event, ctx) => {
@@ -1442,7 +1352,6 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
     state.responding = event.willContinue === true;
     markActivity(state);
     requestScan(state, true);
-    repaint(state);
   });
 
   pi.on("session_shutdown", (_event, ctx) => {
@@ -1450,6 +1359,5 @@ export default function openRouterSessionCost(pi: ExtensionAPI) {
     if (!state || state.manager !== ctx.sessionManager) return;
     stopState(state);
     activeState = undefined;
-    if (ctx.hasUI) ctx.ui.setStatus(STATUS_KEY, undefined);
   });
 }

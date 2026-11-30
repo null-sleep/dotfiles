@@ -43,9 +43,12 @@ project with its own `.omp/` config: prefix omp commands with
 
 - `omp/setup-settings.sh`
   - `DEFAULT_ROLES` — role → `provider/id:level`.
-  - `DEFAULT_MODEL_TAGS`, `DEFAULT_FALLBACK_CHAINS` (the OpenAI chains name
-    Codex models, and the Fable chain names OpenRouter Opus; both go stale
-    each round, see Procedure step 3).
+  - `DEFAULT_MODEL_TAGS`, `DEFAULT_FALLBACK_CHAINS` (every OpenRouter
+    cycle model tries a cross-vendor OpenRouter peer first, then ends on a
+    direct Anthropic `*-sub` model; Fable tries OpenRouter Opus; see Procedure
+    step 3), and `PREVIOUS_STOCK_CHAINS` (earlier stock values migrated to the
+    current defaults only when the live chain still equals one; add the
+    outgoing default there whenever you change a chain).
   - `CYCLE_ORDER` (forced) and `SUB_ROLES` (`*-sub`: the direct Anthropic
     subscription twins, kept out of the cycle).
   - `task.perCallModelAllow` is **derived** from `CYCLE_ORDER` + `SUB_ROLES`
@@ -249,13 +252,21 @@ holds provider names) before assuming they are empty.
    delete the old key and add the new one together, e.g. `omp config set
    retry.fallbackChains "$(omp config get retry.fallbackChains --json | jq -c
    '.value | del(.["<old primary id>"]) + {"<new primary id>": [...]}')"`).
-   **Fallback chains are part of every round**, not an afterthought: re-key
-   each OpenAI chain to its primary role's current OpenRouter id (the key is
-   the exact model id, so a role bump to a new generation leaves its chain
-   dead; the Fable chain's key stays `anthropic/claude-fable-5-2`), and point every step at the newest
-   generation of that tier (`openai-codex/*`, and
-   `openrouter/anthropic/claude-opus-*` for Fable), the same rule as the
-   roles. The Codex `oa-*` roles follow the same generations. Compare the
+   **Fallback chains are part of every round**, not an afterthought, and cover
+   *every* OpenRouter cycle model, not just the OpenAI ones. Whenever a model
+   is added, replaced or bumped in the cycle or `*-sub` roles: (a) re-key its
+   chain to the role's current exact model id (a role bump leaves the old key
+   dead; the Fable chain's key stays `anthropic/claude-fable-5-2`); (b) refresh
+   the steps that name other models (a cross-vendor peer and the `*-sub`
+   twin) to current ids and levels, including steps in *other* models' chains
+   that pointed at the retired model; (c) give a new cycle model its own chain
+   with the same shape (cross-vendor OpenRouter peer first, direct Anthropic
+   subscription model last); (d) add the outgoing default to
+   `PREVIOUS_STOCK_CHAINS` so a stock live chain migrates. Verify that every
+   step resolves in the catalog before seeding it. Keep the independent
+   Anthropic route as the last step; do not seed unavailable Codex selectors
+   even if the corresponding optional `oa-*` roles name them. See
+   [DECISIONS.md](DECISIONS.md) for the rationale. Compare the
    live chains against `DEFAULT_FALLBACK_CHAINS` with `diff <(omp config get
    retry.fallbackChains --json | jq -S '.value|del(.web)') <(...)`.
 4. **Re-run** `bash omp/setup-settings.sh` (regenerates the allowlist and the

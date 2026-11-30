@@ -39,8 +39,9 @@ applied as PROPOSED.
   `SKILL.md` covers them: substitute and report, deliberately not automated by
   a hook or mapping. Revisit if omp adds a per-call fallback chain or
   substitutions often go wrong.
-- Accepted: Fable bypasses ZDR and uses the subscription's weekly cap;
-  `openrouter-session-cost.ts` hides the OpenRouter total while it's active.
+- Accepted: Fable bypasses ZDR and uses the subscription's weekly cap; the
+  native cost segment shows subscription-equivalent spend, while
+  `/openrouter-cost` only reports OpenRouter generations.
 - Revisit if ZDR is lifted or Anthropic changes subscription limits.
 
 ## OpenRouter OpenAI roles are not pinned to an upstream
@@ -158,11 +159,17 @@ applied as PROPOSED.
   (it trailed Neon, Opus and Sonnet on coding despite the higher general
   index). `neon` runs at `xhigh`, the measured setting. Revisit if Astra's
   successor or a Neon `high` row changes the coding order.
-- Fallback chains and the Codex `oa-*` roles track the newest generation of each
-  tier (terra 6.1, sol 6.2), same as the OpenRouter roles. The Codex catalog on
-  this machine lists only `gpt-6-luna` (and 5.6 Luna/Terra), so the 6.1/6.2
-  Codex ids are unverified; omp skips unavailable steps. Revisit if a Codex id
-  turns out not to exist.
+- Every OpenRouter cycle model has a chain: a cross-vendor OpenRouter peer
+  first (survives a single-provider outage and spends pay-per-token before the
+  capped subscription), then a direct Anthropic subscription model last as the
+  exit from an OpenRouter-wide failure (user, 2026-11-30). Opus and Neon: Sol,
+  then Opus sub. Sonnet and Hydrogen: Terra, then Sonnet sub. Haiku: Hydrogen,
+  then Haiku sub. Terra and Sol: each other, then Opus sub. Fable: OpenRouter
+  Opus. Neon/Hydrogen have no direct Anthropic twin, so they borrow Opus/Sonnet
+  sub by tier. Revisit if peers prove flaky or the sub cap bites often.
+- The old Terra/Sol chains named Codex ids absent from the installed catalog,
+  which produced startup warnings. Keep `oa-*` as optional roles, but only
+  configure fallback targets that resolve.
 - `hydrogen` is a **trial** (user, 2026-11-19): Gemini 4 Hydrogen at `high`,
   right after `default`. Same general index as Terra (51) at about 2x the cost
   per task, but about 1.7x faster per task and 10x faster to the first token

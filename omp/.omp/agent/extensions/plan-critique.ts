@@ -15,7 +15,7 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
  *
  * Works across omp 18.18.x (string options) and 18.22+ (`{ id, label }` options)
  * by wrapping `InteractiveMode.prototype.showPlanReview` (the same live
- * host-prototype mechanism `zed-plan-in-chat.ts` and `turn-count.ts` use) and
+ * host-prototype mechanism `zed-plan-in-chat.ts` uses) and
  * pairing it with the public `plan_review_requested` / `plan_review_resolved` API.
  * Design, rejected alternatives, and upkeep: plans/omp-plan-critique.md.
  */

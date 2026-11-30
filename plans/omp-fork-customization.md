@@ -7,6 +7,17 @@
 > uncommitted in the clone) and the smaller candidates. Kept for the next
 > time the extension API says "no", and for the registry-mutation caveats.
 
+> **Update (2026-11-30, omp 19.2.1):** the registry-mutation door is shut. omp's
+> TUI rewrite removed the mutable `SEGMENTS` export, and there is still no
+> extension API for status-line segments. `turn-count.ts` (`#N` plus the
+> context-growth bars) fell back to the hook-status row, which draws a separate,
+> misaligned row under the prompt, so it was **removed**. The same applies to
+> `openrouter-session-cost.ts`'s old cost-segment replacement (now native `cost`
+> plus `/openrouter-cost`). `cwd-name.ts` still uses the registry and is a silent
+> no-op on 19.x. Revisit if omp adds a custom-segment API; the native-patch
+> candidate below is then the way back. Everything below describes the pre-19
+> mechanism.
+
 ## Background — the wall this keeps hitting
 
 Porting the Claude Code statusline's context-growth bars to omp (2026-08-13)

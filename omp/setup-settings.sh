@@ -72,13 +72,50 @@ DEFAULT_FALLBACK_CHAINS='{
     "openrouter/anthropic/claude-opus-5.5:high"
   ],
   "openrouter/openai/gpt-6.1-terra": [
-    "openai-codex/gpt-6.1-terra:high",
-    "openai-codex/gpt-6.2-sol:xhigh"
+    "openrouter/openai/gpt-6.2-sol:xhigh",
+    "anthropic/claude-opus-5-5:high"
   ],
   "openrouter/openai/gpt-6.2-sol": [
-    "openai-codex/gpt-6.2-sol:xhigh",
-    "openai-codex/gpt-6.1-terra:high"
+    "openrouter/openai/gpt-6.1-terra:high",
+    "anthropic/claude-opus-5-5:high"
+  ],
+  "openrouter/anthropic/claude-opus-5.5": [
+    "openrouter/openai/gpt-6.2-sol:xhigh",
+    "anthropic/claude-opus-5-5:high"
+  ],
+  "openrouter/anthropic/claude-sonnet-5.5": [
+    "openrouter/openai/gpt-6.1-terra:high",
+    "anthropic/claude-sonnet-5-5:high"
+  ],
+  "openrouter/anthropic/claude-haiku-5.5": [
+    "openrouter/google/gemini-4-hydrogen:high",
+    "anthropic/claude-haiku-5-5:medium"
+  ],
+  "openrouter/google/gemini-4-neon": [
+    "openrouter/openai/gpt-6.2-sol:xhigh",
+    "anthropic/claude-opus-5-5:high"
+  ],
+  "openrouter/google/gemini-4-hydrogen": [
+    "openrouter/openai/gpt-6.1-terra:high",
+    "anthropic/claude-sonnet-5-5:high"
   ]
+}'
+# Earlier stock chains per key, migrated to the current defaults only when the
+# live value still equals one of them (customized chains are left alone).
+PREVIOUS_STOCK_CHAINS='{
+  "openrouter/openai/gpt-6.1-terra": [
+    ["openai-codex/gpt-6.1-terra:high", "openai-codex/gpt-6.2-sol:xhigh"],
+    ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.2-sol:xhigh"]
+  ],
+  "openrouter/openai/gpt-6.2-sol": [
+    ["openai-codex/gpt-6.2-sol:xhigh", "openai-codex/gpt-6.1-terra:high"],
+    ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.1-terra:high"]
+  ],
+  "openrouter/anthropic/claude-opus-5.5": [["anthropic/claude-opus-5-5:high"]],
+  "openrouter/anthropic/claude-sonnet-5.5": [["anthropic/claude-sonnet-5-5:high"]],
+  "openrouter/anthropic/claude-haiku-5.5": [["anthropic/claude-haiku-5-5:medium"]],
+  "openrouter/google/gemini-4-neon": [["anthropic/claude-opus-5-5:high"]],
+  "openrouter/google/gemini-4-hydrogen": [["anthropic/claude-sonnet-5-5:high"]]
 }'
 
 get() { omp config get "$1" --json | jq -r '.value'; }
@@ -94,7 +131,7 @@ set_status_line_segments() {
     yml = File.join(dir, "config.yml")
     yaml = File.join(dir, "config.yaml")
     path = File.exist?(yml) || !File.exist?(yaml) ? yml : yaml
-    left = %w[model context_pct cache_hit turn_count]
+    left = %w[model context_pct cache_hit]
     right = %w[cwd_name cost]
 
     File.open("#{path}.lock", File::RDWR | File::CREAT, 0o600) do |lock|
@@ -193,9 +230,12 @@ fallback_chains="$(omp config get retry.fallbackChains --json | jq -c '.value //
 # search is omitted because it can use the active Anthropic model.
 # Drop every chain key and string step naming a retired selector (RETIRED_RE,
 # any version or thinking suffix); non-string entries are kept.
-merged_fallback_chains="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_FALLBACK_CHAINS" '
+# Migrate earlier stock chains (PREVIOUS_STOCK_CHAINS) without overwriting
+# customized chains.
+merged_fallback_chains="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_FALLBACK_CHAINS" --argjson prev "$PREVIOUS_STOCK_CHAINS" '
   def retired: type == "string" and test($re);
   $defaults + . + {web: ["web/public", "web/parallel", "web/exa", "web/firecrawl", "web/searxng", "web/startpage", "web/duckduckgo", "web/ecosia", "web/google", "web/mojeek"]}
+  | reduce ($prev | keys[]) as $k (.; if (.[$k] as $v | any($prev[$k][]; . == $v)) then .[$k] = $defaults[$k] else . end)
   | with_entries(select(.key | retired | not))
   | map_values(if type == "array" then map(select(retired | not)) else . end)
 ' <<<"$fallback_chains")"
@@ -249,7 +289,7 @@ omp config set statusLine.separator none
 omp config set statusLine.transparent true
 omp config set statusLine.compactThinkingLevel true
 omp config set statusLine.contextLine percentage
-# `turn_count` and `cwd_name` are registered by stowed extensions.
+# `cwd_name` is registered by a stowed extension.
 set_status_line_segments
 # Keep the thinking indicator compact.
 omp config set statusLine.segmentOptions '{"model":{"showThinkingLevel":true}}'

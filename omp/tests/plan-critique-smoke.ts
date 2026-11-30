@@ -229,9 +229,23 @@ try:
     pump(0.2)
 
     if mode == "critique":
-        # Down 3 rows: execute (0) -> compact (1) -> keep (2) -> Critique plan (subagent) (3)
-        os.write(fd, b"\\x1b[B\\x1b[B\\x1b[B")
-        pump(0.2)
+        # Press Down until the highlighted row is "Critique plan (subagent)".
+        # The starting row differs across omp versions (19.x starts below
+        # "Approve and execute" and has an extra "Save" row), so never assume it.
+        def selected_label():
+            found = re.findall(
+                r"❯\\s*(Approve and execute|Approve and compact context|Approve and keep context|Critique plan \\(subagent\\)|Save)",
+                plain_screen(),
+            )
+            return found[-1] if found else None
+
+        pump(0.3)
+        for _ in range(8):
+            if selected_label() == "Critique plan (subagent)":
+                break
+            os.write(fd, b"\\x1b[B")
+            pump(0.3)
+        print("SELECTED:" + str(selected_label()))
 
     os.write(fd, b"\\r")
     pump(4.0, lambda: os.path.exists(out_file))

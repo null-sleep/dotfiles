@@ -7,7 +7,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
  * modes/acp/acp-agent.ts) is a form elicitation whose message carries only a
  * 12-line plain-text preview, so in Zed you approve a plan you can't read.
  * This wraps three host prototypes (extensions get the host's live module
- * instances, the mechanism turn-count.ts relies on):
+ * instances):
  *
  * - `AgentSession.prototype.setPlanProposalHandler`: before omp's handler runs,
  *   resolve the plan exactly as omp will (`resolveApprovedPlan`, read-only) and

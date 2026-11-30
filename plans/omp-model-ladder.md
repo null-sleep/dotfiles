@@ -21,7 +21,9 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
 - Rank on **cost and time per task**, not list price. Verbose models cost
   several times their list price suggests, and terse ones (Astra) far less.
 - Every role and fallback chain uses only cycle models (or their `*-sub` /
-  Codex twins).
+  Codex twins). Every OpenRouter cycle model has a chain: a cross-vendor
+  OpenRouter peer first, then a direct Anthropic subscription model last (the
+  exit from an OpenRouter-wide failure). Fable's chain goes to OpenRouter Opus.
 - **No router.** OpenRouter Auto Code only routed among models it had
   measured (Sol, Sonnet, Opus in practice) and omp never showed which one ran;
   pick the rung yourself.
