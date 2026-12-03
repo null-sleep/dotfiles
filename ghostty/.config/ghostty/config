@@ -9,7 +9,7 @@ font-size = 14
 # Follows macOS light/dark natively. Both names are Ghostty built-ins
 # (`ghostty +list-themes` prints this Title Case) — the `theme` script only
 # flips macOS, Ghostty recolors itself.
-theme = light:Catppuccin Latte,dark:Dracula
+theme = light:Catppuccin Latte,dark:Ayu
 
 # Window — started from the old iTerm2 profile (125x25), since tuned:
 # slightly larger, tighter padding.

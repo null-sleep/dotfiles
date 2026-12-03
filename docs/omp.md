@@ -383,7 +383,8 @@ colors are baked constants** (error ≥90%, purple ≥70%, warning ≥50%, plus
 And `cache_hit` renders `59.43%` where the Claude footer shows `CH59%`.
 
 Themes: omp keeps a **dark slot and a light slot** (`theme.dark:
-dark-dracula`, `theme.light: light-catppuccin`, both built-ins) and picks
+ayu-dark`, a custom theme stowed into `~/.omp/agent/themes/`; `theme.light:
+light-catppuccin`, a built-in) and picks
 live using the terminal's reported background (OSC 11), re-evaluating when
 the terminal appearance changes. That's why the repo's `theme` script has no
 omp step — Ghostty flips its background, omp follows by itself. Custom
@@ -397,7 +398,7 @@ directory to a temp dir. And when it *does* read config with cwd `$HOME`
 provider treats `~/.claude` as the *project* config dir, so
 `~/.claude/settings.json`'s `"theme": "custom:active"` (Claude Code's theme
 slot) shadows `theme.dark`. The auto-chdir means normal sessions never hit
-the shadow — dark-dracula applies. Left unworked around deliberately; see
+the shadow — ayu-dark applies. Left unworked around deliberately; see
 `plans/omp-integration.md`.
 
 <a id="models"></a>

@@ -277,7 +277,7 @@ else
 fi
 
 # Repo-owned display, theme, and status line.
-omp config set theme.dark dark-dracula
+omp config set theme.dark ayu-dark
 # Keep reasoning summaries available to Ctrl+T, but hidden until requested.
 omp config set hideThinkingBlock true
 # Let a task call pick its subagent's model ("spawn a scout on opus").

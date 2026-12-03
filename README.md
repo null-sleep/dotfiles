@@ -340,7 +340,7 @@ If `setup-settings.sh` reports a divergent regular file, reconcile its contents 
 | File | Method |
 |---|---|
 | `~/.claude/statusline-command.sh` | Symlinked via stow |
-| `~/.claude/themes/*.json` (10 themes, incl. the `catppuccin-latte`/`dracula` pair the `theme` switcher uses) | Symlinked via stow (`--no-folding`) |
+| `~/.claude/themes/*.json` (11 themes, incl. the `catppuccin-latte`/`ayu-dark` pair the `theme` switcher uses) | Symlinked via stow (`--no-folding`) |
 | `~/.agents/skills/nvim-theme-to-claude/SKILL.md` | Symlinked via the `agents` stow package (`--no-folding`) |
 | `~/.agents/skills/review-pr/SKILL.generic.md` | Symlinked via the `agents` stow package (`--no-folding`) |
 | `~/.agents/skills/review-pr/SKILL.md` | **Not** stowed — machine-local symlink to `SKILL.generic.md`, created by `setup-review-pr.sh` |
@@ -460,7 +460,7 @@ That command:
 
 `settings.json` doesn't name a specific theme directly — it pins the fixed slug `"theme": "custom:active"`, which resolves to `~/.claude/themes/active.json`. The [unified `theme` switcher](#unified-theme-switching) overwrites that file with the dark or light palette, and because Claude hot-reloads theme **files** (not the `theme` setting) the change applies to running sessions with no restart. To switch by hand instead, just pick a theme in `/theme`.
 
-**Inside Zed**, the `claude` zsh function (in `.zshrc_config.zsh`) launches Claude with `--settings '{"theme":"custom:<slug>"}'` (`dracula` or `catppuccin-latte`), chosen from Zed's `theme.mode` (`system` falls back to the macOS appearance). The override is per session, so Ghostty sessions and the `theme` switcher are unaffected. It is reapplied on every launch, so `/theme` picks last only until the next `claude` start.
+**Inside Zed**, the `claude` zsh function (in `.zshrc_config.zsh`) launches Claude with `--settings '{"theme":"custom:<slug>"}'` (`ayu-dark` or `catppuccin-latte`), chosen from Zed's `theme.mode` (`system` falls back to the macOS appearance). The override is per session, so Ghostty sessions and the `theme` switcher are unaffected. It is reapplied on every launch, so `/theme` picks last only until the next `claude` start.
 
 **Adding more synced themes/skills:** drop a theme into
 `claude/.claude/themes/` or a skill into `agents/.agents/skills/`, then re-run
@@ -617,18 +617,18 @@ The predefined pair (edit the `LIGHT`/`DARK` arrays at the top of
 | Mode  | Claude theme       | nvim variant       | macOS appearance |
 |-------|--------------------|--------------------|------------------|
 | light | `catppuccin-latte` | `catppuccin-latte` | light (pinned)   |
-| dark  | `dracula`          | `dracula`          | dark (pinned)    |
+| dark  | `ayu-dark`         | `dracula`          | dark (pinned)    |
 | auto  | follows macOS      | follows macOS      | Auto (schedule)  |
 
 Ghostty, omp, and Herdr aren't in the table because the script never
 touches them — each follows the macOS/host-terminal appearance directly
 instead. Herdr's own `auto_switch` config does the following, matched to this
-same `dracula`/`catppuccin-latte` pair (see [Herdr](#herdr)).
+`dracula`/`catppuccin-latte` pair, which no longer matches Ghostty's `Ayu` and Claude's `ayu-dark` (see [Herdr](#herdr)).
 
 ### Ghostty setup (none needed)
 
 Ghostty's config carries the light/dark pair in one line —
-`theme = light:Catppuccin Latte,dark:Dracula` — so `stow ghostty` is the entire
+`theme = light:Catppuccin Latte,dark:Ayu` — so `stow ghostty` is the entire
 setup. It recolors all windows the moment macOS switches.
 
 ### How each tool switches live
@@ -1254,6 +1254,7 @@ files.
 |---|---|
 | `~/.omp/agent/extensions/nvim-notify.ts` | Symlinked via stow (`--no-folding`); agent-view attention bridge |
 | `~/.omp/agent/extensions/cwd-name.ts` | Symlinked via stow (`--no-folding`); launch-folder name on the status line's right side, only outside nvim |
+| `~/.omp/agent/themes/ayu-dark.json` | Symlinked via stow (`--no-folding`); custom Ayu Dark theme, the `theme.dark` slot set by `setup-settings.sh` |
 | `~/.omp/agent/extensions/cycle-model-picker.ts` | Symlinked via stow (`--no-folding`); `Alt+O` fuzzy picker over `cycleOrder` presets |
 | `~/.omp/agent/extensions/openrouter-session-cost.ts` | Symlinked via stow (`--no-folding`); reconciles exact cumulative generation cost for `/openrouter-cost` |
 | `~/.omp/agent/extensions/plan-critique.ts` | Symlinked via stow (`--no-folding`); adds **Critique plan (subagent)** to the TUI `Plan Review` modal, reusing the `continue with` slider model to critique, post a TL;DR via `out://`, revise, and reopen review — see [`plans/omp-plan-critique.md`](plans/omp-plan-critique.md); tested by `omp/tests/plan-critique-smoke.ts` (rerun after `brew upgrade omp`) |
@@ -1378,8 +1379,7 @@ separate dark/light theme slots and picks one **live** from the terminal
 background (an OSC 11 query), so it follows Ghostty's palette swap on its own
 — like Ghostty, continuously
 ([Unified theme switching](#unified-theme-switching)). `setup-settings.sh`
-pins the slots to the built-in `dark-dracula` / `light-catppuccin` themes; no
-palette ports are stowed.
+pins the slots to the stowed custom `ayu-dark` (`omp/.omp/agent/themes/ayu-dark.json`) and the built-in `light-catppuccin`.
 
 **Two `$HOME` quirks, related but distinct.** (1) omp refuses to *run* in
 `$HOME`: launched there without `--allow-home`, it silently relocates its
@@ -1390,7 +1390,7 @@ won't resolve. (2) When omp *does* read config with cwd exactly `$HOME`
 treats `~/.claude` as the project directory, so `~/.claude/settings.json`'s
 flat `"theme": "custom:active"` (Claude Code's theme slot) enters the project
 settings layer and shadows `theme.dark` (dark slot only). Thanks to (1),
-normal sessions never see (2) — the pinned `dark-dracula` applies.
+normal sessions never see (2) — the pinned `ayu-dark` applies.
 Deliberately **not** worked around: a `custom:active` omp theme shim would
 duplicate a built-in palette and drift; the real fix (scoping that import)
 belongs upstream.
@@ -1607,7 +1607,7 @@ stow --no-folding zed
 
 Stowed to `~/.config/zed/`:
 
-- **`settings.json`** — Hack Nerd Font Mono, theme pinned to Dracula Solid
+- **`settings.json`** — Hack Nerd Font Mono, theme pinned to Ayu Dark (built in)
   (`"mode": "dark"`, so it ignores the macOS appearance), the agent-panel sidebar width, and
   agent permissions set to never prompt, like omp's `yolo`: Zed Agent tools
   auto-approved (only the `edit_file`/`write_file` tools are denied `.env*`/`*.pem`/`*.key` paths; shell commands can still touch them; untrusted folders open in restricted mode, so trust `~/src` once from Zed's banner), its terminal sandbox
@@ -1639,7 +1639,7 @@ Stowed to `~/.config/zed/`:
   `~/Library/Application Support/Zed/extensions/installed`. Setting an entry
   to `false` stops auto-installing it; remove an already-installed one from
   the Extensions UI. The list includes the
-  `dracula` theme extension (source of Dracula Solid, which isn't built in) and
+  `dracula` theme extension (Dracula Solid, kept as an alternate) and
   [Codebook](https://github.com/blopker/codebook), the code-aware spell
   checker (it downloads its own `codebook-lsp`; its global dictionary is the
   stowed `~/.config/codebook/codebook.toml`, see [Codebook](#codebook), and a
@@ -1845,13 +1845,13 @@ relaunch (`window-save-state = always`) — see
 **The theme follows macOS on its own.** One line does it —
 
 ```ini
-theme = light:Catppuccin Latte,dark:Dracula
+theme = light:Catppuccin Latte,dark:Ayu
 ```
 
 — see [Unified theme switching](#unified-theme-switching): the `theme` script
 only flips the macOS appearance, and Ghostty recolors every window, new and
 already-open, by itself. Both themes are Ghostty built-ins; nothing is
-vendored into this repo.
+vendored into this repo. `Ayu`'s bright row is Ayu's official palette, shared with the Claude and omp `ayu-dark` themes.
 
 **Gotcha — stale app-support config shadows the stowed one.** If Ghostty ignores
 `~/.config/ghostty/config` and shows the wrong theme, check for a legacy file at

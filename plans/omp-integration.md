@@ -53,8 +53,8 @@ config — so `CLAUDE.md` and `~/.claude` skills apply to omp for free.
     premium/sub indicators).
 - **Built-in themes + auto slots over the `active.json` pattern.** pi gets
   repo-generated theme JSONs and a `theme`-script step because it has one
-  active theme. omp holds a dark and a light slot (`dark-dracula` /
-  `light-catppuccin`, both built-ins) and switches live on the terminal's
+  active theme. omp holds a dark and a light slot (`ayu-dark` custom /
+  `light-catppuccin` built-in) and switches live on the terminal's
   OSC 11 background — so the repo's `theme` script deliberately has **no omp
   step**; Ghostty flips, omp follows.
 - **No `@narumitw` extensions.** Plan mode, task subagents + Agent Hub,

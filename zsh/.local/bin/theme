@@ -5,7 +5,7 @@
 #
 # THE PAIR (edit the LIGHT/DARK arrays below to change it)
 #   light → catppuccin-latte (Claude · nvim) · macOS light
-#   dark  → dracula          (Claude · nvim) · macOS dark
+#   dark  → ayu-dark (Claude) · dracula (nvim) · macOS dark
 #
 # USAGE
 #   theme            # toggle dark/light (pins, like `dark`/`light`)
@@ -67,7 +67,7 @@ NVIM_STATE="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/theme.txt"
 # than restating it.
 #         Claude slug        nvim variant       macOS dark
 LIGHT=(   "catppuccin-latte" "catppuccin-latte" "false" )
-DARK=(    "dracula"          "dracula"          "true"  )
+DARK=(    "ayu-dark"         "dracula"          "true"  )
 
 usage() { echo "usage: theme [dark|light|auto|toggle|follow|seed|watch|status] [--tool claude|nvim]" >&2; exit "${1:-2}"; }
 
@@ -100,7 +100,7 @@ OPTIONS
 
 THE PAIR (edit the LIGHT/DARK arrays in this script to change it)
   light → catppuccin-latte (Claude · nvim) · macOS light
-  dark  → dracula          (Claude · nvim) · macOS dark
+  dark  → ayu-dark (Claude) · dracula (nvim) · macOS dark
 
 MODES
   dark / light  PIN that appearance everywhere: macOS Auto is switched OFF and
