@@ -641,8 +641,9 @@ The predefined pair (edit the `LIGHT`/`DARK` arrays at the top of
 
 Ghostty, omp, and Herdr aren't in the table because the script never
 touches them — each follows the macOS/host-terminal appearance directly
-instead. Herdr's own `auto_switch` config does the following, matched to this
-`dracula`/`catppuccin-latte` pair, which no longer matches Ghostty's `Ayu` and Claude's `ayu-dark` (see [Herdr](#herdr)).
+instead. Herdr's own `auto_switch` config does the following with
+`dracula`/`catppuccin-latte`, matching the Neovim column; its dark theme differs
+from Claude's `ayu-dark` and Ghostty's `Ayu` (see [Herdr](#herdr)).
 
 ### Ghostty setup (none needed)
 

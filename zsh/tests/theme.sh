@@ -22,7 +22,7 @@ cat >"$TMP/bin/osascript" <<'EOF'
 printf 'osascript %s\n' "$*" >>"$MOCK_LOG"
 EOF
 chmod +x "$TMP/bin/defaults" "$TMP/bin/osascript"
-for palette in dracula catppuccin-latte; do
+for palette in ayu-dark catppuccin-latte; do
   cp "$ROOT/claude/.claude/themes/$palette.json" "$CLAUDE/$palette.json"
 done
 
@@ -35,7 +35,7 @@ reset_state() {
 assert_state() {
   local selected="$1"
   if [ "$selected" = claude ] || [ "$selected" = all ]; then
-    cmp -s "$CLAUDE/active.json" "$CLAUDE/dracula.json" || fail 'Claude did not switch'
+    cmp -s "$CLAUDE/active.json" "$CLAUDE/ayu-dark.json" || fail 'Claude did not switch'
   else
     cmp -s "$CLAUDE/active.json" "$CLAUDE/catppuccin-latte.json" || fail 'Claude changed unexpectedly'
   fi
@@ -82,9 +82,9 @@ assert_state none
 [ ! -s "$MOCK_LOG" ] || fail 'invalid arguments touched macOS'
 
 reset_state
-mv "$CLAUDE/dracula.json" "$CLAUDE/dracula.json.bak"
+mv "$CLAUDE/ayu-dark.json" "$CLAUDE/ayu-dark.json.bak"
 if bash "$THEME" dark --tool claude >/dev/null 2>&1; then fail 'targeted switch with a missing palette exited 0'; fi
-mv "$CLAUDE/dracula.json.bak" "$CLAUDE/dracula.json"
+mv "$CLAUDE/ayu-dark.json.bak" "$CLAUDE/ayu-dark.json"
 assert_state none
 
 reset_state
