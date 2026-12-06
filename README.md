@@ -15,7 +15,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 **[Part 2: Reference](#part-2-reference)**
 
 *AI & Claude tooling*
-- [Claude Code](#claude-code) — [Recommended manual settings](#recommended-manual-settings) · [LSP plugins](#lsp-plugins-code-intelligence) · [rtk](#rtk-token-optimizer) · [Theme](#theme)
+- [Claude Code](#claude-code) — [Recommended manual settings](#recommended-manual-settings) · [LSP plugins](#lsp-plugins-code-intelligence) · [Cloudflare plugin](#cloudflare-plugin) · [rtk](#rtk-token-optimizer) · [Theme](#theme)
 - [Unified theme switching](#unified-theme-switching)
 - [Claude Squad](#claude-squad)
 - [Herdr](#herdr)
@@ -433,6 +433,25 @@ Claude Code has a built-in **LSP tool** (go-to-definition, find-references, hove
 **The plugins do not ship the server** — each is a thin config wrapper that shells out to the binary by name, resolved against `PATH`. `setup-lsp-plugins.sh` validates the tracked entries and then prints which binaries are present vs. missing (with install hints), so a fresh machine gets a clear checklist. A missing binary is harmless — the LSP tool just errors for that one file type until you install it. **Restart Claude Code** after installing a missing server.
 
 > **Lua server vs. Mason.** `lua-language-server` is installed **twice, deliberately**: the Homebrew copy (`/opt/homebrew/bin`, on `PATH`) is what Claude Code uses, and nvim uses its own **Mason** copy (`~/.local/share/nvim/mason/bin`, *not* on `PATH`, launched by absolute path). They're independent installs in separate prefixes — they don't collide, share config, or update together (`brew upgrade` vs. `:MasonUpdate`). The brew copy is required because Claude resolves the binary via `PATH` and Mason's bin dir isn't on it. The other three servers (`pyright`, `rust-analyzer`, `gopls`) are global by nature, so both tools share the single PATH copy.
+
+<a id="cloudflare-plugin"></a>
+### Cloudflare plugin
+
+Cloudflare's official [skills + MCP plugin](https://github.com/cloudflare/skills) (setup per
+<https://developers.cloudflare.com/agent-setup/prompt.md>). It bundles Cloudflare skills and the
+remote MCP server `https://mcp.cloudflare.com/mcp`. The marketplace and `cloudflare@cloudflare`
+entry are tracked in the stowed `settings.json` (`extraKnownMarketplaces`, `enabledPlugins`), so a
+new machine picks them up on first launch; to install by hand:
+
+```bash
+claude plugin marketplace add cloudflare/skills
+claude plugin install cloudflare@cloudflare
+```
+
+Then run `/reload-plugins` and authorize the MCP server with `/mcp` (OAuth in the browser).
+
+Not installed: the optional beta `cf` CLI (`npm install -g cf`, then `cf auth login`), which the
+page suggests pairing with a line in `~/.claude/CLAUDE.md`. Add both deliberately if wanted.
 
 <a id="rtk-token-optimizer"></a>
 ### rtk — token optimizer
