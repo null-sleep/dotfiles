@@ -45,6 +45,10 @@ iterm2/com.googlecode.iterm2.plist
 /zsh/.local/bin/cursor
 /zsh/.local/bin/cursor-agent
 
+# Grok CLI installer links (it also claims `agent`, ignored above).
+/zsh/.local/bin/grok
+/zsh/.local/bin/agent-host
+
 # Belt-and-braces guard for the herdr package: ~/.config/herdr/ holds runtime
 # state (sockets, logs, session.json) alongside the one file we stow
 # (config.toml). Only a mis-ordered first stow (herdr launched once before
