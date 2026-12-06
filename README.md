@@ -641,9 +641,9 @@ The predefined pair (edit the `LIGHT`/`DARK` arrays at the top of
 
 Ghostty, omp, and Herdr aren't in the table because the script never
 touches them — each follows the macOS/host-terminal appearance directly
-instead. Herdr's own `auto_switch` config does the following with
-`dracula`/`catppuccin-latte`, matching the Neovim column; its dark theme differs
-from Claude's `ayu-dark` and Ghostty's `Ayu` (see [Herdr](#herdr)).
+instead. Herdr's own `auto_switch` config does the following: `terminal` in dark
+(Ghostty's `Ayu` colors, since Herdr has no built-in Ayu) and `catppuccin-latte`
+in light (see [Herdr](#herdr)).
 
 ### Ghostty setup (none needed)
 
@@ -1266,7 +1266,7 @@ The binary is Homebrew-managed, so `brew upgrade omp` owns updates.
 <a id="omp-whats-managed"></a>
 ### What's managed
 
-Little: no theme ports (omp built-ins are used — see
+Little: one custom dark theme (see
 [Theme](#omp-theme)), eight focused extensions, and two user-level instruction
 files.
 

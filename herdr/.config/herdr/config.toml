@@ -16,12 +16,11 @@ onboarding = false
 [theme]
 # Follow the host terminal's light/dark appearance, matching Ghostty (which
 # already follows macOS's appearance) and this repo's `theme` switcher — see
-# README → "Unified theme switching". `dracula` and `catppuccin-latte` are
-# both real built-in theme names (from `herdr --default-config`'s own example
-# for these two keys) and match the switcher's Neovim pair; Claude Code's and
-# Ghostty's dark theme is Ayu instead.
+# README → "Unified theme switching". Herdr has no built-in Ayu, so dark uses
+# `terminal` (the host terminal's own colors, Ayu under Ghostty); light matches
+# the switcher's `catppuccin-latte`.
 auto_switch = true
-dark_name = "dracula"
+dark_name = "terminal"
 light_name = "catppuccin-latte"
 
 [terminal]
