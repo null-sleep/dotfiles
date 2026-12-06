@@ -19,6 +19,7 @@ onboarding = false
 # README → "Unified theme switching". Herdr has no built-in Ayu, so dark uses
 # `terminal` (the host terminal's own colors, Ayu under Ghostty); light matches
 # the switcher's `catppuccin-latte`.
+# If panels look flat in dark mode, set Ayu colors under [theme.custom.dark].
 auto_switch = true
 dark_name = "terminal"
 light_name = "catppuccin-latte"
