@@ -11,6 +11,14 @@ A running checklist of what I actually want to do next across these plans
 (distinct from the index below, which just catalogs everything). Check items
 off or delete them as they land; add new ones freely.
 
+- [ ] **Decide on the Cloudflare `cf` CLI** (deferred 2026-12-06) — the
+  Cloudflare plugin + MCP are installed (README → Cloudflare plugin); the
+  optional beta `cf` CLI was skipped. To adopt: `npm install -g cf`, run
+  `cf auth login` (browser), add a "use `cf` unless the project has a Wrangler
+  config" line to a stowed global agent-instructions file (not the rtk-managed
+  `RTK.md`), and move `cf` from "Not installed" to a setup step in the README
+  section. Skip if the MCP server + Wrangler cover your Workers work.
+
 - [ ] **Per-model plan commands for omp** (wanted 2026-11-16) — `/planopus`,
   `/planopussub`, `/plansol`, ...: a small stowed extension that starts plan
   mode on a named model without editing the `plan` role (bare name =
