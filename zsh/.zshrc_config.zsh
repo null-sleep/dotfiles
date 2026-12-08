@@ -321,7 +321,6 @@ alias glg='git log --oneline --graph --decorate --all'
 # ~/.gitconfig, plain `git push` sets upstream automatically). gu = pull.
 alias gp='git push'
 alias gu='git pull'
-gcop() { { _gco_switch_worktree "$1" || git checkout "$1"; } && git pull; }
 alias gpf='git push --force-with-lease'
 alias gc='git commit'
 alias gca='git commit --amend'

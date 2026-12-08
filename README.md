@@ -2218,7 +2218,7 @@ gsp                           # pop the latest stash
 gnuke                         # discard all changes (tracked and untracked), recoverable
 ```
 
-`gco`, `gpr` and `gcop` are worktree-aware: if the branch (or a same-repo PR's
+`gco` and `gpr` are worktree-aware: if the branch (or a same-repo PR's
 head branch) is already checked out in another worktree, they `cd` there and
 print a short colored `→ <worktree>  <branch>` note (plain when piped or
 `NO_COLOR` is set) instead of failing with git's "already used by worktree"
