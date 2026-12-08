@@ -2205,11 +2205,11 @@ The shell includes short commands for common git and pull-request operations:
 ```bash
 gnb <branch>                  # create and switch to <branch> from the current commit
 gnbm <branch>                 # fetch origin's default branch, then create and switch to <branch> from it
-gco <branch>                  # check out a branch with git
+gco <branch>                  # cd to the worktree that has it checked out, else git checkout here
 gco <github-pr-url>           # check out a PR with gh (any PR page URL: /files, /changes/…, #discussion_r…)
 gco <linear-review-url>       # check out that Linear review's GitHub PR
 gco <linear-issue-url>        # check out a linked PR (fzf picker if multiple)
-gpr                           # select an open PR with fzf and check it out
+gpr                           # select an open PR with fzf and check it out (or cd to its worktree)
 gpv                           # view the current branch's PR in the terminal
 gpo                           # open the current branch's PR in a browser
 gst [-m msg]                  # stash everything, including untracked files
@@ -2217,6 +2217,13 @@ gsd                           # drop the latest stash
 gsp                           # pop the latest stash
 gnuke                         # discard all changes (tracked and untracked), recoverable
 ```
+
+`gco`, `gpr` and `gcop` are worktree-aware: if the branch (or a same-repo PR's
+head branch) is already checked out in another worktree, they `cd` there and
+print a short colored `→ <worktree>  <branch>` note (plain when piped or
+`NO_COLOR` is set) instead of failing with git's "already used by worktree"
+error. Otherwise they check out in the current directory as before. Fork PRs
+always go straight to `gh pr checkout`.
 
 `gnuke` stashes everything with `-u` and drops the stash, but only if one was
 created (on a clean tree a bare `git stash drop` would delete an older stash).

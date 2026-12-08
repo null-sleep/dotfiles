@@ -321,13 +321,56 @@ alias glg='git log --oneline --graph --decorate --all'
 # ~/.gitconfig, plain `git push` sets upstream automatically). gu = pull.
 alias gp='git push'
 alias gu='git pull'
-gcop() { git checkout "$1" && git pull; }
+gcop() { { _gco_switch_worktree "$1" || git checkout "$1"; } && git pull; }
 alias gpf='git push --force-with-lease'
 alias gc='git commit'
 alias gca='git commit --amend'
 # alias gca='git commit --amend --no-edit'
 alias gpo='gh pr view --web'
 alias gpv='gh pr view'
+# Print the path of another worktree that has <branch> checked out (exit 1 if
+# none, or if it is the current worktree). Skips prunable (missing) dirs.
+_git_worktree_for_branch() {
+  local branch="$1" line wtpath here wt
+  here=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+  wt=$(git worktree list --porcelain 2>/dev/null) || return 1
+  while IFS= read -r line; do
+    case "$line" in
+      "worktree "*) wtpath="${line#worktree }" ;;
+      "branch refs/heads/$branch")
+        [[ "$wtpath" != "$here" && -d "$wtpath" ]] && { print -r -- "$wtpath"; return 0; }
+        ;;
+    esac
+  done <<< "$wt"
+  return 1
+}
+# cd into the worktree that already has <branch> checked out, with a message.
+# Returns 0 if it switched, 1 if the branch isn't checked out elsewhere.
+_gco_switch_worktree() {
+  local dir
+  dir=$(_git_worktree_for_branch "$1") || return 1
+  cd -- "$dir" || return 1
+  local br="$1"
+  (( ${#br} > 40 )) && br="${br[1,39]}…"
+  if [[ -t 2 && -z "$NO_COLOR" ]]; then
+    print -u2 -r -- $'\e[32m→\e[0m \e[1;36m'"${dir:t}"$'\e[0m  \e[2m'"$br"$'\e[0m'
+  else
+    print -u2 -r -- "→ ${dir:t}  $br"
+  fi
+}
+# Check out a PR (URL or number), or cd to the worktree already holding its
+# head branch. Same-repo PRs only for the lookup; fork PRs go straight to gh.
+_gco_pr() {
+  local pr="$1" info head cross
+  info=$(gh pr view "$pr" --json headRefName,isCrossRepository \
+    --jq '[.headRefName, .isCrossRepository] | @tsv' 2>/dev/null)
+  if [[ -n "$info" ]]; then
+    head="${info%%$'\t'*}" cross="${info##*$'\t'}"
+    [[ "$cross" == false ]] && _gco_switch_worktree "$head" && return 0
+  fi
+  gh pr checkout "$@"
+}
+
 # Remove alias from `antigen bundle git` if it exists to allow function definition
 unalias gco 2>/dev/null
 gco() {
@@ -389,9 +432,11 @@ GRAPHQL
   # Any PR-page URL works (…/files, /changes/<range>, #discussion_r…, ?w=1):
   # everything after the PR number is stripped before gh pr checkout.
   elif [[ "$1" =~ '^(https://github\.com/[^/]+/[^/]+/pull/[0-9]+)([/?#].*)?$' ]]; then
-    gh pr checkout "$match[1]" "${@:2}"
+    _gco_pr "$match[1]" "${@:2}"
     return
   else
+    # Plain `gco <branch>`: jump to the worktree that has it, else check out here.
+    (( $# == 1 )) && [[ "$1" != -* ]] && _gco_switch_worktree "$1" && return 0
     git checkout "$@"
     return
   fi
@@ -403,7 +448,7 @@ GRAPHQL
     selection=$(print -r -- "$prs" | fzf --delimiter=$'\t' --with-nth=1,2,3,4 --prompt="$label> ") || return
   fi
   local pr_url="${selection##*$'\t'}"
-  gh pr checkout "$pr_url" "${@:2}"
+  _gco_pr "$pr_url" "${@:2}"
 }
 
 # Select an open pull request and check out its head branch.
@@ -414,7 +459,7 @@ gpr() {
     --jq '.[] | [.number, .headRefName, .title] | @tsv' \
     | fzf --delimiter=$'\t' --prompt='PR> ') || return
 
-  [[ -n "$selection" ]] && gh pr checkout "${selection%%$'\t'*}"
+  [[ -n "$selection" ]] && _gco_pr "${selection%%$'\t'*}"
 }
 alias gcaa='git commit -a --amend --no-edit'
 alias gaa='git add --all'
