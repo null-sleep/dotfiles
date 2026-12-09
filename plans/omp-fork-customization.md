@@ -13,8 +13,8 @@
 > context-growth bars) fell back to the hook-status row, which draws a separate,
 > misaligned row under the prompt, so it was **removed**. The same applies to
 > `openrouter-session-cost.ts`'s old cost-segment replacement (now native `cost`
-> plus `/openrouter-cost`). `cwd-name.ts` still uses the registry and is a silent
-> no-op on 19.x. Revisit if omp adds a custom-segment API; the native-patch
+> plus `/openrouter-cost`). `cwd-name.ts` also used the registry (a silent
+> no-op on 19.x) and was removed too. Revisit if omp adds a custom-segment API; the native-patch
 > candidate below is then the way back. Everything below describes the pre-19
 > mechanism.
 

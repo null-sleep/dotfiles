@@ -136,7 +136,7 @@ stow zsh
 stow --no-folding claude     # --no-folding: see the Claude Code section
 stow --no-folding agents     # generic global Agent Skills
 stow --no-folding cursor     # needs cursor-agent installed — see the Cursor CLI section
-stow --no-folding omp        # eight extensions + global AGENTS.md/RULES.md; config.yml stays machine-local — see the omp section
+stow --no-folding omp        # six extensions + global AGENTS.md/RULES.md; config.yml stays machine-local — see the omp section
 stow ghostty                 # needs the ghostty cask — the primary terminal
 stow rcmd                    # needs the rcmd cask
 stow --no-folding herdr      # needs the herdr formula — see the Herdr section
@@ -1245,13 +1245,6 @@ places the configured segments in the status line, and writes an absolute
 `gopls` command to `~/.omp/agent/lsp.json` when one is not already configured.
 Start a new `omp` session afterward. Diagnose missing status behavior with:
 
-OMP 18.2's `config set` command rejects extension-owned segment ids even though
-the runtime accepts them. For those two segment arrays only,
-`setup-settings.sh` uses macOS's system Ruby YAML parser under OMP's config-file
-lock and atomically renames the result; other `config.yml` settings go through
-`omp config`. This preserves the extension ids on fresh setup without exposing
-`config.yml` through stow.
-
 ```bash
 realpath ~/.omp/agent/extensions/openrouter-session-cost.ts
 # Expected prefix: /Users/<you>/src/dotfiles/
@@ -1267,13 +1260,12 @@ The binary is Homebrew-managed, so `brew upgrade omp` owns updates.
 ### What's managed
 
 Little: one custom dark theme (see
-[Theme](#omp-theme)), seven focused extensions, and two user-level instruction
+[Theme](#omp-theme)), six focused extensions, and two user-level instruction
 files.
 
 | File | Method |
 |---|---|
 | `~/.omp/agent/extensions/nvim-notify.ts` | Symlinked via stow (`--no-folding`); agent-view attention bridge |
-| `~/.omp/agent/extensions/cwd-name.ts` | Symlinked via stow (`--no-folding`); launch-folder name on the status line's right side, only outside nvim (invisible on omp 19.x, which no longer exports `SEGMENTS`) |
 | `~/.omp/agent/themes/ayu-dark.json` | Symlinked via stow (`--no-folding`); custom Ayu Dark theme, the `theme.dark` slot set by `setup-settings.sh` |
 | `~/.omp/agent/extensions/cycle-model-picker.ts` | Symlinked via stow (`--no-folding`); `Alt+O` fuzzy picker over `cycleOrder` presets |
 | `~/.omp/agent/extensions/openrouter-session-cost.ts` | Symlinked via stow (`--no-folding`); reconciles exact cumulative generation cost for `/openrouter-cost` |
@@ -1424,7 +1416,7 @@ name (`compactThinkingLevel true`), and a percentage context gauge without
 auto-compaction divider markers — the same minimal visual grammar as
 [Claude Code](#claude-code)'s footer, no powerline blocks.
 Left segments: `model`, `context_pct` (context window used), `cache_hit`
-(cache hit rate). Right segments: `cwd_name`, then OMP's native `cost`
+(cache hit rate). Right segment: OMP's native `cost`
 flush-right for all providers. Run `/openrouter-cost` for the reconciled
 OpenRouter total on demand, without a second permanent indicator.
 
@@ -1435,11 +1427,6 @@ don't change status-line settings by hand first.
 There is no turn counter or context-growth bar: omp 19.x has no extension API
 for status-line segments, and the old hook-status fallback drew a misaligned
 extra row under the prompt, so `turn-count.ts` was removed (2026-11-30).
-
-`cwd_name` is not a built-in — the stowed `cwd-name.ts` extension registers it
-in omp's live segment record, which only older builds still export; on 19.x the
-id renders invisible. Details in
-[Status line and theme](docs/omp.md#statusline-theme).
 
 `/openrouter-cost` reports the session-owned OpenRouter generation total:
 primary responses on every branch, default/named advisors, top-level and nested

@@ -3,7 +3,7 @@
 Stow-managed dotfiles repo. Stow packages: nvim, zsh, ghostty, macos, rcmd,
 zellij, cursor, omp, yknotify, ripgrep, herdr, codebook, agents
 (`omp` stows only its
-`nvim-notify.ts`, `cwd-name.ts`, `cycle-model-picker.ts`,
+`nvim-notify.ts`, `cycle-model-picker.ts`,
 `openrouter-session-cost.ts`, `plan-critique.ts`, and `zed-plan-in-chat.ts`
 extensions plus the user-level `AGENTS.md` and `RULES.md` (global subagent-model preferences) —
 config.yml is seeded via `omp config`

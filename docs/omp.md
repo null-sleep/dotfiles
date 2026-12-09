@@ -290,15 +290,13 @@ statusLine:
   compactThinkingLevel: true
   contextLine: percentage
   leftSegments: [model, context_pct, cache_hit]
-  rightSegments: [cwd_name, cost]
+  rightSegments: [cost]
   segmentOptions:
     model: { showThinkingLevel: true }
 ```
 
 The status line is OMP's native renderer, including the right-aligned `cost`
-segment. The `cwd_name` extension adds an inline segment on builds that still
-expose the old mutable registry (19.x does not, so it renders invisible).
-Changing the configured
+segment. Changing the configured
 layout still means editing `setup-settings.sh` and re-running it.
 
 The thinking level replaces the usual model badge as a single glyph before
@@ -310,24 +308,12 @@ version/default changes; setting the latter to `false` adds the verbose
 The context gauge uses `percentage`: its colored fill shows context use without
 the speculative-compaction and auto-compaction divider markers.
 
-Older OMP builds expose the live `SEGMENTS` record. OMP 18.2 warns about
-unknown ids while loading and its `config set` command rejects them, so
-`setup-settings.sh` writes only the two segment arrays with the system Ruby
-YAML parser, under OMP's config-file lock and with an atomic rename.
-
 There is no turn counter or context-growth bar (`#N ▁▃█`): the `turn-count.ts`
-extension that drew them was removed on 2026-11-30. omp 19.x has no extension
+extension that drew them was removed on 2026-11-30, along with `cwd-name.ts` (its `cwd_name` segment rendered invisible on 19.x). omp 19.x has no extension
 API for status-line segments, and its hook-status fallback draws a separate row
 under the prompt, which looked misaligned next to the status line. Revisit if
 omp adds a custom-segment API. Background:
 [plans/omp-fork-customization.md](../plans/omp-fork-customization.md).
-
-The stowed `cwd-name.ts` registers `cwd_name` the same way, on the right
-side: the launch folder's basename, or just the worktree basename when omp
-recognizes a linked worktree. A shell-launched omp therefore stays identifiable
-without spending status-line width on the project prefix. When omp runs inside
-an nvim sidekick terminal (`$NVIM` inherited) the factory skips registration —
-nvim already shows the project — and the configured id renders invisible.
 
 The stowed `openrouter-session-cost.ts` reconciles the session's OpenRouter
 spend, available in the TUI via `/openrouter-cost`. Its aggregate includes
@@ -694,7 +680,7 @@ Session controls worth knowing:
 ## nvim bridge
 
 `~/.omp/agent/extensions/nvim-notify.ts` (stowed, alongside
-`cycle-model-picker.ts`, `plan-critique.ts`, `cwd-name.ts`,
+`cycle-model-picker.ts`, `plan-critique.ts`,
 `openrouter-session-cost.ts`, `zed-plan-in-chat.ts`, and `rtk.ts`) is the sidekick attention
 bridge (running `»` / done `●` marks in nvim's agent view). omp has no
 `agent_settled` event, so it listens on `agent_end` gated by
