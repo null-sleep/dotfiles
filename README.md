@@ -1267,13 +1267,13 @@ The binary is Homebrew-managed, so `brew upgrade omp` owns updates.
 ### What's managed
 
 Little: one custom dark theme (see
-[Theme](#omp-theme)), eight focused extensions, and two user-level instruction
+[Theme](#omp-theme)), seven focused extensions, and two user-level instruction
 files.
 
 | File | Method |
 |---|---|
 | `~/.omp/agent/extensions/nvim-notify.ts` | Symlinked via stow (`--no-folding`); agent-view attention bridge |
-| `~/.omp/agent/extensions/cwd-name.ts` | Symlinked via stow (`--no-folding`); launch-folder name on the status line's right side, only outside nvim |
+| `~/.omp/agent/extensions/cwd-name.ts` | Symlinked via stow (`--no-folding`); launch-folder name on the status line's right side, only outside nvim (invisible on omp 19.x, which no longer exports `SEGMENTS`) |
 | `~/.omp/agent/themes/ayu-dark.json` | Symlinked via stow (`--no-folding`); custom Ayu Dark theme, the `theme.dark` slot set by `setup-settings.sh` |
 | `~/.omp/agent/extensions/cycle-model-picker.ts` | Symlinked via stow (`--no-folding`); `Alt+O` fuzzy picker over `cycleOrder` presets |
 | `~/.omp/agent/extensions/openrouter-session-cost.ts` | Symlinked via stow (`--no-folding`); reconciles exact cumulative generation cost for `/openrouter-cost` |
@@ -2222,7 +2222,8 @@ gnuke                         # discard all changes (tracked and untracked), rec
 head branch) is already checked out in another worktree, they `cd` there and
 print a short colored `→ <worktree>  <branch>` note (plain when piped or
 `NO_COLOR` is set) instead of failing with git's "already used by worktree"
-error. Otherwise they check out in the current directory as before. Fork PRs
+error. Otherwise they check out in the current directory as before. Fork PRs, PRs
+from other repos, and calls with extra `gh` flags (`--detach`, `-b`, `--force`)
 always go straight to `gh pr checkout`.
 
 `gnuke` stashes everything with `-u` and drops the stash, but only if one was

@@ -142,8 +142,11 @@ off or delete them as they land; add new ones freely.
   `memory://root/learned.md` before considering automatic capture turns.
   Backend comparison and data-residency questions remain in
   [omp-integration.md](omp-integration.md) → TODO.
-- [ ] **Explore forking omp to customize past the extension API** — mostly
-  defused 2026-08-13: the status-line `SEGMENTS` record turned out to be
+- [ ] **Explore forking omp to customize past the extension API** —
+  **reopened 2026-11-30 (omp 19.x):** `SEGMENTS` is no longer exported and
+  `turn-count.ts` was removed, so the "no fork needed" conclusion below no
+  longer holds; see [omp-fork-customization.md](omp-fork-customization.md).
+  Previously mostly defused 2026-08-13: the status-line `SEGMENTS` record turned out to be
   importable and live-mutable from extensions, so `turn-count.ts` now
   registers a real `turn_count` segment and `#N ▂▅█` renders inside the
   native status line — no fork needed. What's left for a fork/upstream PR:

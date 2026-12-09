@@ -43,7 +43,9 @@ config — so `CLAUDE.md` and `~/.claude` skills apply to omp for free.
     register one" turned out false in practice — the package root exports
     the live `SEGMENTS` record, ids are looked up at render time, and the
     config schema doesn't validate them, so the stowed `turn-count.ts` now
-    registers a `turn_count` segment inline. Details and caveats in
+    registered a `turn_count` segment inline (**superseded 2026-11-30:**
+    omp 19.x no longer exports `SEGMENTS` and `turn-count.ts` is gone).
+    Details and caveats in
     [omp-fork-customization.md](omp-fork-customization.md).
   - *Thresholds and formats aren't configurable.* Context color is baked
     (error ≥90%, purple ≥70%, warning ≥50%, plus 500k/270k/150k token

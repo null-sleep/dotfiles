@@ -358,14 +358,20 @@ _gco_switch_worktree() {
   fi
 }
 # Check out a PR (URL or number), or cd to the worktree already holding its
-# head branch. Same-repo PRs only for the lookup; fork PRs go straight to gh.
+# head branch. The lookup only runs for a bare PR (no extra gh flags such as
+# --detach/-b/--force, which must reach gh), and only for same-repo PRs that
+# belong to the current repo; everything else goes straight to gh.
 _gco_pr() {
-  local pr="$1" info head cross
-  info=$(gh pr view "$pr" --json headRefName,isCrossRepository \
-    --jq '[.headRefName, .isCrossRepository] | @tsv' 2>/dev/null)
-  if [[ -n "$info" ]]; then
-    head="${info%%$'\t'*}" cross="${info##*$'\t'}"
-    [[ "$cross" == false ]] && _gco_switch_worktree "$head" && return 0
+  local info repo
+  local -a f
+  if (( $# == 1 )); then
+    info=$(gh pr view "$1" --json headRefName,isCrossRepository,url \
+      --jq '[.headRefName, .isCrossRepository, .url] | @tsv' 2>/dev/null)
+    f=("${(@ps:\t:)info}")
+    repo=$(gh repo view --json url --jq .url 2>/dev/null)
+    if [[ "${f[2]}" == false && -n "$repo" && "${(L)f[3]%/pull/*}" == "${(L)repo}" ]]; then
+      _gco_switch_worktree "${f[1]}" && return 0
+    fi
   fi
   gh pr checkout "$@"
 }
