@@ -40,7 +40,7 @@ assert_state() {
     cmp -s "$CLAUDE/active.json" "$CLAUDE/catppuccin-latte.json" || fail 'Claude changed unexpectedly'
   fi
   if [ "$selected" = nvim ] || [ "$selected" = all ]; then
-    [ "$(cat "$NVIM")" = dracula ] || fail 'Neovim did not switch'
+    [ "$(cat "$NVIM")" = ayu-dark ] || fail 'Neovim did not switch'
   else
     [ "$(cat "$NVIM")" = catppuccin-latte ] || fail 'Neovim changed unexpectedly'
   fi

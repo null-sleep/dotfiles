@@ -636,14 +636,53 @@ The predefined pair (edit the `LIGHT`/`DARK` arrays at the top of
 | Mode  | Claude theme       | nvim variant       | macOS appearance |
 |-------|--------------------|--------------------|------------------|
 | light | `catppuccin-latte` | `catppuccin-latte` | light (pinned)   |
-| dark  | `ayu-dark`         | `dracula`          | dark (pinned)    |
+| dark  | `ayu-dark`         | `ayu-dark`         | dark (pinned)    |
 | auto  | follows macOS      | follows macOS      | Auto (schedule)  |
+
+After changing either array, restart the loaded follower so its running shell
+uses the new values: `launchctl kickstart -k "gui/$(id -u)/com.dhruv.theme-follow"`.
+The restarted follower immediately reapplies the current macOS appearance.
+
+Run `theme dark` once on any machine that should stay dark. Ghostty then
+uses Ayu by default and still switches to Latte if macOS is set to light.
+Zed is pinned to Ayu Dark independently of the system appearance.
 
 Ghostty, omp, and Herdr aren't in the table because the script never
 touches them — each follows the macOS/host-terminal appearance directly
 instead. Herdr's own `auto_switch` config does the following: `terminal` in dark
 (Ghostty's `Ayu` colors, since Herdr has no built-in Ayu) and `catppuccin-latte`
 in light (see [Herdr](#herdr)).
+
+### Ayu Dark across tools
+
+[Zed's built-in Ayu Dark](https://github.com/zed-industries/zed/blob/v1.32.0/assets/themes/ayu/ayu.json)
+is the reference for Rust syntax highlighting. Neovim's
+[Shatur/neovim-ayu](https://github.com/Shatur/neovim-ayu) `ayu-dark` is close,
+but its palette and syntax rules are separate:
+
+| Role | Zed Ayu Dark | Neovim Ayu Dark |
+|---|---|---|
+| Editor background | `#0D1016` | `#0B0E14` |
+| Editor foreground | `#BFBDB6` | `#BFBDB6` |
+| Comments | `#5C6773` | `#636A72`, italic |
+| Functions | `#FFB353` | `#FFB454` |
+| Keywords | `#FF8F3F` | `#FF8F40` |
+| Strings | `#A9D94B` | `#AAD94C` |
+
+Zed also uses lighter gray UI surfaces (e.g. panel `#1F2127`). To match a
+particular Rust token, compare the syntax captures before changing the palette;
+see [Matching Zed Rust highlighting](nvim/.config/nvim/GUIDE.md#matching-zed-rust-highlighting).
+
+- **Ghostty:** built-in `Ayu` (not `Ayu Mirage`) is the dark slot in both
+  dotfiles checkouts. It shares Neovim's `#0B0E14` background, but styles
+  terminal ANSI colors, not editor syntax. Its ANSI magenta is purple
+  (`#CDA1FA`); Zed's integrated terminal uses cyan (`#39BAE5`) for that slot.
+- **Claude Code and omp:** custom `ayu-dark` palettes reuse Ayu colors for
+  chat and tool UI roles, such as gold accents (`#E6B450`) and lime success
+  (`#AAD94C`). The overall TUI background still comes from the host terminal.
+- **Herdr:** dark mode uses `terminal`, so it inherits Ghostty's Ayu there,
+  not a separate Ayu theme.
+
 
 ### Ghostty setup (none needed)
 

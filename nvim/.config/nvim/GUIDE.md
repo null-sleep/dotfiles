@@ -1245,7 +1245,7 @@ and optional `setup`/`overrides` for per-theme customization.
 
 - **Persistence:** The active theme is saved to `stdpath('data')/theme.txt`
   and restored on startup. Delete the file to reset to the default
-  (`catppuccin`).
+  (`ayu-dark`).
 - **Live picker:** `<leader>st` opens a snacks picker (`pickers/theme.lua`)
   with live preview. Scrolling applies themes in real-time; `<CR>` confirms
   and persists, `<Esc>` restores the original.
@@ -1256,6 +1256,28 @@ and optional `setup`/`overrides` for per-theme customization.
 - **Adding a theme:** Add one entry to `M.themes` with at minimum `src`.
   Variants, setup, and overrides are optional. The theme's sources are
   automatically included in `vim.pack.add` via `M.sources`.
+
+### Matching Zed Rust highlighting
+
+Zed's Ayu Dark is the reference for Rust, not just the Ayu palette name. Its
+[Rust Tree-sitter query](https://github.com/zed-industries/zed/blob/v1.32.0/crates/grammars/src/rust/highlights.scm)
+assigns roles such as `@function.special` to a macro invocation and its `!`,
+`@type.interface` to a trait in an `impl`, and `@attribute` to attribute names.
+Its [theme JSON](https://github.com/zed-industries/zed/blob/v1.32.0/assets/themes/ayu/ayu.json)
+maps the syntax roles to colors. ANSI colors in the host terminal don't control
+these captures.
+
+1. Open the same Rust source in both editors with Ayu Dark. Compare the tokens
+   that stand out (e.g. macros, trait names, attributes, and doc comments).
+2. In Neovim, run `:Inspect` on each token to see the Tree-sitter captures and
+   any rust-analyzer semantic highlights. Compare the winning group with the
+   Zed Rust query and its theme's `syntax` entries, not just the base color.
+3. If only a color or style differs, add a Rust-specific highlight override
+   scoped to `ayu-dark` in `lua/themes.lua`; the `neovim-ayu` entry itself
+   covers all Ayu variants. If the wrong nodes are captured, extend Neovim's
+   Rust query in `after/queries/rust/highlights.scm` with `; extends`. Account
+   for any semantic token that takes precedence; don't change the global
+   palette to fix one token class.
 
 
 ## Treesitter

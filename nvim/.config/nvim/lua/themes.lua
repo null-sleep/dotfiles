@@ -1,10 +1,9 @@
 -- themes.lua — all theme configuration lives here.
 --
--- SWITCHING THEMES
---   Change M.active to any colorscheme name or variant name:
---     M.active = 'catppuccin'          -- default dark
---     M.active = 'catppuccin-latte'    -- light variant
---     M.active = 'tokyonight-day'      -- light variant
+--   Select a colorscheme or variant in the theme picker (<leader>st):
+--     'ayu-dark'            -- default dark
+--     'catppuccin-latte'    -- light variant
+--     'tokyonight-day'      -- light variant
 --   For themes that use background=light/dark (gruvbox, solarized, etc.),
 --   add a background entry in the theme's `background` field.
 --
@@ -21,7 +20,7 @@ local M = {}
 
 -- Persistence: read saved theme from state file, fall back to default.
 local state_file = vim.fn.stdpath('data') .. '/theme.txt'
-local default_theme = 'catppuccin'
+local default_theme = 'ayu-dark'
 
 local function read_saved_theme()
   local ok, lines = pcall(vim.fn.readfile, state_file)
