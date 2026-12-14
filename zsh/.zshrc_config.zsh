@@ -331,15 +331,75 @@ _is_pr_link() {
     *) return 1 ;;
   esac
 }
-_gh_pr_view() {
-  local arg
-  local -a args
-  for arg in "$@"; do
-    if _is_pr_link "$arg"; then
-      arg=$(pr-url "$arg") || return
+# Parse the selector and options without rewriting option values. Keep the
+# original argv for native gh calls, including attached and grouped flags.
+_pr_parse_args() {
+  local mode=$1 arg flag tail value
+  local -i i after_separator=0
+  selector=0
+  opts=()
+  for (( i = 1; i <= $#args; i++ )); do
+    arg=$args[i]
+    if (( after_separator )) || [[ "$arg" != -* || "$arg" == - ]]; then
+      (( selector == 0 )) || return 1
+      selector=$i
+      continue
     fi
-    args+=("$arg")
+    case "$arg" in
+      --) after_separator=1; continue ;;
+      --*) flag=${${arg#--}%%=*}; tail=''; [[ "$arg" == *=* ]] && tail="=${arg#*=}" ;;
+      *) flag=${arg[2]}; tail=${arg[3,-1]} ;;
+    esac
+    while true; do
+      case "$mode:$flag" in
+        *:R) flag=repo ;;
+        checkout:b) flag=branch ;;
+        checkout:f) flag=force ;;
+        view:c) flag=comments ;;
+        view:q) flag=jq ;;
+        view:t) flag=template ;;
+        view:w) flag=web ;;
+        *:h) flag=help ;;
+      esac
+      case "$mode:$flag" in
+        *:repo|checkout:branch|checkout:worktree|view:json|view:jq|view:template)
+          if [[ -n "$tail" ]]; then
+            value=${tail#=}
+          else
+            (( i < $#args )) || return 1
+            value=$args[++i]
+          fi
+          opts[$flag]=$value
+          break
+          ;;
+        *:help|checkout:detach|checkout:force|checkout:recurse-submodules|view:comments|view:web)
+          if [[ "$tail" == "="* ]]; then
+            case "${tail#=}" in
+              true|True|TRUE|t|T|1) opts[$flag]=true ;;
+              false|False|FALSE|f|F|0) opts[$flag]=false ;;
+              *) return 1 ;;
+            esac
+            break
+          fi
+          opts[$flag]=true
+          ;;
+        *) return 1 ;;
+      esac
+      [[ -n "$tail" ]] || break
+      flag=${tail[1]}
+      tail=${tail[2,-1]}
+    done
   done
+  return 0
+}
+
+_gh_pr_view() {
+  local -a args=("$@")
+  local -A opts
+  local -i selector
+  if _pr_parse_args view && (( selector )) && [[ "${opts[help]}" != true ]] && _is_pr_link "$args[selector]"; then
+    args[selector]=$(pr-url "$args[selector]") || return
+  fi
   gh pr view "${args[@]}"
 }
 unalias gpo gpv 2>/dev/null
@@ -366,6 +426,9 @@ _git_worktree_for_branch() {
 _gco_switch_worktree() {
   local dir
   dir=$(_git_worktree_for_branch "$1") || return 1
+  if [[ -n "${2-}" ]] && ! _pr_check_head "$dir" "$2"; then
+    return 2
+  fi
   cd -- "$dir" || return 1
   local br="$1"
   (( ${#br} > 40 )) && br="${br[1,39]}…"
@@ -375,43 +438,116 @@ _gco_switch_worktree() {
     print -u2 -r -- "→ ${dir:t}  $br"
   fi
 }
-# For a bare same-repo PR, prefer its existing worktree. For closed PRs,
-# use the saved GitHub PR ref instead of the possibly deleted head branch.
-# Keep gh's checkout behavior for forks, other repos, and explicit flags.
-_gco_pr() {
-  if _is_pr_link "$1"; then
-    local url
-    url=$(pr-url "$1") || return
-    set -- "$url" "${@:2}"
+_pr_check_head() {
+  local actual
+  actual=$(git -C "$1" rev-parse --verify HEAD) || return
+  [[ "$actual" == "$2" ]] && return 0
+  print -ru2 -- "PR checkout: $1 is at ${actual[1,12]}, expected ${2[1,12]}; use --branch to choose a fresh branch"
+  return 1
+}
+
+# Use the base repository's saved PR ref, not the potentially deleted source
+# branch. Validate before moving an existing local branch or creating a worktree.
+_checkout_saved_pr() {
+  local url=$1 branch=$2 oid=$3 dir=${opts[worktree]:-.} tip common target_common
+  local -i add_worktree=0
+  if [[ -n "${opts[worktree]}" ]]; then
+    if [[ -e "$dir/.git" ]]; then
+      common=$(git rev-parse --path-format=absolute --git-common-dir) || return
+      target_common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir) || return
+      if [[ "$common" != "$target_common" ]]; then
+        print -ru2 -- "PR checkout: $dir belongs to another repository"
+        return 1
+      fi
+    else
+      add_worktree=1
+    fi
   fi
+  git fetch --no-tags "${url%/pull/*}" "refs/pull/${url##*/}/head" || return
+  if [[ "$(git rev-parse --verify FETCH_HEAD)" != "$oid" ]]; then
+    print -ru2 -- 'PR checkout: the saved PR head changed; retry the checkout'
+    return 1
+  fi
+
+  if [[ "${opts[detach]}" == true ]]; then
+    if (( add_worktree )); then
+      git worktree add --detach -- "$dir" "$oid" || return
+    else
+      git -C "$dir" switch --detach "$oid" || return
+    fi
+  else
+    tip=$(git show-ref --hash --verify "refs/heads/$branch" 2>/dev/null) || tip=''
+    if [[ -z "$tip" ]]; then
+      if (( add_worktree )); then
+        git worktree add --no-track -b "$branch" -- "$dir" "$oid" || return
+      else
+        git -C "$dir" switch --no-track -c "$branch" "$oid" || return
+      fi
+    elif [[ "${opts[force]}" == true ]]; then
+      if (( add_worktree )); then
+        git worktree add -B "$branch" -- "$dir" "$oid" || return
+      else
+        git -C "$dir" switch -C "$branch" "$oid" || return
+      fi
+    else
+      if ! git merge-base --is-ancestor "$tip" "$oid"; then
+        print -ru2 -- "PR checkout: $branch has commits outside the PR; use --branch to keep them intact"
+        return 1
+      fi
+      if (( add_worktree )); then
+        git worktree add -- "$dir" "$branch" || return
+      else
+        git -C "$dir" switch -- "$branch" || return
+      fi
+      git -C "$dir" merge --ff-only "$oid" || return
+    fi
+  fi
+  if [[ "${opts[recurse-submodules]}" == true ]]; then
+    git -C "$dir" submodule sync --recursive && git -C "$dir" submodule update --init --recursive
+  fi
+}
+
+_gco_pr() {
   local info repo
-  local -a f
-  if (( $# == 1 )); then
-    info=$(gh pr view "$1" --json headRefName,isCrossRepository,url,state \
-      --jq '[.headRefName, .isCrossRepository, .url, .state] | @tsv' 2>/dev/null)
-    f=("${(@ps:\t:)info}")
-    repo=$(gh repo view --json url --jq .url 2>/dev/null)
-    if [[ "${f[2]}" == false && -n "$repo" && "${(L)f[3]%/pull/*}" == "${(L)repo}" ]]; then
-      _gco_switch_worktree "${f[1]}" && return 0
-      if [[ "${f[4]}" == MERGED || "${f[4]}" == CLOSED ]]; then
-        git fetch --no-tags "$repo" "refs/pull/${f[3]##*/}/head" || return
-        if git show-ref --verify --quiet "refs/heads/${f[1]}"; then
-          git switch -- "${f[1]}" && git merge --ff-only FETCH_HEAD
-        else
-          git switch --no-track -c "${f[1]}" FETCH_HEAD
-        fi
-        return
+  local -a f repo_opt
+  if [[ "${opts[help]}" == true || ( "${opts[repo]+set}" == set && -z "${opts[repo]}" ) ||
+        ( "${opts[worktree]+set}" == set && -z "${opts[worktree]}" ) ]]; then
+    gh pr checkout "${args[@]}"
+    return
+  fi
+  if _is_pr_link "$args[selector]"; then
+    args[selector]=$(pr-url "$args[selector]") || return
+  fi
+  [[ -n "${opts[repo]}" ]] && repo_opt=(--repo "${opts[repo]}")
+  info=$(gh pr view "${repo_opt[@]}" --json headRefName,isCrossRepository,url,state,headRefOid \
+    --jq '[.headRefName, .isCrossRepository, .url, .state, .headRefOid] | @tsv' -- "$args[selector]") || return
+  f=("${(@ps:\t:)info}")
+  if (( $#opts == 0 )) && [[ "${f[2]}" == false ]]; then
+    repo=$(gh repo view --json url --jq .url 2>/dev/null) || repo=''
+    if [[ -n "$repo" && "${(L)f[3]%/pull/*}" == "${(L)repo}" ]]; then
+      if _gco_switch_worktree "${f[1]}" "${f[5]}"; then
+        return 0
+      elif (( $? == 2 )); then
+        return 1
       fi
     fi
   fi
-  gh pr checkout "$@"
+  if [[ "${f[4]}" == MERGED || "${f[4]}" == CLOSED ]]; then
+    _checkout_saved_pr "${f[3]}" "${opts[branch]:-${f[1]}}" "${f[5]}" || return
+  else
+    gh pr checkout "${args[@]}" || return
+  fi
+  _pr_check_head "${opts[worktree]:-.}" "${f[5]}"
 }
 
 # Remove alias from `antigen bundle git` if it exists to allow function definition
 unalias gco 2>/dev/null
 gco() {
-  if _is_pr_link "$1"; then
-    _gco_pr "$@"
+  local -a args=("$@")
+  local -A opts
+  local -i selector
+  if _pr_parse_args checkout && (( selector )) && _is_pr_link "$args[selector]"; then
+    _gco_pr
   else
     (( $# == 1 )) && [[ "$1" != -* ]] && _gco_switch_worktree "$1" && return 0
     git checkout "$@"
@@ -421,17 +557,22 @@ gco() {
 # Check out a given PR, or pick an open one when no argument is supplied.
 unalias gpr 2>/dev/null
 gpr() {
-  if (( $# )); then
-    _gco_pr "$@"
-    return
+  local -a args=("$@")
+  local -A opts
+  local -i selector
+  if (( $# == 0 )); then
+    local selection
+    selection=$(gh pr list --limit 100 --json number,headRefName,title \
+      --jq '.[] | [.number, .headRefName, .title] | @tsv' \
+      | fzf --delimiter=$'\t' --prompt='PR> ') || return
+    [[ -n "$selection" ]] || return 1
+    args=("${selection%%$'\t'*}")
   fi
-
-  local selection
-  selection=$(gh pr list --limit 100 --json number,headRefName,title \
-    --jq '.[] | [.number, .headRefName, .title] | @tsv' \
-    | fzf --delimiter=$'\t' --prompt='PR> ') || return
-
-  [[ -n "$selection" ]] && _gco_pr "${selection%%$'\t'*}"
+  if _pr_parse_args checkout && (( selector )); then
+    _gco_pr
+  else
+    gh pr checkout "${args[@]}"
+  fi
 }
 alias gcaa='git commit -a --amend --no-edit'
 alias gaa='git add --all'

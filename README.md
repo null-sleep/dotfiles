@@ -2243,15 +2243,9 @@ gsp                           # pop the latest stash
 gnuke                         # discard all changes (tracked and untracked), recoverable
 ```
 
-`gco` and `gpr` are worktree-aware: if the branch (or a same-repo PR's
-head branch) is already checked out in another worktree, they `cd` there and
-print a short colored `→ <worktree>  <branch>` note (plain when piped or
-`NO_COLOR` is set) instead of failing with git's "already used by worktree"
-error. Without extra flags or an existing worktree, a merged or closed same-repo
-PR uses its saved PR head. The shortcut creates a local branch under the
-original name or fast-forwards the existing branch without resetting it.
-Fork PRs, PRs from other repos, and calls with extra `gh` flags (`--detach`,
-`-b`, `--force`) always go straight to `gh pr checkout`.
+`gco` and `gpr` are worktree-aware. A plain branch checkout jumps to its existing worktree. For a PR, they only jump to an existing worktree when it is at the PR head. If a local branch has unrelated commits, use `--branch <new-name>` rather than resetting it.
+
+Merged and closed PRs use the saved PR head, even if GitHub deleted the source branch. Both shortcuts keep a named local branch by default; `--branch` sets a different name, `--worktree` chooses another worktree, and `--detach` explicitly requests a detached checkout. `--force` permits moving an existing branch to the PR head.
 
 `gnuke` stashes everything with `-u` and drops the stash, but only if one was
 created (on a clean tree a bare `git stash drop` would delete an older stash).
@@ -2274,11 +2268,7 @@ default branch first. It requires exactly one branch-name argument.
 All four PR shortcuts accept GitHub PR page URLs (including `/files`,
 `/changes/…`, query strings, and comment anchors), `linear.review` links,
 and Linear issue and review URLs. Quote URLs containing `?` or `&`.
-Linear issue and workspace review links use `jq` and an authenticated
-[`linear`](#linear-cli-agent-skill) workspace. Review slugs are matched
-against linked PR titles; if no title matches, use the GitHub PR URL or the
-`linear.review` URL. `fzf` is used when more than one PR matches and by
-`gpr` without arguments. The checkout forms also handle PRs from forks.
+Linear issue and workspace review links use `jq` and an authenticated [`linear`](#linear-cli-agent-skill) workspace. Workspace review links contain a title slug. They always require an explicit selection in `fzf`, even when one title matches. For unattended use or when no title matches, use a GitHub PR URL or a `linear.review` URL. `fzf` also selects among multiple issue-linked PRs and open PRs when `gpr` is called without arguments.
 
 ### SSH for GitHub
 

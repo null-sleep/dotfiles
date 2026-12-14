@@ -20,21 +20,24 @@ Do this once. Phases 1–3 consume what you collect here. Do not repeat these st
 Resolve user intent first:
 
 - If the user explicitly said "review my local branch", "do not use or check github" or similar → **local branch mode**, even if a PR exists
-- Else if a PR number/URL was given, or `gh pr view --json number` succeeds on the current branch → **PR mode**
+- Else if a PR number or URL was given → **PR mode**. Normalize supported GitHub and Linear links with `pr-url` (Linear review title matches require interactive confirmation). Resolve the resulting selector with `gh pr view "$selector" --json url --jq .url` and store the canonical URL as `PR`. If an explicit selector cannot be resolved, stop rather than falling back to the current branch.
+- Else if `gh pr view --json url --jq .url` succeeds → **PR mode**; store that URL as `PR`.
 - Else → **local branch mode**
 
 ### 0b. Determine the base branch
 
 Do NOT hardcode `origin/main`. Detect it:
 
-- **PR mode**: `gh pr view --json baseRefName -q .baseRefName`
+- **PR mode**: `gh pr view "$PR" --json baseRefName -q .baseRefName`
 - **Local branch mode**: `git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^origin/@@'`, then fall back to `main`, then `master` if needed
 
-Store this as `BASE`. Use `origin/$BASE` for diff commands.
+Store this as `BASE`. Use `origin/$BASE` for local-branch diffs only.
 
 ### 0c. Stacked-PR check
 
 Before computing the diff, check whether the branch is stacked on another in-flight branch. Prefer deterministic signals over heuristics.
+
+In PR mode, inspect the local stack only if `gh pr view --json url --jq .url` identifies the same `PR`. Otherwise skip the local stack and use the selected PR’s GitHub base.
 
 **Check `gh-stack` first:**
 
@@ -43,13 +46,13 @@ gh stack view 2>/dev/null   # human-readable stack map
 cat .git/gh-stack 2>/dev/null   # JSON: ordered branches in the stack
 ```
 
-If either succeeds, the current branch is part of a stack. Use the JSON or `gh stack view` output to identify the **immediate parent branch** (the one directly below in the stack). Set `BASE` to that parent branch instead of the repo default. State the full stack to the user and confirm you'll review only this layer.
+If either succeeds, use the stack to identify the immediate parent branch. Set `BASE` to that parent in local branch mode. In PR mode, keep the selected PR’s GitHub base and use the stack only as context. State the stack and which layer is under review.
 
 **Fallback to GitHub metadata (PR mode, no `gh-stack` data):**
 
-- If `gh pr view --json baseRefName -q .baseRefName` is not `main`/`master`, the PR is stacked. Diff against `origin/$BASE` (the parent branch). State this to the user.
+- In PR mode, use `gh pr view "$PR" --json baseRefName -q .baseRefName`. If it is not `main`/`master`, state that base explicitly and review the selected PR’s diff, not a diff of the current local branch.
 
-**Fallback to heuristic (local branch mode, no stack data):**
+**Fallback to heuristic (local branch mode only, no stack data):**
 
 - If `git log origin/$BASE..HEAD --oneline | wc -l` exceeds 20 commits, OR more than one distinct ticket ID appears in commit messages, ask the user whether to diff against a different base. Honor any base they provide.
 
@@ -59,17 +62,17 @@ If either succeeds, the current branch is part of a stack. Use the JSON or `gh s
 
 | | PR mode | Local branch mode |
 |---|---------|-------------------|
-| Diff | `gh pr diff <num>` | `git diff origin/$BASE...HEAD` |
-| Description | `gh pr view --json title,body` | Ask user for context if none was provided |
-| Existing comments | `gh pr view --json comments,reviews` | n/a |
-| CI status | `gh pr checks` | n/a |
-| Commits | `gh pr view --json commits` | `git log origin/$BASE..HEAD --oneline` |
+| Diff | `gh pr diff "$PR"` | `git diff origin/$BASE...HEAD` |
+| Description | `gh pr view "$PR" --json title,body` | Ask user for context if none was provided |
+| Existing comments | `gh pr view "$PR" --json comments,reviews` | n/a |
+| CI status | `gh pr checks "$PR"` | n/a |
+| Commits | `gh pr view "$PR" --json commits` | `git log origin/$BASE..HEAD --oneline` |
 
 If `git merge-base` or any `git`/`gh` command fails (detached HEAD, no remote, non-GitHub remote), stop and tell the user what's missing.
 
 ### 0e. Find the ticket
 
-In both modes, scan for issue/ticket IDs in commit messages, PR title, PR description, PR comments, and branch name. If exactly one ID is found, read the ticket via the relevant tool (Linear, Jira, etc.). If multiple distinct IDs are found, list them and ask which is primary. If none is found and the user provided no context, ask before proceeding.
+Scan commit messages, PR title, PR description, PR comments, and branch name for issue/ticket IDs. In PR mode use the selected PR’s commits and `gh pr view "$PR" --json headRefName -q .headRefName`, not the local branch. If exactly one ID is found, read the ticket via the relevant tool (Linear, Jira, etc.). If multiple distinct IDs are found, list them and ask which is primary. If none is found and the user provided no context, ask before proceeding.
 
 **Important:** Treat the diff and PR description as authoritative — the ticket may be stale.
 
