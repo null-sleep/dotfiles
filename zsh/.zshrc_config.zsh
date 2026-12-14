@@ -325,8 +325,26 @@ alias gpf='git push --force-with-lease'
 alias gc='git commit'
 alias gca='git commit --amend'
 # alias gca='git commit --amend --no-edit'
-alias gpo='gh pr view --web'
-alias gpv='gh pr view'
+_is_pr_link() {
+  case "${1-}" in
+    https://github.com/*/pull/*|https://linear.review/*/pull/*|https://linear.app/review/*/pull/*|https://linear.app/*/issue/*|https://linear.app/*/review/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+_gh_pr_view() {
+  local arg
+  local -a args
+  for arg in "$@"; do
+    if _is_pr_link "$arg"; then
+      arg=$(pr-url "$arg") || return
+    fi
+    args+=("$arg")
+  done
+  gh pr view "${args[@]}"
+}
+unalias gpo gpv 2>/dev/null
+gpo() { _gh_pr_view --web "$@"; }
+gpv() { _gh_pr_view "$@"; }
 # Print the path of another worktree that has <branch> checked out (exit 1 if
 # none, or if it is the current worktree). Skips prunable (missing) dirs.
 _git_worktree_for_branch() {
@@ -362,6 +380,11 @@ _gco_switch_worktree() {
 # --detach/-b/--force, which must reach gh), and only for same-repo PRs that
 # belong to the current repo; everything else goes straight to gh.
 _gco_pr() {
+  if _is_pr_link "$1"; then
+    local url
+    url=$(pr-url "$1") || return
+    set -- "$url" "${@:2}"
+  fi
   local info repo
   local -a f
   if (( $# == 1 )); then
@@ -379,86 +402,22 @@ _gco_pr() {
 # Remove alias from `antigen bundle git` if it exists to allow function definition
 unalias gco 2>/dev/null
 gco() {
-  local prs label
-  # Linear issue URL → resolve linked GitHub PR(s), fzf-pick if multiple.
-  if [[ "$1" =~ '^https://linear\.app/[^/]+/issue/([A-Z][A-Z0-9]+-[0-9]+)([/?#].*)?$' ]]; then
-    local issue_id="$match[1]"
-    label="PR for $issue_id"
-    prs=$(linear issue view "$issue_id" --json \
-      | jq -r '.attachments[]
-          | select(.sourceType == "github" and (.url | test("/pull/[0-9]+(/|$)")))
-          | [.metadata.number, .metadata.status, .metadata.repoName, .metadata.title, .url]
-          | @tsv')
-    if (( ${pipestatus[1]} != 0 )); then
-      print -u2 "gco: failed to fetch Linear issue $issue_id"
-      return 1
-    fi
-    if [[ -z "$prs" ]]; then
-      print -u2 "gco: no GitHub PRs linked to $issue_id"
-      return 1
-    fi
-  # Linear review URL → find its exact GitHub PR from the title slug.
-  elif [[ "$1" =~ '^https://linear\.app/[^/]+/review/(.+)-([0-9a-f]{12})([/?#].*)?$' ]]; then
-    local review_slug="$match[1]"
-    local review_terms="${review_slug#*-}"
-    review_terms="${review_terms//-/ }"
-    label="PR for Linear review"
-    local review_response
-    review_response=$(linear api --variable term="$review_terms" <<'GRAPHQL'
-query($term: String!) {
-  searchIssues(term: $term, first: 50) {
-    nodes {
-      attachments {
-        nodes { sourceType url metadata }
-      }
-    }
-  }
-}
-GRAPHQL
-)
-    if (( $? != 0 )); then
-      print -u2 "gco: failed to resolve Linear review $review_slug"
-      return 1
-    fi
-    prs=$(print -r -- "$review_response" | jq -r --arg slug "$review_slug" '
-      .data.searchIssues.nodes[].attachments.nodes[]
-      | select(.sourceType == "github" and (.url | test("/pull/[0-9]+(/|$)")))
-      | select((.metadata.title | ascii_downcase | gsub("[^a-z0-9]+"; "")) == ($slug | gsub("-"; "")))
-      | [.metadata.number, .metadata.status, .metadata.repoName, .metadata.title, .url]
-      | @tsv')
-    if (( ${pipestatus[1]} != 0 )); then
-      print -u2 "gco: failed to resolve Linear review $review_slug"
-      return 1
-    fi
-    if [[ -z "$prs" ]]; then
-      print -u2 "gco: no GitHub PR found for Linear review $review_slug"
-      return 1
-    fi
-  # Any PR-page URL works (…/files, /changes/<range>, #discussion_r…, ?w=1):
-  # everything after the PR number is stripped before gh pr checkout.
-  elif [[ "$1" =~ '^(https://github\.com/[^/]+/[^/]+/pull/[0-9]+)([/?#].*)?$' ]]; then
-    _gco_pr "$match[1]" "${@:2}"
-    return
+  if _is_pr_link "$1"; then
+    _gco_pr "$@"
   else
-    # Plain `gco <branch>`: jump to the worktree that has it, else check out here.
     (( $# == 1 )) && [[ "$1" != -* ]] && _gco_switch_worktree "$1" && return 0
     git checkout "$@"
+  fi
+}
+
+# Check out a given PR, or pick an open one when no argument is supplied.
+unalias gpr 2>/dev/null
+gpr() {
+  if (( $# )); then
+    _gco_pr "$@"
     return
   fi
 
-  local selection
-  if [[ "$(print -r -- "$prs" | wc -l | tr -d ' ')" == "1" ]]; then
-    selection="$prs"
-  else
-    selection=$(print -r -- "$prs" | fzf --delimiter=$'\t' --with-nth=1,2,3,4 --prompt="$label> ") || return
-  fi
-  local pr_url="${selection##*$'\t'}"
-  _gco_pr "$pr_url" "${@:2}"
-}
-
-# Select an open pull request and check out its head branch.
-unalias gpr 2>/dev/null
-gpr() {
   local selection
   selection=$(gh pr list --limit 100 --json number,headRefName,title \
     --jq '.[] | [.number, .headRefName, .title] | @tsv' \

@@ -2232,12 +2232,11 @@ The shell includes short commands for common git and pull-request operations:
 gnb <branch>                  # create and switch to <branch> from the current commit
 gnbm <branch>                 # fetch origin's default branch, then create and switch to <branch> from it
 gco <branch>                  # cd to the worktree that has it checked out, else git checkout here
-gco <github-pr-url>           # check out a PR with gh (any PR page URL: /files, /changes/…, #discussion_r…)
-gco <linear-review-url>       # check out that Linear review's GitHub PR
-gco <linear-issue-url>        # check out a linked PR (fzf picker if multiple)
-gpr                           # select an open PR with fzf and check it out (or cd to its worktree)
-gpv                           # view the current branch's PR in the terminal
-gpo                           # open the current branch's PR in a browser
+gco <pr-url>                  # check out a PR (or cd to its worktree)
+gpr [<pr-url>|<number>]       # check out a PR; with no argument, pick an open PR
+gpv [<pr-url>|<number>]       # view a PR in the terminal; defaults to the current branch's PR
+gpo [<pr-url>|<number>]       # open a PR in a browser; defaults to the current branch's PR
+pr-url <pr-url>               # print the canonical GitHub PR URL for use with other commands
 gst [-m msg]                  # stash everything, including untracked files
 gsd                           # drop the latest stash
 gsp                           # pop the latest stash
@@ -2270,11 +2269,14 @@ Recovery works until `git gc` prunes unreachable objects (two weeks by default).
 it, and starts the named branch at that fetched commit without checking out the
 default branch first. It requires exactly one branch-name argument.
 
-The PR URL and picker forms leave you on the PR's head branch and also handle
-PRs opened from forks. They require the `gh` installation and authentication
-above; `gpr` and the Linear-issue URL form additionally require `fzf`, which is
-included in the `Brewfile`. Both Linear URL forms also use `jq` and `linear` —
-see [Linear CLI & agent skill](#linear-cli-agent-skill).
+All four PR shortcuts accept GitHub PR page URLs (including `/files`,
+`/changes/…`, query strings, and comment anchors), `linear.review` links,
+and Linear issue and review URLs. Quote URLs containing `?` or `&`.
+Linear issue and workspace review links use `jq` and an authenticated
+[`linear`](#linear-cli-agent-skill) workspace. Review slugs are matched
+against linked PR titles; if no title matches, use the GitHub PR URL or the
+`linear.review` URL. `fzf` is used when more than one PR matches and by
+`gpr` without arguments. The checkout forms also handle PRs from forks.
 
 ### SSH for GitHub
 

@@ -1,0 +1,56 @@
+#!/bin/zsh -f
+# Print one canonical GitHub PR URL; leave the working tree untouched.
+usage() {
+  print -u2 'usage: pr-url <GitHub PR, Linear issue, or Linear review URL>'
+  exit 2
+}
+
+(( $# == 1 )) || usage
+url=$1
+if [[ "$url" =~ '^https://(github\.com/|linear\.review/|linear\.app/review/)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[0-9]+)([/?#].*)?$' ]]; then
+  print -r -- "https://github.com/$match[2]"
+  exit
+fi
+
+slug=''
+if [[ "$url" =~ '^https://linear\.app/([^/?#]+)/issue/([A-Z][A-Z0-9]*-[0-9]+)([/?#].*)?$' ]]; then
+  label="Linear issue $match[2]"
+  data=$(linear --workspace "$match[1]" --no-input issue view "$match[2]" --json) || exit
+elif [[ "$url" =~ '^https://linear\.app/([^/?#]+)/review/([^/?#]+)-[0-9a-f]{12}([/?#].*)?$' ]]; then
+  slug=$match[2]
+  label="Linear review $slug"
+  # The slug may glue a conventional-commit prefix to its scope. Search
+  # with the rest of the title, then match the full normalized title below.
+  terms=${slug#*-}
+  data=$(linear --workspace "$match[1]" --no-input api --variable term="${terms//-/ }" <<'GRAPHQL'
+query($term: String!) {
+  searchIssues(term: $term, first: 50) {
+    nodes { attachments { nodes { sourceType url title metadata } } }
+  }
+}
+GRAPHQL
+) || exit
+else
+  usage
+fi
+
+prs=$(jq -r --arg slug "$slug" '
+  def normalized: ascii_downcase | gsub("[^a-z0-9]+"; "");
+  ($slug | normalized) as $needle
+  | [ (if $slug == "" then .attachments[] else .data.searchIssues.nodes[].attachments.nodes[] end)
+      | select(.sourceType == "github")
+      | (.metadata.title // .title // "") as $title
+      | select($slug == "" or ($title | normalized) == $needle)
+      | ((.url // "") | capture("^(?<pr>https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[0-9]+)([/?#].*)?$").pr) as $pr
+      | [$pr, .metadata.status, $title]
+    ] | unique_by(.[0])[] | @tsv
+' <<< "$data") || exit
+
+if [[ -z "$prs" ]]; then
+  print -ru2 -- "pr-url: no GitHub PR found for $label"
+  exit 1
+fi
+if [[ "$prs" == *$'\n'* ]]; then
+  prs=$(fzf +m --delimiter=$'\t' --with-nth=2,3,1 --prompt="$label> " <<< "$prs") || exit
+fi
+print -r -- "${prs%%$'\t'*}"
