@@ -35,6 +35,7 @@ DEFAULT_ROLES='{
   "tiny": "@haiku",
   "slow": "@sol",
   "sonnet": "openrouter/anthropic/claude-sonnet-5.5:high",
+  "astra": "openrouter/openai/gpt-6.3-astra:high",
   "opus": "openrouter/anthropic/claude-opus-5.5:high",
   "neon": "openrouter/google/gemini-4-neon:xhigh",
   "hydrogen": "openrouter/google/gemini-4-hydrogen:high",
@@ -57,6 +58,7 @@ DEFAULT_MODEL_TAGS='{
   "oa-m": {"name": "oa-m"},
   "oa-l": {"name": "oa-l"},
   "sonnet": {"name": "sonnet"},
+  "astra": {"name": "astra"},
   "opus": {"name": "opus"},
   "neon": {"name": "neon"},
   "hydrogen": {"name": "hydrogen"},
@@ -72,6 +74,10 @@ DEFAULT_FALLBACK_CHAINS='{
   ],
   "openrouter/openai/gpt-6.2-sol": [
     "openrouter/openai/gpt-6.1-terra:high",
+    "anthropic/claude-opus-5-5:high"
+  ],
+  "openrouter/openai/gpt-6.3-astra": [
+    "openrouter/anthropic/claude-opus-5.5:high",
     "anthropic/claude-opus-5-5:high"
   ],
   "openrouter/anthropic/claude-opus-5.5": [
@@ -122,16 +128,16 @@ roles="$(omp config get modelRoles --json | jq -c '.value // {}')"
 # background features keep a cheap or strong model.
 # Roles use only the cycle's models. Selectors naming a retired provider
 # (DeepSeek, Moonshot/Kimi, Z.AI/GLM) or a model dropped from the cycle (GPT-6
-# Luna, GPT-6.x Astra, Gemini 4 Carbon, the OpenRouter Auto Code router) are
+# Luna, Astra through 6.2, Gemini 4 Carbon, the OpenRouter Auto Code router) are
 # matched in role values, chain keys and chain steps. A role whose value
 # (string or array) matches, or is an `@alias` to a deleted role, is reset to
 # its DEFAULT_ROLES value; one with no default is kept. Both are named on
 # stderr. Chain keys and steps are dropped below.
-RETIRED_RE='deepseek|moonshotai|z-ai/|gpt-6-luna|gpt-6(\.[0-9]+)?-astra|gemini-4-carbon|openrouter/auto-code'
+RETIRED_RE='deepseek|moonshotai|z-ai/|gpt-6-luna|gpt-6(\.[0-2])?-astra|gemini-4-carbon|openrouter/auto-code'
 # OpenRouter Fable is hidden by the ZDR setting, so a machine still carrying the
 # dead OpenRouter `fable` id is moved onto the subscription model below.
 migration="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_ROLES" '
-  ["default-cheap", "cheap-alt", "dseek", "kimi", "glm-l", "glm-fast", "cheap-l", "luna", "oa-s", "astra", "carbon", "oa-xl", "argon", "auto-code"] as $gone
+  ["default-cheap", "cheap-alt", "dseek", "kimi", "glm-l", "glm-fast", "cheap-l", "luna", "oa-s", "carbon", "oa-xl", "argon", "auto-code"] as $gone
   | def bad: (type == "string" or type == "array")
       and ((tostring | test($re))
            or (type == "string" and startswith("@") and (.[1:] as $a | $gone | index($a)) != null));
@@ -164,7 +170,7 @@ else
 fi
 
 tags="$(omp config get modelTags --json | jq -c '.value // {}')"
-merged_tags="$(jq -c --argjson defaults "$DEFAULT_MODEL_TAGS" '$defaults + . | del(.argon, ."glm-l", ."glm-fast", ."oa-s", .astra, .carbon, ."auto-code")' <<<"$tags")"
+merged_tags="$(jq -c --argjson defaults "$DEFAULT_MODEL_TAGS" '$defaults + . | del(.argon, ."glm-l", ."glm-fast", ."oa-s", ."oa-xl", .carbon, ."auto-code")' <<<"$tags")"
 if [ "$merged_tags" != "$tags" ]; then
   omp config set modelTags "$merged_tags"
 else
@@ -191,7 +197,7 @@ else
   echo "retry.fallbackChains presets already set — left as-is."
 fi
 
-CYCLE_ORDER='["haiku","default","hydrogen","sol","sonnet","neon","opus","fable"]'
+CYCLE_ORDER='["haiku","default","hydrogen","sol","sonnet","neon","astra","opus","fable"]'
 # Direct Anthropic subscription twins of cycle models: selectable per call
 # ("use the sonnet sub model"), kept out of the Ctrl+P/Alt+O cycle.
 SUB_ROLES='["sonnet-sub","opus-sub","haiku-sub","fable-sub"]'

@@ -764,9 +764,9 @@ the selector (`alt-tab` cycles them, in Zed's order, not the settings order);
 the full list stays below. Pinned as of 2026-12 ([Zed price per 1M in/out](https://zed.dev/docs/account/zed-hosted-models)):
 Claude Haiku 5.5 ($0.11/$0.55), GPT-5.6 Terra ($2.20/$13.20), Gemini 4
 Hydrogen ($1.65/$8.25), GPT-6.2 Sol ($2.20/$11), Claude Sonnet 5.5 ($2.20/$11),
-Gemini 4 Neon ($3.30/$16.50), Claude Opus 5.5 ($4.40/$22), and Claude Fable 5.2
-($8.80/$44). There are eight favorites for eight cycle models. Terra is the
-remaining generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
+Gemini 4 Neon ($3.30/$16.50), [GPT-6.3 Astra](https://github.com/zed-industries/zed/commit/3c13985892fd12d6d262cc60500da974f4240baa)
+($8.80/$44), Claude Opus 5.5 ($4.40/$22), and Claude Fable 5.2 ($8.80/$44).
+Terra is the generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
 Models outside the omp cycle are not pinned.
 
 **Auto-compaction is off** (`agent.auto_compact.enabled: false`) as a
@@ -781,8 +781,10 @@ release notes mention no fix; not retested. **TODO:** re-enable after a Zed
 update fixes it (test by compacting a long Claude thread by hand).
 
 **omp's model dropdown** is omp's own ACP `model` select, not Zed's model
-selector: `agent.favorite_models` and `alt-tab` don't reach it, and omp's
-`Ctrl+P` cycle and `Alt+O` preset picker are TUI-only. Unscoped it lists the
+selector: native `agent.favorite_models` does not affect it. The omp favorites
+are configured under `agent_servers.omp.favorite_config_option_values.model`
+and define `alt-tab` in omp threads, in ACP picker order. omp's `Ctrl+P`
+cycle and `Alt+O` preset picker are TUI-only. Unscoped, the ACP picker lists the
 whole catalog (~870), so the `--config` file (`~/.omp/agent/zed-models.yml`,
 written by `omp/setup-zed-models.sh` via `setup-settings.sh`) enables one
 name pattern per model behind omp's chat roles (`*/*claude-opus-5[.-]5`).

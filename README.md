@@ -1338,12 +1338,13 @@ to the current defaults, and only when they still match a known stock value.
 The script also fills in an absolute `gopls` command in `lsp.json` when absent,
 so OMP's LSP worker does not depend on the PATH of the terminal or GUI process
 that launched it. The script
-**forces** the repo-owned eight-preset model cycle — `haiku`,
-`default`, `hydrogen`, `sol`, `sonnet`, `neon`, `opus`, `fable` —
-roughly cheap to expensive, starting on `default` (Terra), used by `Ctrl+P`/`Shift+Ctrl+P` and the `Alt+O`
-fuzzy picker. `smol` and `tiny` alias `@haiku`; `slow` aliases `@sol`.
+**forces** the repo-owned nine-preset model cycle — `haiku`, `default`,
+`hydrogen`, `sol`, `sonnet`, `neon`, `astra`, `opus`, `fable` —
+an escalation ladder starting on `default` (Terra). Use `Ctrl+P`/`Shift+Ctrl+P`
+to cycle, or `Alt+O` for the fuzzy picker. `smol` and `tiny` alias `@haiku`;
+`slow` aliases `@sol`.
 `hydrogen` (a trial slot) and `neon` select Gemini 4 Hydrogen and Neon on
-OpenRouter. `fable`
+OpenRouter; `astra` selects GPT-6.3 Astra at `high` for hard coding. `fable`
 selects Claude Fable 5.2 on the direct Anthropic subscription, because
 OpenRouter's Fable is excluded by the account's Zero Data Retention setting.
 The script also forces local

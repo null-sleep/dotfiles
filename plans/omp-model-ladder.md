@@ -2,9 +2,10 @@
 
 Status: decision record, applied 2026-11-18 and revised 2026-11-19 (Gemini 4
 Neon replaced Gemini 4 Carbon, GPT-6.2 Astra dropped, both on coding
-benchmarks; the Auto Code router removed). Covers the omp cycle, roles,
-fallback chains and Zed favorites. Intent: record which models this setup uses, in what order, and
-why, so the next round of model releases can be judged the same way instead of
+benchmarks; the Auto Code router removed); revised 2026-12-14 to add GPT-6.3
+Astra. Covers the omp cycle, roles, fallback chains and Zed favorites. It
+records which models this setup uses, in what order, and why, so the next
+round of model releases can be judged the same way instead of
 from scratch. The how-to for applying a change is the
 [omp-models-sync skill](../agents/.agents/skills/omp-models-sync/SKILL.md); its
 [DECISIONS.md](../agents/.agents/skills/omp-models-sync/DECISIONS.md) holds the
@@ -13,8 +14,8 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
 ## If you only read one thing
 
 - Climb only when the rung below failed: Terra by default, then Sol, then Neon
-  or Opus. Sonnet is a Claude side step at Sol's level. Fable is the last
-  resort.
+  or Astra, with Opus as a Claude alternative. Sonnet is a Claude side step
+  at Sol's level. Fable is the last resort.
 - **Coding benchmarks decide the top of the ladder**, not the general
   Intelligence Index: only two of its nine evals are coding. Use the
   Artificial Analysis Coding Agent Index and its components.
@@ -30,10 +31,10 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
 
 ## The ladder
 
-`cycleOrder` (cheap on the left, `default` in the middle):
+`cycleOrder` (escalation ladder with `default` in the middle):
 `haiku`, `default` (Terra), `hydrogen` (trial), `sol`, `sonnet`, `neon`,
-`opus`, `fable`. A new session starts on the `default` role, not the first slot or
-the last model used. `Ctrl+P` climbs, `Shift+Ctrl+P` steps down.
+`astra`, `opus`, `fable`. A new session starts on the `default` role, not the
+first slot or the last model used. `Ctrl+P` climbs, `Shift+Ctrl+P` steps down.
 
 | Rung | Role | Model | Use when |
 |---|---|---|---|
@@ -43,15 +44,18 @@ the last model used. `Ctrl+P` climbs, `Shift+Ctrl+P` steps down.
 | 2 | `sol` | GPT-6.2 Sol | Terra's answer wasn't good enough; multi-step work, review |
 | side | `sonnet` | Claude Sonnet 5.5 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge) |
 | 3 | `neon` | Gemini 4 Neon (`xhigh`) | Hard coding and agent work; codebase questions; long context, audio/video input |
-| 3 | `opus` | Claude Opus 5.5 | Hard coding where a Claude take is wanted (leads FrontierCode); also the `plan` role |
+| 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations; try before Opus |
+| 3 | `opus` | Claude Opus 5.5 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role |
 | last | `fable` | Claude Fable 5.2 (subscription) | Hard problems nothing else solved |
 
 ### Picking a model in practice
 
-- **Coding, codebase exploration and explanations: Neon.** It beats Sonnet on
-  all three, leads on questions about a codebase and long context, and starts
+- **Codebase exploration and explanations: Neon.** It beats Sonnet on
+  both, leads on questions about a codebase and long context, and starts
   answering fastest of the strong models (about 1 minute vs about 5 for Sonnet
   and 6 for Opus).
+- **Terminal-heavy implementation and code migration: Astra.** It is a
+  separate rung; Neon remains useful for exploration and Opus for UI bugs.
 - **Reviews: Neon first, Opus as the careful second pass.** Opus edges ahead on
   merge-quality judgment and is more willing to say it doesn't know; it is the
   slowest to start.
@@ -81,7 +85,7 @@ dropdown lists the four `(sub)` Anthropic models, a direct
 then the OpenRouter cycle models. Type to filter instead of scrolling.
 
 Adopted: **favorites.** `agent_servers.omp.favorite_config_option_values.model`
-in `zed/.config/zed/settings.json` stars the eight cycle models (OpenRouter
+in `zed/.config/zed/settings.json` stars the nine cycle models (OpenRouter
 rows, Fable as the subscription row). Zed then shows a "Favorites" section above
 the full list and `alt-tab` cycles only those in an omp thread, skipping the
 `(sub)` twins and the direct-Gemini duplicate. Both follow omp's option order,
@@ -90,8 +94,8 @@ cycle when the cycle changes. The native Zed Agent picker behaves the same way:
 `agent.favorite_models` is read as a set and shown in Zed's catalog order (seen
 2026-11-18: Sol, Opus, Fable, Sonnet, Haiku, Astra, Terra, Argon, Flash), and
 its Recommended section and full catalog can't be hidden. Its favorites mirror
-the cycle with the newest model Zed hosts for each line (Argon stands in for
-Neon, which Zed does not host yet).
+the cycle with the newest model Zed hosts for each line (currently only Terra
+differs in generation; Zed hosts GPT-5.6 Terra).
 
 Options considered, not adopted:
 
@@ -103,6 +107,24 @@ Options considered, not adopted:
   in omp core, not reachable from an extension.
 
 ## The numbers behind it
+
+### GPT-6.3 Astra (2026-12-14)
+
+In the [AA Coding Agent Index](https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex),
+Astra High in Codex scores 54 (FrontierCode 44, Terminal-Bench 67, codebase
+Q&A 50), at $2.15 and 10.5 minutes per task; Max scores 55 at $6.20 and 22.7
+minutes. Opus Max in Claude Code scores 58 (44 / 65 / 66), at $12.61 and
+about 1.1 hours per task. These are model-plus-harness results, not omp
+timings. In the same Mini-SWE-agent harness on [Vals Terminal-Bench 4.1](https://www.vals.ai/benchmarks/terminal-bench-4-1),
+Astra scores 71.72% at $5.53 per test versus Opus at 62.12% and $13.48.
+[Vals Code Migration](https://www.vals.ai/benchmarks/code-migration-v1-1)
+also favors Astra (91.83% vs 81.01%), but [SWE-bench Multimodal](https://www.vals.ai/blogs/gpt-6-3-astra-evaluation)
+favors Opus (70.2% vs 43.1%, both Max). This justifies a new rung, not an
+Opus replacement. Start at `high`; Max can still help on long builds.
+
+The [OpenRouter](https://openrouter.ai/openai/gpt-6.3-astra) model has a
+1.05M-token context and standard $8/$40 per million input/output tokens.
+Fallback is OpenRouter Opus, then Opus sub. No new Codex role.
 
 ### Coding (2026-11-19, the deciding data)
 

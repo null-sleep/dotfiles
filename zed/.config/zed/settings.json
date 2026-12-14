@@ -373,16 +373,16 @@
             "default_width": 222.0,
         },
         // One zed.dev model per omp cycle model, so this picker matches the
-        // omp ladder (Zed hosts older generations of some: Haiku 4.5, Terra
-        // 5.6, Sol 6.1; Argon stands in for Neon; Hydrogen has no zed.dev
-        // counterpart, so 7 for 8). Pinned at the top of the
-        // model selector and cycled with alt-tab, in Zed's order, not this
-        // one. This pins, it doesn't filter: Zed has no hide/allowlist
+        // omp ladder (Zed hosts GPT-5.6 Terra rather than GPT-6.1 Terra).
+        // Pinned at the top of the model selector and cycled with alt-tab,
+        // in Zed's order, not this one. Pinning does not filter the full list:
+        // Zed has no hide/allowlist
         // setting (`hidden_models`, zed#52347, was closed unmerged;
         // `available_models` only adds). Starring a model in the picker
         // rewrites this list. See docs/zed.md → Agent panel.
         "favorite_models": [
             { "provider": "zed.dev", "model": "claude-fable-5-2" },
+            { "provider": "zed.dev", "model": "gpt-6.3-astra" },
             { "provider": "zed.dev", "model": "claude-opus-5-5" },
             { "provider": "zed.dev", "model": "claude-sonnet-5-5" },
             { "provider": "zed.dev", "model": "claude-haiku-5-5" },
@@ -433,6 +433,7 @@
                     "openrouter/openai/gpt-6.2-sol",
                     "openrouter/anthropic/claude-sonnet-5.5",
                     "openrouter/google/gemini-4-neon",
+                    "openrouter/openai/gpt-6.3-astra",
                     "openrouter/anthropic/claude-opus-5.5",
                     "anthropic/claude-fable-5-2"
                 ]

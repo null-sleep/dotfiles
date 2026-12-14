@@ -405,6 +405,7 @@ cycleOrder:
   - sol
   - sonnet
   - neon
+  - astra
   - opus
   - fable
 modelRoles:
@@ -418,6 +419,7 @@ modelRoles:
   hydrogen: openrouter/google/gemini-4-hydrogen:high  # trial
   neon: openrouter/google/gemini-4-neon:xhigh
   sonnet: openrouter/anthropic/claude-sonnet-5.5:high
+  astra: openrouter/openai/gpt-6.3-astra:high
   opus: openrouter/anthropic/claude-opus-5.5:high
   fable: anthropic/claude-fable-5-2:high  # subscription; OpenRouter Fable is ZDR-blocked
 ```
@@ -426,17 +428,17 @@ Existing role assignments survive setup re-runs; only missing role and tag keys
 are seeded. The first run on a machine without a `terra` role migrates the old
 `slow` selector to `sol` and copies the old `default` to `terra`.
 `terra` stays a role but is not in the cycle, since `default` selects the same
-model. `setup-settings.sh` pins `cycleOrder` to the sequence above, a rough
-cheap-to-expensive line with `default` (Terra) in the middle: `Ctrl+P` climbs
-(Hydrogen, Sol, Sonnet, Neon, Opus, Fable), `Shift+Ctrl+P` steps down (Haiku).
+model. `setup-settings.sh` pins `cycleOrder` to the sequence above, an
+escalation ladder with `default` (Terra) as the starting point: `Ctrl+P`
+climbs (Hydrogen, Sol, Sonnet, Neon, Astra, Opus, Fable), and `Shift+Ctrl+P`
+steps down (Haiku).
 `hydrogen` (Gemini 4 Hydrogen at `high`) is a trial slot: same general score
 as Terra, about 1.7x faster per task and 10x faster to the first token, at
 about twice the cost per task.
 Every role uses a cycle model (or its `*-sub` / Codex twin): `commit` and
-`advisor` run on Haiku, `task`/`vision` on Terra, `plan` on Opus. GPT-6 Luna,
-GPT-6.2 Astra and Gemini 4 Carbon were dropped; `setup-settings.sh` removes
-their roles and chain entries from a live config and remaps Luna-based
-`commit`/`advisor` values. Why these models and this order:
+`advisor` run on Haiku, `task`/`vision` on Terra, `plan` on Opus. Setup
+removes retired Luna, pre-6.3 Astra and Carbon chain entries, and resets
+stock roles that still use those models. Why these models and this order:
 [the model ladder](../plans/omp-model-ladder.md). A new session starts on the
 `default` role, not on the first cycle item or the last model used. `Alt+O`
 opens the extension's fuzzy picker over the same effective configuration and
@@ -484,14 +486,20 @@ replaced Gemini 4 Carbon, which scored lower on coding at a higher cost per
 task, and GPT-6.2 Astra, which trailed Neon and Opus on coding. Neon is
 verbose at `xhigh`; check current OpenRouter pricing before long runs.
 
+GPT-6.3 Astra returns between Neon and Opus at `high` effort. It is a good
+first choice for terminal-heavy implementation and migrations; Opus remains
+an alternative for codebase Q&A and screenshot-reported bugs. Compare the
+cost per completed task, not just the API token price.
+
 Every cycle model gets a model-specific automatic fallback chain. Subscription
 Fable falls back to OpenRouter Opus 5.5 when its weekly cap is hit or its login
 fails. Every OpenRouter model first tries a cross-vendor OpenRouter peer (so a
 single-provider outage is survived without touching the capped subscription),
 then ends on a direct Anthropic subscription model as the exit from an
-OpenRouter-wide failure: Opus and Neon go to Sol then Opus sub; Sonnet and
-Hydrogen go to Terra then Sonnet sub; Haiku goes to Hydrogen then Haiku sub;
-Terra and Sol go to each other, then Opus sub. Setup
+OpenRouter-wide failure: Astra goes to OpenRouter Opus then Opus sub; Opus
+and Neon go to Sol then Opus sub; Sonnet and Hydrogen go to Terra then
+Sonnet sub; Haiku goes to Hydrogen then Haiku sub; Terra and Sol go to each
+other, then Opus sub. Setup
 migrates earlier stock chains (including ones that pointed at unavailable Codex
 IDs) to these; it leaves custom chains alone.
 
@@ -505,6 +513,9 @@ retry:
       - anthropic/claude-opus-5-5:high
     openrouter/openai/gpt-6.2-sol:
       - openrouter/openai/gpt-6.1-terra:high
+      - anthropic/claude-opus-5-5:high
+    openrouter/openai/gpt-6.3-astra:
+      - openrouter/anthropic/claude-opus-5.5:high
       - anthropic/claude-opus-5-5:high
     openrouter/anthropic/claude-opus-5.5:
       - openrouter/openai/gpt-6.2-sol:xhigh

@@ -120,8 +120,8 @@ applied as PROPOSED.
   `kimi`, `glm-*` or `cheap-l` roles, cycle slots, tags or chain entries;
   `setup-settings.sh` strips them from a live config. Don't re-add them as "newest
   generation" drift.
-- Cycle order is a rough cheap-to-expensive line with `default` (Terra) in the
-  middle: `haiku`, `default`, `hydrogen` (trial), `sol`, `sonnet`, `neon`,
+- The cycle is an escalation ladder with `default` (Terra) in the middle:
+  `haiku`, `default`, `hydrogen` (trial), `sol`, `sonnet`, `neon`, `astra`,
   `opus`, `fable`. New sessions start on the `default` role (not the first
   slot or last used model), so slot order only sets what `Ctrl+P` /
   `Shift+Ctrl+P` reach next; keep `terra` out of the cycle (`default` is it) and
@@ -147,22 +147,19 @@ applied as PROPOSED.
   test are gone; `RETIRED_RE` and the role/tag `del` lists strip them from a
   live config. Revisit only if the router covers new models promptly and omp
   shows the routed model; run the router check in `SKILL.md` Gotchas first.
-- Coding benchmarks decide the top of the ladder (user, 2026-11-19). On the
-  Artificial Analysis Coding Agent Index v2.1 (each model in its own vendor's
-  harness): Neon xhigh 58.6 ($6.86/task), Fable 5.2 high 58.2, Opus 5.5 max
-  58.2, Sonnet 5.5 max 56.3, Carbon high 55.5 ($9.75), GPT-6.2 Astra max 53.5
-  ($5.12). So Neon replaced Carbon (better and cheaper; Carbon's price doubles
-  on 2026-12-01) and Astra was dropped with its `oa-xl` role and chain steps
-  (it trailed Neon, Opus and Sonnet on coding despite the higher general
-  index). `neon` runs at `xhigh`, the measured setting. Revisit if Astra's
-  successor or a Neon `high` row changes the coding order.
+- Coding benchmarks decide the top of the ladder. Neon runs at `xhigh`, its
+  measured setting, and keeps its codebase Q&A rung. Astra runs at `high` as
+  the step before Opus for terminal work and migrations: use the cheaper
+  per-task effort level when it stays close to Max on those tasks. Opus
+  remains the Claude option for codebase Q&A and screenshot-reported bugs.
+  See the model ladder for benchmark sources and harness differences.
 - Every OpenRouter cycle model has a chain: a cross-vendor OpenRouter peer
   first (survives a single-provider outage and spends pay-per-token before the
   capped subscription), then a direct Anthropic subscription model last as the
   exit from an OpenRouter-wide failure (user, 2026-11-30). Opus and Neon: Sol,
   then Opus sub. Sonnet and Hydrogen: Terra, then Sonnet sub. Haiku: Hydrogen,
-  then Haiku sub. Terra and Sol: each other, then Opus sub. Fable: OpenRouter
-  Opus. Neon/Hydrogen have no direct Anthropic twin, so they borrow Opus/Sonnet
+  then Haiku sub. Terra and Sol: each other, then Opus sub. Astra: OpenRouter
+  Opus, then Opus sub. Fable: OpenRouter Opus. Neon/Hydrogen borrow Opus/Sonnet
   sub by tier. Revisit if peers prove flaky or the sub cap bites often.
 - The old Terra/Sol chains named Codex ids absent from the installed catalog,
   which produced startup warnings. Keep `oa-*` as optional roles, but only
