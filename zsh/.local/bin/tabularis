@@ -1,1 +1,2 @@
-/Applications/tabularis.app/Contents/MacOS/tabularis
+#!/bin/sh
+exec /Applications/tabularis.app/Contents/MacOS/tabularis "$@"

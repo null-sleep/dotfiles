@@ -2424,7 +2424,9 @@ stow rcmd
 
 The app reads `~/.config/rcmd/config.yaml` continuously and picks up edits within a few seconds — hand-edit it, or let rcmd's own settings UI write through the symlink. Run `rcmd config help` for the full settings reference. `~/.config/rcmd/search-cache.yaml` (learned query → app selections) is intentionally not tracked — it's a disposable cache, not a setting.
 
-The `rcmd config …` CLI is bundled inside the app but isn't on `PATH` by default. The [`zsh`](#zsh) package exposes it by symlinking `~/.local/bin/rcmd` → `/Applications/rcmd.app/Contents/Helpers/rcmdCLI` (tracked as `zsh/.local/bin/rcmd`), so `rcmd config help` / `rcmd config get …` work from any shell once `rcmd.app` is installed. If the app isn't installed the symlink simply dangles — harmless.
+The `rcmd config …` CLI is bundled with `rcmd.app` but isn't on `PATH` by
+default. `stow zsh` installs a launcher at `~/.local/bin/rcmd`. Once the app is
+installed, run `rcmd config help` or `rcmd config get …` from your shell.
 
 ## ripgrep
 
@@ -2476,11 +2478,9 @@ Tabularis ships its own MCP server — an AI client launches `tabularis --mcp`
 directly (stdio JSON-RPC, no network port), so there's no separate service
 to run.
 
-The cask installs no `PATH` entry, so — as with [`rcmd`](#rcmd) — the
-[`zsh`](#zsh) package symlinks `~/.local/bin/tabularis` →
-`/Applications/tabularis.app/Contents/MacOS/tabularis` (tracked as
-`zsh/.local/bin/tabularis`). That keeps the bundle path out of every client's
-config; if the app isn't installed the symlink just dangles. Register it with
+The cask installs no `PATH` entry, so `stow zsh` installs a launcher at
+`~/.local/bin/tabularis` for the bundled binary. That keeps the bundle path
+out of every client's config. After installing the app, register it with
 Claude Code once per machine:
 
 ```bash

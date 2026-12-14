@@ -1,1 +1,7 @@
-/Applications/rcmd.app/Contents/Helpers/rcmdCLI
+#!/bin/sh
+# Newer rcmd bundles ship the CLI in Helpers.
+cli=/Applications/rcmd.app/Contents/Helpers/rcmdCLI
+if [ -x "$cli" ]; then
+    exec "$cli" "$@"
+fi
+exec /Applications/rcmd.app/Contents/SharedSupport/rcmdCLI "$@"
