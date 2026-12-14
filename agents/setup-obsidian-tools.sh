@@ -4,10 +4,9 @@
 #
 #   defuddle, knap, ob  -> npm global installs (skipped when already on PATH)
 #
-# Set OBSIDIAN_APP to override the app path. The `obsidian` CLI is not installed here: `zsh/.local/bin/obsidian` is a
-# tracked symlink to the app's bundled CLI (like `rcmd` and `tabularis`), put
-# on PATH by `stow zsh`. It also needs "Command line interface" turned on in
-# Obsidian (Settings > General > Advanced), which is app state this script
+# Set OBSIDIAN_APP to override the app path. `stow zsh` puts the bundled CLI's
+# `obsidian` launcher on PATH. It also needs "Command line interface" turned on
+# in Obsidian (Settings > General > Advanced), which is app state this script
 # cannot set; it only reports when the CLI answers "not enabled".
 
 set -euo pipefail

@@ -1,1 +1,2 @@
-/Applications/Obsidian.app/Contents/MacOS/obsidian-cli
+#!/bin/sh
+exec "${OBSIDIAN_APP:-/Applications/Obsidian.app}/Contents/MacOS/obsidian-cli" "$@"

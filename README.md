@@ -612,16 +612,16 @@ CLIs, installed by `agents/setup-obsidian-tools.sh` (idempotent; it is
 ```bash
 brew install --cask --adopt obsidian         # only if Obsidian.app was installed by hand
 brew bundle                                  # node + the obsidian cask
-stow zsh                                     # the `obsidian` link
+stow zsh                                     # the `obsidian` launcher
 bash ~/src/dotfiles/agents/setup-obsidian-tools.sh
 ```
 
 - `defuddle`, `knap`, `ob` (obsidian-headless) — `npm install -g` at the pinned
   versions in the script (bump them deliberately), skipped when already on PATH. npm's install-script warning for `better-sqlite3` is harmless;
   `ob` works without it.
-- `obsidian` — `zsh/.local/bin/obsidian` is a tracked symlink to the app's
-  bundled `Contents/MacOS/obsidian-cli` (same pattern as `rcmd` and `tabularis`),
-  so `stow zsh` puts it on PATH.
+- `obsidian` — `stow zsh` puts a launcher on PATH that runs the app's bundled
+  `Contents/MacOS/obsidian-cli`. Set `OBSIDIAN_APP` if the app is not at
+  `/Applications/Obsidian.app`.
 
 **Manual step, once per machine:** in Obsidian, open **Settings, General,
 Advanced** and switch on **Command line interface**. Until then `obsidian help`
