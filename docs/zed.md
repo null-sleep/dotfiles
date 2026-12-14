@@ -761,18 +761,13 @@ setting (`hidden_models`, zed#52347, was closed unmerged, and
 `agent.favorite_models` pins one zed.dev model per omp cycle model, so this
 picker matches the [omp ladder](../plans/omp-model-ladder.md), at the top of
 the selector (`alt-tab` cycles them, in Zed's order, not the settings order);
-the full list stays below. Pinned as of 2026-11 (Zed price per 1M in/out):
-Claude Haiku 4.5 ($1.10/$5.50), GPT-5.6 Terra ($2.20/$13.20), GPT-6.1 Sol
-($2.20/$11), Claude Sonnet 5.5 ($2.20/$11), Gemini 4 Argon ($2.20/$11, intro
-price until Nov 30, then $4/$20; the stand-in for Neon), Claude Opus 5.5
-($4.40/$22) and Claude Fable 5.2 ($8.80/$44, hosted since Zed 1.29). That is
-7 entries for 8 cycle models: Gemini 4 Hydrogen has no zed.dev pin because
-Zed doesn't host it. Models
-outside the omp cycle (GPT-6 Astra, Gemini 3.5 Flash, GPT-6 Luna,
-GPT-5.3-Codex, GPT-5 mini and nano) are left out. Zed lags OpenRouter here:
-Haiku 4.5 vs 5.5, GPT-5.6 Terra vs 6.1 Terra, GPT-6.1 Sol vs 6.2, and no
-Gemini 4 Neon. **TODO:** replace Argon with Gemini 4 Neon
-(`google/gemini-4-neon` on OpenRouter) once Zed hosts it.
+the full list stays below. Pinned as of 2026-12 ([Zed price per 1M in/out](https://zed.dev/docs/account/zed-hosted-models)):
+Claude Haiku 5.5 ($0.11/$0.55), GPT-5.6 Terra ($2.20/$13.20), Gemini 4
+Hydrogen ($1.65/$8.25), GPT-6.2 Sol ($2.20/$11), Claude Sonnet 5.5 ($2.20/$11),
+Gemini 4 Neon ($3.30/$16.50), Claude Opus 5.5 ($4.40/$22), and Claude Fable 5.2
+($8.80/$44). There are eight favorites for eight cycle models. Terra is the
+remaining generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
+Models outside the omp cycle are not pinned.
 
 **Auto-compaction is off** (`agent.auto_compact.enabled: false`) as a
 workaround for a Zed 1.28.1 bug: compacting a Claude thread fails with

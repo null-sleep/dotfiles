@@ -209,16 +209,11 @@ than editing silently, since each tool has its own catalog and price list.
   other (`alt-tab` and favorites never reach omp's dropdown). Zed's
   `agent.default_model` is rewritten on every pick, so it's out of scope like
   omp's `default_config_options.model`.
-- **zed.dev lags OpenRouter.** As of 2026-11 (Zed 1.29.2) Zed hosts Fable
-  5.2 (same as OpenRouter), Haiku 4.5 (5.5), GPT-5.6 Terra (6.1 Terra), and
-  no Gemini 4 Neon, Carbon or Hydrogen. Only pin what https://zed.dev/docs/ai/models lists; never
-  copy omp's newest ids into `favorite_models`. Zed ids follow neither omp
-  form exactly: Claude is dashed (`claude-opus-5-5`), GPT and Gemini are
-  dotted (`gpt-6.1-sol`, `gemini-3.5-flash`), provider `zed.dev`. Verify an
-  id with `strings /Applications/Zed.app/Contents/MacOS/zed | grep -o
-  '<id>'`. Models served only from Zed's cloud list (`gemini-4-argon` in
-  2026-11) aren't in the binary; have the user star the model in the picker
-  so Zed writes the real id, or flag it as unverified.
+- **zed.dev has a separate catalog.** Only pin what
+  https://zed.dev/docs/account/zed-hosted-models lists; a family can lag
+  OpenRouter. Use the Zed id and provider `zed.dev`, not an omp selector.
+  Verify ids against Zed source or by starring the model in the native
+  picker and checking what Zed saves.
 
 ## Procedure
 
@@ -293,14 +288,10 @@ holds provider names) before assuming they are empty.
    missing or the pattern did not match: re-run `setup-settings.sh`. Tell the
    user to reload the Zed omp agent; the picker is read when the agent
    process starts.
-6. **Native Zed Agent favorites.** Fetch https://zed.dev/docs/ai/models and
-   check, for each omp cycle model, whether Zed hosts a newer counterpart than
-   the one in `agent.favorite_models` (and whether Gemini 4 Neon is hosted
-   yet, to replace Argon; a standing TODO in that file). The list holds exactly
-   one zed.dev model per cycle model; add or drop a favorite when the cycle
-   changes. Update the list and the `docs/zed.md` paragraph (models, prices,
-   generation gaps) together. Not driven by `setup-settings.sh`; nothing to
-   re-run, and Zed reloads settings live.
+6. **Native Zed Agent favorites.** Check the hosted catalog for the newest
+   zed.dev counterpart of each omp cycle model. Update `agent.favorite_models`
+   and the `docs/zed.md` paragraph (models, prices, generation gaps) together.
+   This is not driven by `setup-settings.sh`; Zed reloads settings live.
 7. **Docs and tests.** Update every doc listed above in the same change; run
    `for t in omp/tests/*.sh; do bash "$t"; done`.
 8. **Do not commit unless asked**; other uncommitted changes in the tree
@@ -381,10 +372,8 @@ Always surface these in your final report, even if you resolved them:
   from or newly surprising in the Zed picker (see "ACP picker probe"), and
   anything else that would behave differently in a Zed ACP thread (other than
   the Zed dropdown model the user picked, which is out of scope).
-- A newer zed.dev-hosted model than one in `agent.favorite_models`, a
-  favorite Zed no longer hosts, Gemini 4 Neon becoming available on Zed,
-  a favorite id you couldn't verify, and an introductory price ending (Gemini
-  4 Argon: $2.20/$11 until 2026-11-30, then $4/$20).
+- Newer or newly hosted counterparts for the native favorites, retirements,
+  unverified favorite ids, and changes to hosted prices.
 - omp release notes affecting roles, `task.perCallModel*`, `cycleOrder`,
   selector syntax, or how plan mode picks its model (terminal or ACP).
 - Anything you could not verify (no catalog entry, no credentials).

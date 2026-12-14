@@ -102,11 +102,8 @@ applied as PROPOSED.
 ## Native Zed Agent favorites mirror the omp cycle
 
 - User (2026-11): one zed.dev favorite per omp cycle model, so the native
-  picker matches the ladder: Haiku 4.5, GPT-5.6 Terra, GPT-6.1 Sol, Sonnet
-  5.5, Gemini 4 Argon (stand-in for Neon), Opus 5.5, Fable 5.2. Use the newest
-  generation Zed hosts for each; replace Argon with Gemini 4 Neon once Zed
-  hosts it. Models outside the cycle stay out (GPT-6 Astra, Gemini 3.5 Flash,
-  GPT-6 Luna, GPT-5.3-Codex, GPT-5 mini and nano). Zed only, not omp.
+  picker matches the ladder. Use the newest generation Zed hosts for each
+  family. Models outside the cycle stay out. Zed only, not omp.
 - Zed can't hide models (`hidden_models`, zed-industries/zed#52347, closed
   unmerged; `available_models` only adds), so `agent.favorite_models` pins
   instead, and shows the pins in Zed's catalog order, not the settings order.
@@ -114,8 +111,8 @@ applied as PROPOSED.
 - Not omp: Zed 1.28.1's native Agent (1.29.1 unchanged in source) can fail on Claude with
   `unknown variant 'between_tools'`, mostly during compaction; reloading the
   agent clears it. Don't change model settings for it.
-- Revisit if Zed ships a hide/allowlist setting, or hosts Neon or a newer
-  generation of a pinned line.
+- Revisit if Zed ships a hide/allowlist setting or changes the hosted
+  models available for a cycle family.
 
 ## Standing notes for each round
 
@@ -173,8 +170,7 @@ applied as PROPOSED.
 - `hydrogen` is a **trial** (user, 2026-11-19): Gemini 4 Hydrogen at `high`,
   right after `default`. Same general index as Terra (51) at about 2x the cost
   per task, but about 1.7x faster per task and 10x faster to the first token
-  (17 s vs 173 s); 52.3 on the Coding Agent Index at `xhigh`. Zed hosts no Hydrogen, so no
-  native favorite. To end the trial: drop it from `DEFAULT_ROLES`, `DEFAULT_MODEL_TAGS`
-  and `CYCLE_ORDER`, add `.hydrogen` to the role and tag `del` lists, remove it
-  from the omp Zed favorites, and update
-  the docs and the ladder record.
+  (17 s vs 173 s); 52.3 on the Coding Agent Index at `xhigh`. To end the trial:
+  drop it from `DEFAULT_ROLES`, `DEFAULT_MODEL_TAGS` and `CYCLE_ORDER`, add
+  `.hydrogen` to the role and tag `del` lists, remove it from both Zed favorite
+  lists, and update the docs and ladder record.
