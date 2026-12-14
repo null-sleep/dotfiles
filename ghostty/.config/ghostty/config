@@ -26,10 +26,9 @@ window-save-state = always
 # title-text strip. See plans/ghostty-followups.md § 2.8.
 macos-titlebar-style = tabs
 
-# Cursor — matches the old iTerm2 profile (bar, blinking). Default bar
-# thickness reads as too thin; widen it.
-cursor-style = bar
-cursor-style-blink = true
+# Steady block for visibility; keep app-requested bars thicker.
+cursor-style = block
+cursor-style-blink = false
 adjust-cursor-thickness = 2
 
 # Hide the mouse pointer as soon as typing starts; it reappears on any
@@ -46,7 +45,8 @@ scrollback-limit = 300000
 # auto-install Ghostty's terminfo on the remote host. Only works for
 # interactive shell invocations of `ssh` (not scripts/cron/third-party
 # tools like scp/rsync/git) — see https://ghostty.org/docs/features/ssh
-shell-integration-features = ssh-env,ssh-terminfo
+# Leave the prompt cursor shape to the config instead of forcing a bar.
+shell-integration-features = ssh-env,ssh-terminfo,no-cursor
 
 confirm-close-surface = false
 quit-after-last-window-closed = true

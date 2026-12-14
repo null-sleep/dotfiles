@@ -1934,8 +1934,8 @@ cd ~/src/dotfiles
 stow ghostty
 ```
 
-Settings: **Hack Nerd Font Mono 14pt**, a 125×25 window, and a blinking bar
-cursor. Option is sent as Meta on **both** left and right keys
+Settings: **Hack Nerd Font Mono 14pt** and a steady block cursor at the shell
+prompt. Option is sent as Meta on **both** left and right keys
 (`macos-option-as-alt = true`), so nvim's `<M-...>` mappings work — and so do
 the Option chords every agent CLI here relies on (Claude Code's `Option+P`
 model switch, `Alt+B`/`Alt+F` word nav, `Option+Backspace`
