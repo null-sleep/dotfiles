@@ -23,6 +23,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 - [Cursor CLI (cursor-agent)](#cursor-cli-cursor-agent)
 - [Codex CLI](#codex-cli) · [desktop app](#codex-desktop-app)
 - [Linear CLI & agent skill](#linear-cli-agent-skill)
+- [Obsidian agent skills](#obsidian-agent-skills)
 - [OpenRouter](#openrouter) — the model gateway behind omp
 - [omp](#omp) — [Theme](#omp-theme) · [Status line](#omp-status-line) · [Claude subscription](#claude-subscription) · [Terminal setup](#omp-terminal-setup)
 
@@ -64,7 +65,7 @@ section below; the rest of this README is reference material for individual tool
 4. **Install everything from the [`Brewfile`](Brewfile)** — `cd ~/src/dotfiles && brew bundle`. Installs every core CLI, build tool (including [CMake](#cmake)), font, runtime, and GUI app in one shot — idempotent, safe to re-run (a few situational tools are left commented in the Brewfile). The SF Mono Square tap is marked `trusted: true` so `brew bundle` installs it without a prompt. Then finish the [Fonts](#fonts) step — SF Mono Square needs a manual symlink into `~/Library/Fonts`.
 5. **Rust** — not in the Brewfile; install via rustup ([Languages](#languages)).
 6. **Stow the configs** — `stow nvim zsh ghostty rcmd ripgrep && stow --no-folding agents claude cursor omp herdr zed` (add `zellij` only if you enabled that optional formula), then `stow --no-folding codebook` on its own, because it aborts if `~/.config/codebook/codebook.toml` already exists as a regular file ([Setup](#setup), [Codebook](#codebook)).
-7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)).
+7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)).
 8. **Open a new shell** (`exec zsh`). First launch clones antigen bundles (~20s); first `nvim` clones plugins + Mason servers (~1 min).
 9. **[Verify your setup](#verify-your-setup)** with the smoke test.
 
@@ -347,6 +348,7 @@ If `setup-settings.sh` reports a divergent regular file, reconcile its contents 
 | `~/.codex/skills/review-pr` and `~/.claude/skills/review-pr` | **Not** stowed — compatibility symlinks to the canonical skill directory, created by `setup-review-pr.sh` |
 | `~/.claude/REVIEW.md` | Symlinked via stow (`--no-folding`) — the review-skill precedence rules. The `@REVIEW.md` line that loads it in `~/.claude/CLAUDE.md` is **not** stowed (that file is machine-local), so add it by hand on a new machine |
 | `~/.codex/AGENTS.md` | **Not** stowed — machine-local; carries the same rules for Codex, which has no `@`-include |
+| `~/.agents/skills/{obsidian-markdown,obsidian-bases,json-canvas,obsidian-cli,obsidian-headless,defuddle,knap}/` | Symlinked via the `agents` stow package (`--no-folding`) — vendored official Obsidian skills; see [Obsidian agent skills](#obsidian-agent-skills) |
 | `~/.agents/skills/keymap-audit/SKILL.md` | Symlinked via the `agents` stow package (`--no-folding`) |
 | `~/.agents/skills/omp-models-sync/SKILL.md` | Symlinked via the `agents` stow package (`--no-folding`) — procedure for a round of omp model updates; the standing rule in `AGENTS.md`/`CLAUDE.md` points at it |
 | `~/.agents/skills/omp-models-sync/DECISIONS.md` | Symlinked via the `agents` stow package (`--no-folding`) — the skill's standing decisions and their rationale; `SKILL.md` points at it |
@@ -583,6 +585,59 @@ and copying a newer upstream release, then upgrade the matching Homebrew formula
 Restart the agent host after stowing. The skill can then be invoked as
 `/linear-cli` in Cursor and `/skill:linear-cli` in omp; Claude Code loads
 the linked standalone skill at session start.
+
+<a id="obsidian-agent-skills"></a>
+## Obsidian agent skills
+
+The `agents` Stow package ships an audited, unmodified copy of the official
+[`obsidianmd/obsidian-skills`](https://github.com/obsidianmd/obsidian-skills)
+(plugin v1.2.4, MIT) to `~/.agents/skills/`: `obsidian-markdown`, `obsidian-bases`,
+`json-canvas`, `obsidian-cli`, `obsidian-headless`, `defuddle`, and `knap`. omp and
+Cursor read that path directly, and `setup-skill-adapters.sh` links Claude Code to
+the same copies. Zed's native agent also reads `~/.agents/skills` (its Skills
+settings), and its omp agent (`agent_servers.omp`) loads them through omp. No
+marketplace plugin is installed.
+
+```bash
+cd ~/src/dotfiles
+stow --no-folding agents claude
+bash claude/setup-skill-adapters.sh
+```
+
+The markdown, bases, and canvas skills only need the files. The other four need
+CLIs, installed by `agents/setup-obsidian-tools.sh` (idempotent; it is
+`.stow-local-ignore`d, and requires `node` and the Obsidian app from the
+`Brewfile`):
+
+```bash
+brew install --cask --adopt obsidian         # only if Obsidian.app was installed by hand
+brew bundle                                  # node + the obsidian cask
+stow zsh                                     # the `obsidian` link
+bash ~/src/dotfiles/agents/setup-obsidian-tools.sh
+```
+
+- `defuddle`, `knap`, `ob` (obsidian-headless) — `npm install -g` at the pinned
+  versions in the script (bump them deliberately), skipped when already on PATH. npm's install-script warning for `better-sqlite3` is harmless;
+  `ob` works without it.
+- `obsidian` — `zsh/.local/bin/obsidian` is a tracked symlink to the app's
+  bundled `Contents/MacOS/obsidian-cli` (same pattern as `rcmd` and `tabularis`),
+  so `stow zsh` puts it on PATH.
+
+**Manual step, once per machine:** in Obsidian, open **Settings, General,
+Advanced** and switch on **Command line interface**. Until then `obsidian help`
+prints "Command line interface is not enabled". This is app state the setup
+script cannot set. It lives in the app's own settings, not in a vault's
+`.obsidian/` folder, so one toggle covers every vault. The CLI also needs the
+Obsidian app running. With several vaults it targets the vault containing the
+current directory, else the most recently focused one; pass `vault=<name>` as
+the first argument to pick one explicitly.
+
+The skills themselves are global (`~/.agents/skills`). The per-vault part is the
+`AGENTS.md`/`CLAUDE.md` at each vault's root, which describes that vault's
+folders and conventions.
+
+Each skill directory has an `UPSTREAM.md` recording the release and
+commit; update by reviewing and copying a newer upstream release.
 
 ## Unified theme switching
 

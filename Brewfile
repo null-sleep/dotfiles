@@ -149,6 +149,10 @@ cask "neovide-app"     # Neovim GUI
 cask "zed"             # Zed editor (+ `zed` CLI). Config in zed/ (then
                        # `stow --no-folding zed`) — see README → "Zed".
 cask "typora"          # markdown editor (`typora` shell alias)
+cask "obsidian"        # notes app; bundles the `obsidian` CLI used by the Obsidian agent
+                       # skills. If Obsidian.app was installed by hand, run
+                       # `brew install --cask --adopt obsidian` before `brew bundle`.
+                       # Then `stow zsh` + `bash agents/setup-obsidian-tools.sh` — see README → "Obsidian agent skills".
 cask "rustrover"       # JetBrains Rust IDE
 cask "cursor"          # Cursor AI code editor (the IDE). The cursor-agent CLI is
                        # separate and NOT brewable — see README → "Cursor CLI".

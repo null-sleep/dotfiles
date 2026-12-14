@@ -15,7 +15,7 @@ spell-check dictionary; `codebook-lsp` writes new words through the symlink,
 so they show up as a diff to commit, and it's stowed `--no-folding` so
 nothing else in `~/.config/codebook/` can land in the repo); `agents` stows generic global Agent Skills to
 `~/.agents/skills/` — machine-local skills may sit alongside, so it's stowed
-`--no-folding`). NOT stow packages: `plans/` (design/feature
+`--no-folding`; its `setup-obsidian-tools.sh` and `tests/` are `.stow-local-ignore`d). NOT stow packages: `plans/` (design/feature
 planning docs), `fixtures/` (per-language demo files for testing editor
 features), `docs/` (standalone learn-it reference guides, e.g.
 `docs/ripgrep.md`, `docs/omp.md` — distinct from `plans/`, which
