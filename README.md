@@ -2247,9 +2247,11 @@ gnuke                         # discard all changes (tracked and untracked), rec
 head branch) is already checked out in another worktree, they `cd` there and
 print a short colored `→ <worktree>  <branch>` note (plain when piped or
 `NO_COLOR` is set) instead of failing with git's "already used by worktree"
-error. Otherwise they check out in the current directory as before. Fork PRs, PRs
-from other repos, and calls with extra `gh` flags (`--detach`, `-b`, `--force`)
-always go straight to `gh pr checkout`.
+error. Without extra flags or an existing worktree, a merged or closed same-repo
+PR uses its saved PR head. The shortcut creates a local branch under the
+original name or fast-forwards the existing branch without resetting it.
+Fork PRs, PRs from other repos, and calls with extra `gh` flags (`--detach`,
+`-b`, `--force`) always go straight to `gh pr checkout`.
 
 `gnuke` stashes everything with `-u` and drops the stash, but only if one was
 created (on a clean tree a bare `git stash drop` would delete an older stash).

@@ -375,10 +375,9 @@ _gco_switch_worktree() {
     print -u2 -r -- "→ ${dir:t}  $br"
   fi
 }
-# Check out a PR (URL or number), or cd to the worktree already holding its
-# head branch. The lookup only runs for a bare PR (no extra gh flags such as
-# --detach/-b/--force, which must reach gh), and only for same-repo PRs that
-# belong to the current repo; everything else goes straight to gh.
+# For a bare same-repo PR, prefer its existing worktree. For closed PRs,
+# use the saved GitHub PR ref instead of the possibly deleted head branch.
+# Keep gh's checkout behavior for forks, other repos, and explicit flags.
 _gco_pr() {
   if _is_pr_link "$1"; then
     local url
@@ -388,12 +387,21 @@ _gco_pr() {
   local info repo
   local -a f
   if (( $# == 1 )); then
-    info=$(gh pr view "$1" --json headRefName,isCrossRepository,url \
-      --jq '[.headRefName, .isCrossRepository, .url] | @tsv' 2>/dev/null)
+    info=$(gh pr view "$1" --json headRefName,isCrossRepository,url,state \
+      --jq '[.headRefName, .isCrossRepository, .url, .state] | @tsv' 2>/dev/null)
     f=("${(@ps:\t:)info}")
     repo=$(gh repo view --json url --jq .url 2>/dev/null)
     if [[ "${f[2]}" == false && -n "$repo" && "${(L)f[3]%/pull/*}" == "${(L)repo}" ]]; then
       _gco_switch_worktree "${f[1]}" && return 0
+      if [[ "${f[4]}" == MERGED || "${f[4]}" == CLOSED ]]; then
+        git fetch --no-tags "$repo" "refs/pull/${f[3]##*/}/head" || return
+        if git show-ref --verify --quiet "refs/heads/${f[1]}"; then
+          git switch -- "${f[1]}" && git merge --ff-only FETCH_HEAD
+        else
+          git switch --no-track -c "${f[1]}" FETCH_HEAD
+        fi
+        return
+      fi
     fi
   fi
   gh pr checkout "$@"
