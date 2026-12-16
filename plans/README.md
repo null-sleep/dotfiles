@@ -586,6 +586,9 @@ Grouped by state, not priority.
 
 ## Active — outstanding work with momentum
 
+- [omp-gemini-decision-2-trial.md](omp-gemini-decision-2-trial.md) — compare
+  Gemini Decision 2 with omp’s stock Auto judge on paired prompts, keeping
+  OpenRouter ZDR on and leaving the coding-model ladder and Zed defaults alone.
 - [nvim-parallel-agents/](nvim-parallel-agents/README.md) — research and
   scoping (started 2026-11-22) for Zed-style parallel agents in nvim: a Zed
   feature survey, Zed design lessons for Lua, keep-vs-replace sidekick,
