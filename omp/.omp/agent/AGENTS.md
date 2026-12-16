@@ -50,3 +50,12 @@ resets the thinking level, so tell them to check it after switching.
 That dropdown is omp's own. Zed's `agent.favorite_models` setting and
 `alt-tab` apply only to the native Zed Agent's selector, which lists Zed's
 hosted models. Never point the user at those for an omp thread.
+
+## Rust
+
+- Look up crate APIs instead of guessing them. Follow https://docs.rs/llms.txt:
+  get signatures, items, and trait impls from rustdoc JSON at
+  `https://docs.rs/crate/{name}/{version}/json.gz` (gzip; plain `/json` is
+  zstd-compressed), and versions and features from the crates.io sparse index.
+  Don't crawl docs.rs HTML pages. Claude Code gets the same rule from the
+  stowed `~/.claude/rules/rust.md`.
