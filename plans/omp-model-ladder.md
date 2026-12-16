@@ -239,11 +239,49 @@ Output speed (tokens per second, where measured): Sonnet 147, Opus 118, Neon
   On value alone Sol beats it on general work and Sonnet and Neon on coding;
   the trial tests whether its speed is worth the cost.
 - **Gemini 4 Argon** (50, coding 45.5): superseded by Carbon and Neon.
-- **Kimi K3.1 Pro** (46, coding 48.6): tops Terminal-Bench 4.0 but trails Terra
-  on the index and is slow. Retired with DeepSeek (V4.1 Flash, 33) and GLM-5.3
-  (32) because they were never used.
+- **November open-weight models:** Kimi K3.1 Pro, the older DeepSeek V4.1
+  Flash, and GLM-5.3 were retired because they went unused. The December
+  comparison below does not restore any of them to the ladder.
 - **Others below Terra on the index:** Qwen4 Max 43, Muse Wonder 44, Grok 4.7
   35, Muse Ember 36 (cheap and fast, Haiku territory).
+
+### Open-weight task economics (2026-12-16)
+
+**Keep the current ladder. DeepSeek V4.1 Flash 1214 was the only open-weight
+model worth considering**, and only for a one-off, asynchronous batch of
+bounded edits with a reliable test or other acceptance check. No role,
+fallback, allowlist, or Zed settings change.
+
+[Vals Terminal-Bench 4.1](https://www.vals.ai/benchmarks/terminal-bench-4-1)
+runs the same tasks and Mini-SWE-agent harness for each model. Per-pass
+figures divide average cost and wall time per attempt by the pass fraction.
+They include the cost of failed attempts across the benchmark, not the cost
+of retrying a particular task. These are not omp measurements or necessarily
+the reasoning efforts pinned in our presets.
+
+| Model | Pass rate | Cost/attempt | Time/attempt | Cost/pass | Agent min/pass |
+|---|---:|---:|---:|---:|---:|
+| DeepSeek V4.1 Flash 1214 | 44.95% | $0.68 | 36m59s | $1.51 | 82 |
+| GPT-6.2 Sol | 58.08% | $1.13 | 23m21s | $1.95 | 40 |
+| GPT-6.1 Terra | 51.01% | $2.16 | 33m53s | $4.23 | 66 |
+| Kimi K3.1 Pro | 64.14% | $4.57 | 49m21s | $7.13 | 77 |
+| Claude Sonnet 5.5 | 63.64% | $10.75 | ~82m | $16.89 | 129 |
+| Claude Opus 5.5 | 62.12% | $13.48 | 56m46s | $21.70 | 91 |
+
+- **DeepSeek → Terra is the closest comparison.** Roughly 64% cheaper per
+  pass, but it passed fewer terminal tasks and trailed Terra on
+  [FrontierCode repo changes](https://artificialanalysis.ai/agents/coding-agents/comparisons/codex-vs-deepseek-harness#models).
+  Sol costs only about $0.44 more per pass and uses about half the agent time.
+  On Arena’s unpaired coding sessions, [DeepSeek Max](https://arena.ai/leaderboard/agent/code/models/deepseek-v4.1-flash-20261214-max-tp2u)
+  and [Terra Medium](https://arena.ai/leaderboard/agent/code/models/gpt-6.1-terra-medium-nr2b)
+  were only $0.03 apart at the median, while Terra was much faster. Keep
+  Terra for everyday work and Sol when waiting on the result.
+- **Kimi → Sonnet is the closest terminal-quality comparison.** Kimi cuts
+  cost per terminal pass by 58% versus Sonnet and 67% versus Opus at metered
+  rates. But it costs 3.7× Sol per pass, and its terminal strength did not
+  carry over to repository changes in the [broader coding benchmark](https://artificialanalysis.ai/agents/coding-agents/comparisons/deepseek-harness-vs-kimi-code-cli).
+  Subscription headroom also weakens the API savings case. Not worth a
+  trial or a rung for the current workflow.
 
 ## Redo it when new models ship
 
