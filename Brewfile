@@ -50,6 +50,8 @@ brew "jq"              # used by claude/setup-*.sh (macOS 15+ ships one too)
 brew "neovim"
 brew "tree-sitter-cli" # builds treesitter parsers
 brew "cmake"           # cross-platform build system generator
+brew "openssl@3"       # headers for crates that build openssl-sys (cargo-update)
+brew "pkgconf"         # lets openssl-sys and other -sys crates find those headers
 # LSP servers, formatters, and linters are installed by Mason inside nvim.
 
 #-----------------------------------------------------------------------------

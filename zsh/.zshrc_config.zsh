@@ -145,6 +145,8 @@ init-java() {
 
 # Rust
 export PATH="$HOME/.cargo/bin:$PATH"
+# Toolchain first, then every `cargo install`ed binary (needs cargo-update).
+alias rust-update='rustup update && cargo install-update -a'
 export PATH="$HOME/.local/bin:$PATH"
 
 # Open configs

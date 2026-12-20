@@ -247,6 +247,7 @@ rustup component add clippy rustfmt rust-analyzer rust-src
 # Extra cargo subcommands (built from source via cargo install)
 cargo install cargo-nextest --locked   # --locked is required by nextest
 cargo install cargo-audit
+cargo install --locked cargo-update  # `cargo install-update -a` updates all of these
 ```
 
 The JDK symlinks are a one-time setup on each machine; they point to Homebrew's
@@ -259,7 +260,7 @@ need to run `brew link` or add Homebrew's suggested PATH lines to `.zshrc`.
 
 Rust tools installed by rustup: `cargo`, `rustc`, `clippy`, `rustfmt`, `rust-analyzer`, `rust-src`. The `~/.cargo/bin` PATH entry in `.zshrc_config.zsh` makes them available in the shell.
 
-Additional cargo subcommands installed via `cargo install`: `cargo-nextest` (faster, better test runner — `cargo nextest run`) and `cargo-audit` (scans `Cargo.lock` for crates with known security advisories — `cargo audit`).
+Additional cargo subcommands installed via `cargo install`: `cargo-nextest` (faster, better test runner — `cargo nextest run`), `cargo-audit` (scans `Cargo.lock` for crates with known security advisories — `cargo audit`), and `cargo-update` (`cargo install-update -a` upgrades every `cargo install`ed tool; `-l` lists what's outdated). The zsh alias `rust-update` runs `rustup update` then `cargo install-update -a`, which updates the toolchain and every installed binary. Building `cargo-update` needs the Brewfile's `openssl@3` and `pkgconf`.
 
 > **Install these runtimes *before* first launching nvim.** On startup, Mason
 > installs the LSP servers, formatters, and linters from its `ensure_installed`
