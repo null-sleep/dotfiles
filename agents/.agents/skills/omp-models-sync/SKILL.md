@@ -49,12 +49,23 @@ project with its own `.omp/` config: prefix omp commands with
     step 3), and `PREVIOUS_STOCK_CHAINS` (earlier stock values migrated to the
     current defaults only when the live chain still equals one; add the
     outgoing default there whenever you change a chain).
-  - `CYCLE_ORDER` (forced) and `SUB_ROLES` (`*-sub`: the direct Anthropic
-    subscription twins, kept out of the cycle).
-  - `task.perCallModelAllow` is **derived** from `CYCLE_ORDER` + `SUB_ROLES`
-    on every run: canonical `provider/id`, no `:level`, so any thinking level
-    is selectable per call. Never hand-set it; it is overwritten. Add the role
-    to the cycle or `SUB_ROLES` and re-run instead.
+  - `CYCLE_ORDER` (forced), `OFF_CYCLE_ROLES` (`haiku`, `sonnet`: out of the
+    cycle but kept as roles and in the per-call allowlist; see DECISIONS.md) and
+    `SUB_ROLES` (`*-sub`: the direct Anthropic subscription twins, kept out of
+    the cycle).
+  - **Retiring a model** (done for Hydrogen, 2026-12-20) touches four more
+    places in this script: the `RETIRED_RE` alternation (strips role values,
+    chain keys and chain steps from a live config), the `$gone` role-name list
+    in the migration `jq`, and the `modelTags` `del(...)` list. Rename a model
+    in place instead of leaving the old key behind. In `PREVIOUS_STOCK_CHAINS`,
+    delete a key whose default chain no longer exists (the reduce would write
+    `null` for it) and add the outgoing stock chain of any *other* model whose
+    chain named the retired one (Haiku's chain named Hydrogen).
+  - `task.perCallModelAllow` is **derived** from `CYCLE_ORDER` +
+    `OFF_CYCLE_ROLES` + `SUB_ROLES` on every run: canonical `provider/id`, no
+    `:level`, so any thinking level is selectable per call. Never hand-set it;
+    it is overwritten. Add the role to the cycle, `OFF_CYCLE_ROLES` or
+    `SUB_ROLES` and re-run instead.
 - `omp/.omp/agent/extensions/plan-critique.ts` — no model ids, but it builds
   a `task` `model:` selector from each cycle role, so every `CYCLE_ORDER` role
   must stay in `task.perCallModelAllow`; rerun `omp/tests/plan-critique-smoke.ts`
@@ -70,12 +81,16 @@ project with its own `.omp/` config: prefix omp commands with
   `setup-settings.sh`. Patterns are `*/*<model-id>`, matching the id on every
   provider, so a role's model also pulls in same-id models elsewhere (the
   `neon` role also lists direct `google/gemini-4-neon`). **The `oa-*`
-  (Codex) roles are deliberately excluded** from the scope; see
+  (Codex) roles are deliberately excluded** from the scope, and the
+  `openai-codex` provider is in its `disabledProviders` (so the id-wide
+  `gpt-6.1-terra`/`gpt-6.2-sol` patterns add no Codex rows); the assertion lives
+  in `omp/tests/zed-models-config.sh`, update both together. See
   [Zed picker scope](DECISIONS.md#zed-picker-scope). Extras are expected; a
   missing model is not.
 - `zed/.config/zed/settings.json`
   `agent_servers.omp.favorite_config_option_values.model` — hand-maintained
-  stars in **omp's** Zed dropdown: one value per cycle model (the OpenRouter
+  stars in **omp's** Zed dropdown: one value per cycle model plus Sonnet, an
+  off-cycle exception (see DECISIONS.md) (the OpenRouter
   row; Fable's subscription row), giving a Favorites section and the
   `alt-tab` cycle in omp threads. Values are the ACP option ids (the
   `provider/id` the ACP picker probe prints). Update it whenever
@@ -91,11 +106,18 @@ project with its own `.omp/` config: prefix omp commands with
   [Native Zed Agent favorites](DECISIONS.md#native-zed-agent-favorites).
 - `omp/.omp/agent/extensions/cycle-model-picker.ts` — `Alt+O` picker over
   `cycleOrder`.
-- Docs repeating ids: `docs/omp.md` (the `modelRoles` block under "Providers
-  and model roles", Advisor paragraph, Per-call model paragraph, the Auto
-  Code removal note, the Plan mode section's `plan` role and thinking finding,
-  "ACP-specific catches" under "Zed — ACP thread or terminal"), `README.md`
-  (omp setup section) and `omp/.omp/agent/AGENTS.md` (names
+- Docs repeating ids (a cycle change touches all of these; the Hydrogen to
+  Helium swap and the Haiku removal each did): `README.md` (the omp setup
+  paragraph naming the cycle, its count word such as "eight-preset", and the
+  trial-slot sentence), `docs/omp.md` (the `cycleOrder` YAML and `modelRoles`
+  YAML, the ladder prose naming what `Ctrl+P` climbs and `Shift+Ctrl+P` steps
+  down to, the trial-slot paragraph, the "Every role uses a cycle model"
+  sentence, the fallback-chain prose and the `retry.fallbackChains` YAML),
+  `docs/zed.md` (the native favorites paragraph, prices, generation gaps), and
+  the `DECISIONS.md` cycle/trial entries. Also in `docs/omp.md`: the Advisor
+  paragraph, Per-call model paragraph, the Auto Code removal note, the Plan
+  mode section's `plan` role and thinking finding, and "ACP-specific catches"
+  under "Zed — ACP thread or terminal". And `omp/.omp/agent/AGENTS.md` (names
   `anthropic/claude-fable-5-2` and `claude-sonnet-5-5`). `plans/` files are
   historical decision records; do not rewrite their model ids.
 - Tests `omp/tests/*.sh` use fixture ids; touch them only when behavior
@@ -289,7 +311,14 @@ holds provider names) before assuming they are empty.
    user to reload the Zed omp agent; the picker is read when the agent
    process starts.
 6. **Native Zed Agent favorites.** Check the hosted catalog for the newest
-   zed.dev counterpart of each omp cycle model. Update `agent.favorite_models`
+   zed.dev counterpart of each omp cycle model. Fetch
+   https://zed.dev/docs/account/zed-hosted-models (display names and list
+   prices only, no zed.dev ids; Zed's prices run about 10% over the provider's).
+   A new omp model with no hosted counterpart keeps the nearest older one pinned
+   (Helium: Zed hosted only Hydrogen on 2026-12-20), noted in `docs/zed.md`.
+   Off-cycle models get no favorite, except **Sonnet**: it is still important,
+   currently out of the cycle, and kept in both Zed favorite lists because Zed's
+   model selection is smaller (DECISIONS.md). Update `agent.favorite_models`
    and the `docs/zed.md` paragraph (models, prices, generation gaps) together.
    This is not driven by `setup-settings.sh`; Zed reloads settings live.
 7. **Docs and tests.** Update every doc listed above in the same change; run
@@ -339,11 +368,14 @@ Expect the `(sub)` rows (`anthropic/*`) and the OpenRouter rows, sorted by
 provider, so an unlabelled `google/gemini-4-neon` lands right after the
 Anthropic rows. Check by content, not row count (it shifts as roles change):
 every cycle and `*-sub` model is present and no retired model (DeepSeek, Kimi,
-GLM, GPT-6 Luna) is listed. Expect no Codex rows: no non-`oa-` role names a
-Codex-catalog id since the `luna` role (which pulled in
-`openai-codex/gpt-6-luna`) was dropped. Codex `gpt-5.6-terra` and OpenRouter
-`gpt-5.6-sol`/`gpt-5.6-terra` should NOT appear; if they do, the `oa-` exclusion in
-`setup-zed-models.sh` was lost. Known extras from the id-wide patterns: a
+GLM, GPT-6 Luna) is listed. Expect no Codex rows: the `oa-` roles are skipped and
+the `openai-codex` provider is in `disabledProviders`. Codex rows (for example
+`openai-codex/gpt-6.1-terra`, seen 2026-12-20 before the provider was
+disabled, because the id-wide `*/*gpt-6[.-]1-terra` pattern matches Codex's own
+copy) and OpenRouter `gpt-5.6-sol`/`gpt-5.6-terra` should NOT appear; if they
+do, the `oa-` exclusion or the `openai-codex` disable in `setup-zed-models.sh`
+was lost. Missing `anthropic/*` `(sub)` rows with the OpenRouter key set mean
+the Anthropic subscription login is missing or expired: flag it. Known extras from the id-wide patterns: a
 second, unlabelled "Gemini 4 Neon" (direct `google/gemini-4-neon`). Report
 new or surprising extras; do not hand-edit `zed-models.yml` (it is generated).
 

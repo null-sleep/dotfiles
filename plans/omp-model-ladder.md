@@ -3,7 +3,8 @@
 Status: decision record, applied 2026-11-18 and revised 2026-11-19 (Gemini 4
 Neon replaced Gemini 4 Carbon, GPT-6.2 Astra dropped, both on coding
 benchmarks; the Auto Code router removed); revised 2026-12-14 to add GPT-6.3
-Astra. Covers the omp cycle, roles, fallback chains and Zed favorites. It
+Astra; revised 2026-12-20 (Gemini Helium replaced Gemini 4 Hydrogen in the
+trial slot; Haiku and Sonnet left the cycle but stay roles). Covers the omp cycle, roles, fallback chains and Zed favorites. It
 records which models this setup uses, in what order, and why, so the next
 round of model releases can be judged the same way instead of
 from scratch. The how-to for applying a change is the
@@ -14,15 +15,15 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
 ## If you only read one thing
 
 - Climb only when the rung below failed: Terra by default, then Sol, then Neon
-  or Astra, with Opus as a Claude alternative. Sonnet is a Claude side step
-  at Sol's level. Fable is the last resort.
+  or Astra, with Opus as a Claude alternative. Sonnet (off-cycle for now, still
+  a role) is a Claude side step at Sol's level. Fable is the last resort.
 - **Coding benchmarks decide the top of the ladder**, not the general
   Intelligence Index: only two of its nine evals are coding. Use the
   Artificial Analysis Coding Agent Index and its components.
 - Rank on **cost and time per task**, not list price. Verbose models cost
   several times their list price suggests, and terse ones (Astra) far less.
 - Every role and fallback chain uses only cycle models (or their `*-sub` /
-  Codex twins). Every OpenRouter cycle model has a chain: a cross-vendor
+  Codex twins, or the off-cycle `haiku` and `sonnet` roles). Every OpenRouter cycle model has a chain: a cross-vendor
   OpenRouter peer first, then a direct Anthropic subscription model last (the
   exit from an OpenRouter-wide failure). Fable's chain goes to OpenRouter Opus.
 - **No router.** OpenRouter Auto Code only routed among models it had
@@ -32,17 +33,20 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
 ## The ladder
 
 `cycleOrder` (escalation ladder with `default` in the middle):
-`haiku`, `default` (Terra), `hydrogen` (trial), `sol`, `sonnet`, `neon`,
-`astra`, `opus`, `fable`. A new session starts on the `default` role, not the
-first slot or the last model used. `Ctrl+P` climbs, `Shift+Ctrl+P` steps down.
+`default` (Terra), `helium` (trial), `sol`, `neon`, `astra`, `opus`, `fable`.
+A new session starts on the `default` role, not the first slot or the last
+model used. `Ctrl+P` climbs; nothing sits below Terra. Two roles are
+**off-cycle but kept** (`OFF_CYCLE_ROLES` in `setup-settings.sh`), still
+selectable per call: `haiku` (backs `commit`, `advisor`, `smol`, `tiny`) and
+`sonnet` (still important; see below).
 
 | Rung | Role | Model | Use when |
 |---|---|---|---|
-| step down | `haiku` | Claude Haiku 5.5 | Trivial edits, quick questions; also `commit`, `advisor`, `smol`, `tiny` |
 | 1 (default) | `default` | GPT-6.1 Terra | Everyday, well-scoped work; also `task`, `vision` |
-| trial | `hydrogen` | Gemini 4 Hydrogen (`high`) | Terra-level work when speed matters: same general score (51), about 1.7x faster per task and 17 s vs 173 s to the first token, at about 2x Terra's cost per task |
+| trial | `helium` | Gemini Helium (`high`) | Terra-level work when speed matters; replaced Hydrogen at the same $1.50/$7.50. Reported index about 55 with over 40% fewer output tokens than Hydrogen; `high` and its coding score are unmeasured here |
 | 2 | `sol` | GPT-6.2 Sol | Terra's answer wasn't good enough; multi-step work, review |
-| side | `sonnet` | Claude Sonnet 5.5 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge) |
+| off-cycle | `haiku` | Claude Haiku 5.5 | Trivial edits, quick questions; also `commit`, `advisor`, `smol`, `tiny` |
+| off-cycle | `sonnet` | Claude Sonnet 5.5 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); kept in the Zed favorites |
 | 3 | `neon` | Gemini 4 Neon (`xhigh`) | Hard coding and agent work; codebase questions; long context, audio/video input |
 | 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations; try before Opus |
 | 3 | `opus` | Claude Opus 5.5 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role |
@@ -65,8 +69,9 @@ first slot or the last model used. `Ctrl+P` climbs, `Shift+Ctrl+P` steps down.
 - **Sol is the quick general model, not a coder.** It finishes general tasks
   about 2.6x faster than Neon for a fraction of the cost, but scores below
   Sonnet on coding.
-- **Hydrogen is the speed trial at Terra's level**: same general score, much
-  quicker to start and finish, at about twice the cost per task.
+- **Helium is the speed trial at about Sonnet's general level** (it replaced
+  Hydrogen, which was Terra's level): quicker to start and finish than Terra,
+  at about 1.5x its list price.
 - **Speed and price on paper mislead.** Verbose models cost and take far more
   per task than their list price or streaming speed suggest; compare per-task
   numbers.
@@ -193,7 +198,12 @@ Output speed (tokens per second, where measured): Sonnet 147, Opus 118, Neon
   on OpenRouter). Kept Terra as the cheap starting point, Sol one keypress up.
 - **Sol is rung 2.** Best general value: 57 for $1.01 in 8.4 minutes. On
   coding, 6.2 Sol (49.8) slipped below 6.1 Sol (52.2); still above Terra.
-- **Sonnet is a side step.** Same list price as Sol but about 10x the cost per
+- **Sonnet left the cycle (2026-12-20, user) but stays a role.** Helium and
+  Neon cover its tier cheaper per task ($10 and 32 min per index task at Max vs
+  Neon's $6.44 and 21.5). It stays important, keeps its role, chain and
+  subscription twin, and keeps its Zed favorites because Zed's model selection
+  is smaller; the user expects it to return.
+- **Sonnet was a side step.** Same list price as Sol but about 10x the cost per
   task on the general index; on coding it scores 56.3, well above Sol and
   Astra. Online opinion (Sol 6.1 vs Sonnet 5.5) is a near tie split by
   workload: Sonnet reaches a result in fewer turns and has no long-context
@@ -219,7 +229,10 @@ Output speed (tokens per second, where measured): Sonnet 147, Opus 118, Neon
   per task at `xhigh` (similar at `high`). Runs on the Anthropic subscription
   (OpenRouter Fable is hidden by the account's ZDR setting), so it spends the
   weekly cap.
-- **Haiku is the only step down; Luna is dropped.** Same list price, Haiku
+- **Haiku left the cycle (2026-12-20, user: rarely cycled to, Terra is good
+  enough as the bottom rung) but stays a role** for `smol`, `tiny`, `commit`
+  and `advisor` at a tenth of Terra's price.
+- **Luna is dropped.** Same list price, Haiku
   scores 36 vs Luna's 28; Luna's lower verbosity saves fractions of a cent on
   commit messages. Consistency won. Haiku's 100K context is the catch: it
   makes the advisor compact more.
@@ -235,9 +248,8 @@ Output speed (tokens per second, where measured): Sonnet 147, Opus 118, Neon
 ## Considered and not adopted
 
 - **Gemini 4 Hydrogen** (index 54 at `xhigh`, 51 at `high`; coding 52.3;
-  $1.50/$7.50): on trial in the cycle since 2026-11-19 (see the ladder table).
-  On value alone Sol beats it on general work and Sonnet and Neon on coding;
-  the trial tests whether its speed is worth the cost.
+  $1.50/$7.50): trialled 2026-11-19 to 2026-12-20, replaced by Gemini Helium
+  at the same price (Google replaced it five weeks after launch).
 - **Gemini 4 Argon** (50, coding 45.5): superseded by Carbon and Neon.
 - **November open-weight models:** Kimi K3.1 Pro, the older DeepSeek V4.1
   Flash, and GLM-5.3 were retired because they went unused. The December

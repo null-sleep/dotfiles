@@ -81,6 +81,12 @@ applied as PROPOSED.
   Claude twins don't have this problem: both rows are intended, the same
   model on two billing routes, told apart by `(sub)`. Covered by
   `omp/tests/zed-models-config.sh`.
+- The `openai-codex` provider is also in the scope's `disabledProviders`
+  (user, 2026-12-20, "for now"): the id-wide patterns for GPT-6.1 Terra and
+  GPT-6.2 Sol matched Codex's own copies and added `(sub)` duplicates of the
+  OpenRouter rows. ACP only; terminal and subagent routing still reach Codex.
+  Revisit with the `oa-` skip if a Codex subscription becomes a regular Zed
+  choice.
 - Untried: provider-scoped patterns for roles that name a provider, which
   would drop the cross-provider extras.
 - Revisit if a Codex subscription becomes a regular Zed choice: delete the
@@ -103,7 +109,9 @@ applied as PROPOSED.
 
 - User (2026-11): one zed.dev favorite per omp cycle model, so the native
   picker matches the ladder. Use the newest generation Zed hosts for each
-  family. Models outside the cycle stay out. Zed only, not omp.
+  family. Models outside the cycle stay out, except Sonnet (user, 2026-12-20:
+  still important, out of the cycle for now, kept because Zed's selection is
+  smaller). Zed only, not omp.
 - Zed can't hide models (`hidden_models`, zed-industries/zed#52347, closed
   unmerged; `available_models` only adds), so `agent.favorite_models` pins
   instead, and shows the pins in Zed's catalog order, not the settings order.
@@ -121,8 +129,22 @@ applied as PROPOSED.
   `setup-settings.sh` strips them from a live config. Don't re-add them as "newest
   generation" drift.
 - The cycle is an escalation ladder with `default` (Terra) in the middle:
-  `haiku`, `default`, `hydrogen` (trial), `sol`, `sonnet`, `neon`, `astra`,
-  `opus`, `fable`. New sessions start on the `default` role (not the first
+  `default`, `helium` (trial), `sol`, `neon`, `astra`, `opus`, `fable`.
+  `sonnet` is **off-cycle but kept** (user, 2026-12-20: Helium and Neon cover
+  its tier cheaper per task, $10 and 32 min per index task at Max vs Neon's
+  $6.44 and 21.5; the user expects it to return). Role, tag, chain and
+  `sonnet-sub` stay (Helium's and Terra's chains end on Sonnet sub) and it is
+  in `OFF_CYCLE_ROLES`. **Sonnet is still important**: it is only out of the
+  cycle for now, and it **stays in both Zed favorite lists** (omp's and the
+  native Zed Agent's) because Zed's model selection is smaller, so the cycle
+  rule "one favorite per cycle model" has this exception. To bring it back to
+  the cycle, move it from `OFF_CYCLE_ROLES` to `CYCLE_ORDER`.
+  `haiku` is **off-cycle but kept** (user, 2026-12-20: rarely cycled
+  to, Terra is good enough as the bottom rung). It stays a role because it backs
+  `smol`, `tiny`, `commit` and `advisor` at 10x below Terra's price, so don't
+  delete it as "unused": it is listed in `OFF_CYCLE_ROLES` so it remains in the
+  per-call allowlist, and in the Zed picker via its role. It has no omp or native
+  Zed favorite. New sessions start on the `default` role (not the first
   slot or last used model), so slot order only sets what `Ctrl+P` /
   `Shift+Ctrl+P` reach next; keep `terra` out of the cycle (`default` is it) and
   Sol in. `luna` is out too (user, 2026-11): Haiku 5.5 scores 36 vs Luna's 28 at
@@ -130,7 +152,7 @@ applied as PROPOSED.
   Analysis 2026-11 (Sol 6.2 beats Terra on index at similar cost per task) and
   the coding note below.
 - Every role and chain uses only cycle models (or their
-  `*-sub` / Codex twins) (user, 2026-11, consistency over Luna's small savings).
+  `*-sub` / Codex twins, or the off-cycle `haiku` above) (user, 2026-11, consistency over Luna's small savings).
   `commit` -> Haiku `:medium`, `advisor` -> Haiku `:high` (cheap, different
   family from the Terra default; its 100K window means more advisor
   compaction). The `luna` and `oa-s` roles and the Luna chain are gone; `RETIRED_RE` in `setup-settings.sh` strips them from a
@@ -157,17 +179,21 @@ applied as PROPOSED.
   first (survives a single-provider outage and spends pay-per-token before the
   capped subscription), then a direct Anthropic subscription model last as the
   exit from an OpenRouter-wide failure (user, 2026-11-30). Opus and Neon: Sol,
-  then Opus sub. Sonnet and Hydrogen: Terra, then Sonnet sub. Haiku: Hydrogen,
+  then Opus sub. Sonnet and Helium: Terra, then Sonnet sub. Haiku: Helium,
   then Haiku sub. Terra and Sol: each other, then Opus sub. Astra: OpenRouter
-  Opus, then Opus sub. Fable: OpenRouter Opus. Neon/Hydrogen borrow Opus/Sonnet
+  Opus, then Opus sub. Fable: OpenRouter Opus. Neon/Helium borrow Opus/Sonnet
   sub by tier. Revisit if peers prove flaky or the sub cap bites often.
 - The old Terra/Sol chains named Codex ids absent from the installed catalog,
   which produced startup warnings. Keep `oa-*` as optional roles, but only
   configure fallback targets that resolve.
-- `hydrogen` is a **trial** (user, 2026-11-19): Gemini 4 Hydrogen at `high`,
-  right after `default`. Same general index as Terra (51) at about 2x the cost
-  per task, but about 1.7x faster per task and 10x faster to the first token
-  (17 s vs 173 s); 52.3 on the Coding Agent Index at `xhigh`. To end the trial:
-  drop it from `DEFAULT_ROLES`, `DEFAULT_MODEL_TAGS` and `CYCLE_ORDER`, add
-  `.hydrogen` to the role and tag `del` lists, remove it from both Zed favorite
-  lists, and update the docs and ladder record.
+- `helium` is a **trial** (user, 2026-12-20): Gemini Helium at `high`, right
+  after `default`. It replaced `hydrogen` (Gemini 4 Hydrogen, trial since
+  2026-11-19) at the same $1.50/$7.50 list price; Google reports a general
+  index of about 55 (Terra and Hydrogen 51, Sonnet 52, Neon 61) with over 40%
+  fewer output tokens. `high` is a default, not a measured setting, and its
+  Coding Agent Index score is unmeasured here. Reports conflict on whether it
+  hallucinates more than other Gemini 4 models, so watch it. `hydrogen` is in
+  `RETIRED_RE` and the role/tag `del` lists, so a live config drops it. To end
+  the trial: drop `helium` from `DEFAULT_ROLES`, `DEFAULT_MODEL_TAGS` and
+  `CYCLE_ORDER`, add `.helium` to the role and tag `del` lists, remove it from
+  the omp Zed favorite list, and update the docs and ladder record.

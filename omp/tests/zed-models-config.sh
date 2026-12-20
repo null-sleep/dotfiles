@@ -46,6 +46,6 @@ ruby -ryaml -e '
     "gpt-6-astra-pr",
   ]
   raise "patterns: got #{got.inspect}" unless got.sort == want.sort
-  raise "bedrock not disabled" unless data.fetch("disabledProviders") == ["amazon-bedrock", "bedrock-mantle"]
+  raise "bedrock not disabled" unless data.fetch("disabledProviders") == ["amazon-bedrock", "bedrock-mantle", "openai-codex"]
 ' "$OMP_TEST_DIR/zed-models.yml"
 echo "ok"

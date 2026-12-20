@@ -762,11 +762,16 @@ setting (`hidden_models`, zed#52347, was closed unmerged, and
 picker matches the [omp ladder](../plans/omp-model-ladder.md), at the top of
 the selector (`alt-tab` cycles them, in Zed's order, not the settings order);
 the full list stays below. Pinned as of 2026-12 ([Zed price per 1M in/out](https://zed.dev/docs/account/zed-hosted-models)):
-Claude Haiku 5.5 ($0.11/$0.55), GPT-5.6 Terra ($2.20/$13.20), Gemini 4
+GPT-5.6 Terra ($2.20/$13.20), Gemini 4
 Hydrogen ($1.65/$8.25), GPT-6.2 Sol ($2.20/$11), Claude Sonnet 5.5 ($2.20/$11),
 Gemini 4 Neon ($3.30/$16.50), [GPT-6.3 Astra](https://github.com/zed-industries/zed/commit/3c13985892fd12d6d262cc60500da974f4240baa)
 ($8.80/$44), Claude Opus 5.5 ($4.40/$22), and Claude Fable 5.2 ($8.80/$44).
-Terra is the generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
+Sonnet is pinned even though it is out of the omp cycle: Zed's model selection is
+smaller, so Sonnet stays a favorite there (see `DECISIONS.md`).
+Terra is a generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
+Helium is another: omp's trial slot is Gemini Helium (2026-12-20), but Zed doesn't
+host it yet, so Gemini 4 Hydrogen stays pinned as the nearest counterpart. Swap
+the pin once Zed lists Helium.
 Models outside the omp cycle are not pinned.
 
 **Auto-compaction is off** (`agent.auto_compact.enabled: false`) as a

@@ -399,11 +399,9 @@ model. This setup exposes switchable cycle presets through model roles:
 
 ```yaml
 cycleOrder:
-  - haiku
   - default
-  - hydrogen
+  - helium
   - sol
-  - sonnet
   - neon
   - astra
   - opus
@@ -416,7 +414,7 @@ modelRoles:
   smol: "@haiku"
   tiny: "@haiku"
   slow: "@sol"
-  hydrogen: openrouter/google/gemini-4-hydrogen:high  # trial
+  helium: openrouter/google/gemini-helium:high  # trial
   neon: openrouter/google/gemini-4-neon:xhigh
   sonnet: openrouter/anthropic/claude-sonnet-5.5:high
   astra: openrouter/openai/gpt-6.3-astra:high
@@ -430,12 +428,17 @@ are seeded. The first run on a machine without a `terra` role migrates the old
 `terra` stays a role but is not in the cycle, since `default` selects the same
 model. `setup-settings.sh` pins `cycleOrder` to the sequence above, an
 escalation ladder with `default` (Terra) as the starting point: `Ctrl+P`
-climbs (Hydrogen, Sol, Sonnet, Neon, Astra, Opus, Fable), and `Shift+Ctrl+P`
-steps down (Haiku).
-`hydrogen` (Gemini 4 Hydrogen at `high`) is a trial slot: same general score
-as Terra, about 1.7x faster per task and 10x faster to the first token, at
-about twice the cost per task.
-Every role uses a cycle model (or its `*-sub` / Codex twin): `commit` and
+climbs (Helium, Sol, Neon, Astra, Opus, Fable). Nothing sits below
+Terra: `haiku` was dropped from the cycle (2026-12-20, unused there) but stays
+a role for `smol`, `tiny`, `commit` and `advisor`, and stays selectable per
+call (`OFF_CYCLE_ROLES` in `setup-settings.sh`). `sonnet` left the cycle the
+same day (Helium and Neon cover its tier cheaper per task) and is off-cycle the
+same way; it may return.
+`helium` (Gemini Helium at `high`) is a trial slot. It replaced Gemini 4
+Hydrogen (2026-12-20) at the same list price ($1.50/$7.50): reported general
+index about 55 (Hydrogen and Terra 51, Sonnet 52, Neon 61) with over 40% fewer
+output tokens. The `high` level is a default, not a measured setting.
+Every role uses a cycle model (or its `*-sub` / Codex twin, or off-cycle Haiku): `commit` and
 `advisor` run on Haiku, `task`/`vision` on Terra, `plan` on Opus. Setup
 removes retired Luna, pre-6.3 Astra and Carbon chain entries, and resets
 stock roles that still use those models. Why these models and this order:
@@ -497,8 +500,8 @@ fails. Every OpenRouter model first tries a cross-vendor OpenRouter peer (so a
 single-provider outage is survived without touching the capped subscription),
 then ends on a direct Anthropic subscription model as the exit from an
 OpenRouter-wide failure: Astra goes to OpenRouter Opus then Opus sub; Opus
-and Neon go to Sol then Opus sub; Sonnet and Hydrogen go to Terra then
-Sonnet sub; Haiku goes to Hydrogen then Haiku sub; Terra and Sol go to each
+and Neon go to Sol then Opus sub; Sonnet and Helium go to Terra then
+Sonnet sub; Haiku goes to Helium then Haiku sub; Terra and Sol go to each
 other, then Opus sub. Setup
 migrates earlier stock chains (including ones that pointed at unavailable Codex
 IDs) to these; it leaves custom chains alone.
@@ -524,12 +527,12 @@ retry:
       - openrouter/openai/gpt-6.1-terra:high
       - anthropic/claude-sonnet-5-5:high
     openrouter/anthropic/claude-haiku-5.5:
-      - openrouter/google/gemini-4-hydrogen:high
+      - openrouter/google/gemini-helium:high
       - anthropic/claude-haiku-5-5:medium
     openrouter/google/gemini-4-neon:
       - openrouter/openai/gpt-6.2-sol:xhigh
       - anthropic/claude-opus-5-5:high
-    openrouter/google/gemini-4-hydrogen:
+    openrouter/google/gemini-helium:
       - openrouter/openai/gpt-6.1-terra:high
       - anthropic/claude-sonnet-5-5:high
 ```
