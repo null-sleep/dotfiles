@@ -92,13 +92,6 @@ brew "lua-language-server"
 brew "docker-language-server"
 
 #-----------------------------------------------------------------------------
-# Claude Code CLI. The @latest cask tracks newer builds than the stable
-# `claude-code` cask (which can lag behind by several releases). `claude update`
-# is a no-op on the @latest cask; run `brew upgrade --cask claude-code@latest`.
-#-----------------------------------------------------------------------------
-cask "claude-code@latest"
-
-#-----------------------------------------------------------------------------
 # Codex CLI — OpenAI's terminal coding agent, a peer to Claude Code. Cask, not
 # npm, so brew owns the binary: upgrade with `brew upgrade --cask codex`.
 # Auth is an OpenAI account (`codex login`), not OpenRouter — README → "Codex

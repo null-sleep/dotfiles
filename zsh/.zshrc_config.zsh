@@ -678,10 +678,6 @@ print(m.group(1) if m else "system")' ~/.config/zed/settings.json 2>/dev/null)
 alias c=claude
 alias a=agent
 
-# Silence Claude Code's "Update available!" banner on Homebrew installs
-# (anthropics/claude-code#41840). `claude update` still works.
-export DISABLE_AUTOUPDATER=1
-
 # Keep the laptop awake while plugged in (-s only applies on AC power).
 # Runs in the foreground; Ctrl-C to release.
 awake() {
