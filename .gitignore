@@ -45,6 +45,10 @@ iterm2/com.googlecode.iterm2.plist
 /zsh/.local/bin/cursor
 /zsh/.local/bin/cursor-agent
 
+# Claude Code's native installer link, version-pinned and repointed on every
+# auto-update (see README → "Claude Code").
+/zsh/.local/bin/claude
+
 # Grok CLI installer links (it also claims `agent`, ignored above).
 /zsh/.local/bin/grok
 /zsh/.local/bin/agent-host

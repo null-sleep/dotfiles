@@ -304,6 +304,18 @@ per filetype and which binaries are detected on `$PATH`.
 
 The `claude` stow package manages the status line script — a custom status bar that displays model name (with a fast-mode/effort flag), context window %, cache-hit rate, message count, per-message context growth bars, and a right-aligned 5h/7d rate-limit cluster with reset countdown (set `CLAUDE_STATUSLINE_MODE=cost` for session/monthly cost instead). On narrow terminals it drops whole low-priority segments instead of clipping the rate-limit cluster; `bash ~/.claude/statusline-command.sh --status` explains payload resolution, widths, and shedding using piped input or the last reduced payload. The package also provides a custom **Catppuccin Latte** color theme.
 
+### Install
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+# Moving from the old Homebrew cask:
+brew uninstall --cask claude-code@latest
+```
+
+The native build auto-updates itself; the stowed `autoUpdatesChannel: "latest"`
+picks the channel. Its `~/.local/bin/claude` link can land inside the repo's
+`zsh/.local/bin/`, so it is git-ignored.
+
 ### Setup
 
 ```bash
