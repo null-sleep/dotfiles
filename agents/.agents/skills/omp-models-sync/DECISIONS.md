@@ -109,9 +109,7 @@ applied as PROPOSED.
 
 - User (2026-11): one zed.dev favorite per omp cycle model, so the native
   picker matches the ladder. Use the newest generation Zed hosts for each
-  family. Models outside the cycle stay out, except Sonnet (user, 2026-12-20:
-  still important, out of the cycle for now, kept because Zed's selection is
-  smaller). Zed only, not omp.
+  family. Models outside the cycle stay out. Zed only, not omp.
 - Zed can't hide models (`hidden_models`, zed-industries/zed#52347, closed
   unmerged; `available_models` only adds), so `agent.favorite_models` pins
   instead, and shows the pins in Zed's catalog order, not the settings order.
@@ -129,16 +127,9 @@ applied as PROPOSED.
   `setup-settings.sh` strips them from a live config. Don't re-add them as "newest
   generation" drift.
 - The cycle is an escalation ladder with `default` (Terra) in the middle:
-  `default`, `helium` (trial), `sol`, `neon`, `astra`, `opus`, `fable`.
-  `sonnet` is **off-cycle but kept** (user, 2026-12-20: Helium and Neon cover
-  its tier cheaper per task, $10 and 32 min per index task at Max vs Neon's
-  $6.44 and 21.5; the user expects it to return). Role, tag, chain and
-  `sonnet-sub` stay (Helium's and Terra's chains end on Sonnet sub) and it is
-  in `OFF_CYCLE_ROLES`. **Sonnet is still important**: it is only out of the
-  cycle for now, and it **stays in both Zed favorite lists** (omp's and the
-  native Zed Agent's) because Zed's model selection is smaller, so the cycle
-  rule "one favorite per cycle model" has this exception. To bring it back to
-  the cycle, move it from `OFF_CYCLE_ROLES` to `CYCLE_ORDER`.
+  `default`, `helium` (trial), `sol`, `sonnet`, `neon`, `astra`, `opus`, `fable`.
+  `sonnet` briefly left the cycle (2026-12-20) and returned after `sol`
+  (2026-12-21, OpenRouter 5.6 launch).
   `haiku` is **off-cycle but kept** (user, 2026-12-20: rarely cycled
   to, Terra is good enough as the bottom rung). It stays a role because it backs
   `smol`, `tiny`, `commit` and `advisor` at 10x below Terra's price, so don't

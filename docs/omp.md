@@ -131,7 +131,7 @@ reason (it moves the slider first), which is expected until that is fixed.
 in [`plans/omp-plan-mode-models.md`](../plans/omp-plan-mode-models.md)):
 
 - **Terminal:** entering plan mode switches to `modelRoles.plan` (here
-  OpenRouter Opus 5.5 at high) and exiting switches back. Override it for
+  OpenRouter Opus 5.6 at high) and exiting switches back. Override it for
   one launch with `omp --plan <id>` (or `PI_PLAN_MODEL`). An agent can't pick
   the planning model per call the way it picks a subagent model.
 - **Zed (ACP):** plan mode ignores `modelRoles.plan` and keeps the thread's
@@ -186,7 +186,7 @@ with an agent's `task.agentModelOverrides` entry or a `^model:level` prompt
 tag. `task.perCallModelAllow` is derived from `cycleOrder` plus the
 `*-sub` roles: each role's model as a canonical `provider/model-id` with no
 `:level`, so those models are selectable per call at any thinking level (for
-example `openrouter/anthropic/claude-opus-5.5:low` or `:xhigh`). The `*-sub`
+example `openrouter/anthropic/claude-opus-5.6:low` or `:xhigh`). The `*-sub`
 roles (`sonnet-sub`, `opus-sub`, `haiku-sub`, `fable-sub`) are the direct
 Anthropic subscription models, kept out of `cycleOrder`; plain "sonnet" or
 "opus" means the OpenRouter one, so say "the sonnet sub model" for the
@@ -402,6 +402,7 @@ cycleOrder:
   - default
   - helium
   - sol
+  - sonnet
   - neon
   - astra
   - opus
@@ -415,10 +416,10 @@ modelRoles:
   tiny: "@haiku"
   slow: "@sol"
   helium: openrouter/google/gemini-helium:high  # trial
+  sonnet: openrouter/anthropic/claude-sonnet-5.6:high
   neon: openrouter/google/gemini-4-neon:xhigh
-  sonnet: openrouter/anthropic/claude-sonnet-5.5:high
   astra: openrouter/openai/gpt-6.3-astra:high
-  opus: openrouter/anthropic/claude-opus-5.5:high
+  opus: openrouter/anthropic/claude-opus-5.6:high
   fable: anthropic/claude-fable-5-2:high  # subscription; OpenRouter Fable is ZDR-blocked
 ```
 
@@ -428,12 +429,11 @@ are seeded. The first run on a machine without a `terra` role migrates the old
 `terra` stays a role but is not in the cycle, since `default` selects the same
 model. `setup-settings.sh` pins `cycleOrder` to the sequence above, an
 escalation ladder with `default` (Terra) as the starting point: `Ctrl+P`
-climbs (Helium, Sol, Neon, Astra, Opus, Fable). Nothing sits below
+climbs (Helium, Sol, Sonnet, Neon, Astra, Opus, Fable). Nothing sits below
 Terra: `haiku` was dropped from the cycle (2026-12-20, unused there) but stays
 a role for `smol`, `tiny`, `commit` and `advisor`, and stays selectable per
-call (`OFF_CYCLE_ROLES` in `setup-settings.sh`). `sonnet` left the cycle the
-same day (Helium and Neon cover its tier cheaper per task) and is off-cycle the
-same way; it may return.
+call (`OFF_CYCLE_ROLES` in `setup-settings.sh`). `sonnet` briefly left the
+cycle on 2026-12-20 and returned after `sol` on 2026-12-21 with OpenRouter 5.6.
 `helium` (Gemini Helium at `high`) is a trial slot. It replaced Gemini 4
 Hydrogen (2026-12-20) at the same list price ($1.50/$7.50): reported general
 index about 55 (Hydrogen and Terra 51, Sonnet 52, Neon 61) with over 40% fewer
@@ -455,7 +455,7 @@ use "the sonnet sub model" (see [Subagents](#subagents)). `fable` and
 account's Zero Data Retention setting (kept on), so the cycle role uses the
 subscription and `fable-sub` keeps the "X sub" name predictable. Fable on the
 subscription draws on its own weekly cap; in the main session it falls back to
-OpenRouter Opus 5.5 (see the fallback chains below), but per-call spawns have
+OpenRouter Opus 5.6 (see the fallback chains below), but per-call spawns have
 no automatic fallback. The live config
 can drift from the seeded defaults because seeding is fill-in-only; the
 procedure for a model-update round is the `omp-models-sync` skill
@@ -495,7 +495,7 @@ an alternative for codebase Q&A and screenshot-reported bugs. Compare the
 cost per completed task, not just the API token price.
 
 Every cycle model gets a model-specific automatic fallback chain. Subscription
-Fable falls back to OpenRouter Opus 5.5 when its weekly cap is hit or its login
+Fable falls back to OpenRouter Opus 5.6 when its weekly cap is hit or its login
 fails. Every OpenRouter model first tries a cross-vendor OpenRouter peer (so a
 single-provider outage is survived without touching the capped subscription),
 then ends on a direct Anthropic subscription model as the exit from an
@@ -510,7 +510,7 @@ IDs) to these; it leaves custom chains alone.
 retry:
   fallbackChains:
     anthropic/claude-fable-5-2:
-      - openrouter/anthropic/claude-opus-5.5:high
+      - openrouter/anthropic/claude-opus-5.6:high
     openrouter/openai/gpt-6.1-terra:
       - openrouter/openai/gpt-6.2-sol:xhigh
       - anthropic/claude-opus-5-5:high
@@ -518,12 +518,12 @@ retry:
       - openrouter/openai/gpt-6.1-terra:high
       - anthropic/claude-opus-5-5:high
     openrouter/openai/gpt-6.3-astra:
-      - openrouter/anthropic/claude-opus-5.5:high
+      - openrouter/anthropic/claude-opus-5.6:high
       - anthropic/claude-opus-5-5:high
-    openrouter/anthropic/claude-opus-5.5:
+    openrouter/anthropic/claude-opus-5.6:
       - openrouter/openai/gpt-6.2-sol:xhigh
       - anthropic/claude-opus-5-5:high
-    openrouter/anthropic/claude-sonnet-5.5:
+    openrouter/anthropic/claude-sonnet-5.6:
       - openrouter/openai/gpt-6.1-terra:high
       - anthropic/claude-sonnet-5-5:high
     openrouter/anthropic/claude-haiku-5.5:

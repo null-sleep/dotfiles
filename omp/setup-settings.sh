@@ -26,6 +26,8 @@ cd "$(mktemp -d)"
 # Fable is excluded by this account's Zero Data Retention setting (kept on).
 # `fable-sub` duplicates it so the "X sub" name stays predictable for per-call
 # model selection. See agents/.agents/skills/omp-models-sync/SKILL.md.
+# `sonnet-sub` and `opus-sub` stay on 5.5 until an omp release after 19.8.6
+# ships the direct Anthropic 5.6 catalog entries (commit 971bfb7).
 DEFAULT_ROLES='{
   "default": "openrouter/openai/gpt-6.1-terra:high",
   "haiku": "openrouter/anthropic/claude-haiku-5.5:medium",
@@ -34,14 +36,14 @@ DEFAULT_ROLES='{
   "smol": "@haiku",
   "tiny": "@haiku",
   "slow": "@sol",
-  "sonnet": "openrouter/anthropic/claude-sonnet-5.5:high",
+  "sonnet": "openrouter/anthropic/claude-sonnet-5.6:high",
   "astra": "openrouter/openai/gpt-6.3-astra:high",
-  "opus": "openrouter/anthropic/claude-opus-5.5:high",
+  "opus": "openrouter/anthropic/claude-opus-5.6:high",
   "neon": "openrouter/google/gemini-4-neon:xhigh",
   "helium": "openrouter/google/gemini-helium:high",
   "fable": "anthropic/claude-fable-5-2:high",
   "vision": "openrouter/openai/gpt-6.1-terra:high",
-  "plan": "openrouter/anthropic/claude-opus-5.5:high",
+  "plan": "openrouter/anthropic/claude-opus-5.6:high",
   "commit": "openrouter/anthropic/claude-haiku-5.5:medium",
   "task": "openrouter/openai/gpt-6.1-terra:high",
   "advisor": "openrouter/anthropic/claude-haiku-5.5:high",
@@ -66,7 +68,7 @@ DEFAULT_MODEL_TAGS='{
 }'
 DEFAULT_FALLBACK_CHAINS='{
   "anthropic/claude-fable-5-2": [
-    "openrouter/anthropic/claude-opus-5.5:high"
+    "openrouter/anthropic/claude-opus-5.6:high"
   ],
   "openrouter/openai/gpt-6.1-terra": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
@@ -77,14 +79,14 @@ DEFAULT_FALLBACK_CHAINS='{
     "anthropic/claude-opus-5-5:high"
   ],
   "openrouter/openai/gpt-6.3-astra": [
-    "openrouter/anthropic/claude-opus-5.5:high",
+    "openrouter/anthropic/claude-opus-5.6:high",
     "anthropic/claude-opus-5-5:high"
   ],
-  "openrouter/anthropic/claude-opus-5.5": [
+  "openrouter/anthropic/claude-opus-5.6": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
     "anthropic/claude-opus-5-5:high"
   ],
-  "openrouter/anthropic/claude-sonnet-5.5": [
+  "openrouter/anthropic/claude-sonnet-5.6": [
     "openrouter/openai/gpt-6.1-terra:high",
     "anthropic/claude-sonnet-5-5:high"
   ],
@@ -104,6 +106,9 @@ DEFAULT_FALLBACK_CHAINS='{
 # Earlier stock chains per key, migrated to the current defaults only when the
 # live value still equals one of them (customized chains are left alone).
 PREVIOUS_STOCK_CHAINS='{
+  "anthropic/claude-fable-5-2": [
+    ["openrouter/anthropic/claude-opus-5.5:high"]
+  ],
   "openrouter/openai/gpt-6.1-terra": [
     ["openai-codex/gpt-6.1-terra:high", "openai-codex/gpt-6.2-sol:xhigh"],
     ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.2-sol:xhigh"]
@@ -112,8 +117,9 @@ PREVIOUS_STOCK_CHAINS='{
     ["openai-codex/gpt-6.2-sol:xhigh", "openai-codex/gpt-6.1-terra:high"],
     ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.1-terra:high"]
   ],
-  "openrouter/anthropic/claude-opus-5.5": [["anthropic/claude-opus-5-5:high"]],
-  "openrouter/anthropic/claude-sonnet-5.5": [["anthropic/claude-sonnet-5-5:high"]],
+  "openrouter/openai/gpt-6.3-astra": [
+    ["openrouter/anthropic/claude-opus-5.5:high", "anthropic/claude-opus-5-5:high"]
+  ],
   "openrouter/anthropic/claude-haiku-5.5": [
     ["anthropic/claude-haiku-5-5:medium"],
     ["openrouter/google/gemini-4-hydrogen:high", "anthropic/claude-haiku-5-5:medium"]
@@ -199,13 +205,12 @@ else
   echo "retry.fallbackChains presets already set — left as-is."
 fi
 
-CYCLE_ORDER='["default","helium","sol","neon","astra","opus","fable"]'
+CYCLE_ORDER='["default","helium","sol","sonnet","neon","astra","opus","fable"]'
 # Roles kept out of the Ctrl+P/Alt+O cycle but still in use: haiku backs smol,
 # tiny, commit and advisor (cheap background work) and stays selectable per
 # call. Removed from the cycle 2026-12-20 (unused there); keep the role.
-# sonnet left the cycle the same day (Helium and Neon cover its tier cheaper per
-# task); its role, tag, chain and sonnet-sub stay, and it may return.
-OFF_CYCLE_ROLES='["haiku","sonnet"]'
+# sonnet returned to the cycle after sol on 2026-12-21 (OpenRouter 5.6 launch).
+OFF_CYCLE_ROLES='["haiku"]'
 # Direct Anthropic subscription twins of cycle models: selectable per call
 # ("use the sonnet sub model"), kept out of the Ctrl+P/Alt+O cycle.
 SUB_ROLES='["sonnet-sub","opus-sub","haiku-sub","fable-sub"]'

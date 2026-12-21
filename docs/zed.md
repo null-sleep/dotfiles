@@ -766,12 +766,13 @@ GPT-5.6 Terra ($2.20/$13.20), Gemini 4
 Hydrogen ($1.65/$8.25), GPT-6.2 Sol ($2.20/$11), Claude Sonnet 5.5 ($2.20/$11),
 Gemini 4 Neon ($3.30/$16.50), [GPT-6.3 Astra](https://github.com/zed-industries/zed/commit/3c13985892fd12d6d262cc60500da974f4240baa)
 ($8.80/$44), Claude Opus 5.5 ($4.40/$22), and Claude Fable 5.2 ($8.80/$44).
-Sonnet is pinned even though it is out of the omp cycle: Zed's model selection is
-smaller, so Sonnet stays a favorite there (see `DECISIONS.md`).
 Terra is a generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
 Helium is another: omp's trial slot is Gemini Helium (2026-12-20), but Zed doesn't
 host it yet, so Gemini 4 Hydrogen stays pinned as the nearest counterpart. Swap
 the pin once Zed lists Helium.
+Opus and Sonnet are generation gaps too (2026-12-21): omp uses Claude Opus 5.6 and Sonnet
+5.6 on OpenRouter, while Zed hosts only 5.5 so far. Swap those pins once Zed
+lists 5.6.
 Models outside the omp cycle are not pinned.
 
 **Auto-compaction is off** (`agent.auto_compact.enabled: false`) as a
@@ -792,7 +793,7 @@ and define `alt-tab` in omp threads, in ACP picker order. omp's `Ctrl+P`
 cycle and `Alt+O` preset picker are TUI-only. Unscoped, the ACP picker lists the
 whole catalog (~870), so the `--config` file (`~/.omp/agent/zed-models.yml`,
 written by `omp/setup-zed-models.sh` via `setup-settings.sh`) enables one
-name pattern per model behind omp's chat roles (`*/*claude-opus-5[.-]5`).
+name pattern per model behind omp's chat roles (`*/*claude-opus-5[.-]6`).
 Each then appears once per logged-in source — OpenRouter, Anthropic OAuth,
 ChatGPT (OpenAI Codex) — with subscription entries suffixed ` (sub)`
 (`omp/setup-model-labels.sh`); Bedrock's regional copies are disabled. The

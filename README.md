@@ -1395,13 +1395,12 @@ to the current defaults, and only when they still match a known stock value.
 The script also fills in an absolute `gopls` command in `lsp.json` when absent,
 so OMP's LSP worker does not depend on the PATH of the terminal or GUI process
 that launched it. The script
-**forces** the repo-owned seven-preset model cycle — `default`,
-`helium`, `sol`, `neon`, `astra`, `opus`, `fable` —
+**forces** the repo-owned eight-preset model cycle — `default`,
+`helium`, `sol`, `sonnet`, `neon`, `astra`, `opus`, `fable` —
 an escalation ladder starting on `default` (Terra). Use `Ctrl+P`/`Shift+Ctrl+P`
 to cycle, or `Alt+O` for the fuzzy picker. `smol` and `tiny` alias `@haiku`;
-`slow` aliases `@sol`. `haiku` and `sonnet` are out of the cycle but stay roles
-(`haiku` backs `smol`, `tiny`, `commit` and `advisor`) and stay selectable per
-call.
+`slow` aliases `@sol`. `haiku` is out of the cycle but stays a role
+(`smol`, `tiny`, `commit` and `advisor`) and stays selectable per call.
 `helium` (a trial slot) and `neon` select Gemini Helium and Gemini 4 Neon on
 OpenRouter; `astra` selects GPT-6.3 Astra at `high` for hard coding. `fable`
 selects Claude Fable 5.2 on the direct Anthropic subscription, because
@@ -1421,7 +1420,8 @@ The role selectors, fallback chains, and cycle are **current personal defaults**
 not a compatibility promise. Update them as provider availability, quality,
 pricing, and preferred reasoning levels change; keep `DEFAULT_ROLES`,
 `DEFAULT_FALLBACK_CHAINS`, and `cycleOrder` coherent. `sonnet`/`opus` label
-OpenRouter Claude Sonnet 5.5/Opus 5.5.
+OpenRouter Claude Sonnet 5.6/Opus 5.6 (`sonnet-sub`/`opus-sub` stay on 5.5
+until an omp release after 19.8.6 includes direct Anthropic 5.6).
 
 Anthropic subscription models get their own `*-sub` roles (`sonnet-sub`,
 `opus-sub`, `haiku-sub`, `fable-sub`) outside the cycle, for per-call subagent

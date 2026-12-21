@@ -49,8 +49,8 @@ project with its own `.omp/` config: prefix omp commands with
     step 3), and `PREVIOUS_STOCK_CHAINS` (earlier stock values migrated to the
     current defaults only when the live chain still equals one; add the
     outgoing default there whenever you change a chain).
-  - `CYCLE_ORDER` (forced), `OFF_CYCLE_ROLES` (`haiku`, `sonnet`: out of the
-    cycle but kept as roles and in the per-call allowlist; see DECISIONS.md) and
+  - `CYCLE_ORDER` (forced), `OFF_CYCLE_ROLES` (`haiku`: out of the
+    cycle but kept as a role and in the per-call allowlist; see DECISIONS.md) and
     `SUB_ROLES` (`*-sub`: the direct Anthropic subscription twins, kept out of
     the cycle).
   - **Retiring a model** (done for Hydrogen, 2026-12-20) touches four more
@@ -89,8 +89,7 @@ project with its own `.omp/` config: prefix omp commands with
   missing model is not.
 - `zed/.config/zed/settings.json`
   `agent_servers.omp.favorite_config_option_values.model` — hand-maintained
-  stars in **omp's** Zed dropdown: one value per cycle model plus Sonnet, an
-  off-cycle exception (see DECISIONS.md) (the OpenRouter
+  stars in **omp's** Zed dropdown: one value per cycle model (the OpenRouter
   row; Fable's subscription row), giving a Favorites section and the
   `alt-tab` cycle in omp threads. Values are the ACP option ids (the
   `provider/id` the ACP picker probe prints). Update it whenever
@@ -315,10 +314,9 @@ holds provider names) before assuming they are empty.
    https://zed.dev/docs/account/zed-hosted-models (display names and list
    prices only, no zed.dev ids; Zed's prices run about 10% over the provider's).
    A new omp model with no hosted counterpart keeps the nearest older one pinned
-   (Helium: Zed hosted only Hydrogen on 2026-12-20), noted in `docs/zed.md`.
-   Off-cycle models get no favorite, except **Sonnet**: it is still important,
-   currently out of the cycle, and kept in both Zed favorite lists because Zed's
-   model selection is smaller (DECISIONS.md). Update `agent.favorite_models`
+   (Helium: Zed hosted only Hydrogen on 2026-12-20; Opus/Sonnet 5.6: Zed hosted
+   only 5.5 on 2026-12-21), noted in `docs/zed.md`.
+   Off-cycle models get no favorite. Update `agent.favorite_models`
    and the `docs/zed.md` paragraph (models, prices, generation gaps) together.
    This is not driven by `setup-settings.sh`; Zed reloads settings live.
 7. **Docs and tests.** Update every doc listed above in the same change; run
