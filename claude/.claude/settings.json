@@ -1,6 +1,6 @@
 {
   "includeCoAuthoredBy": false,
-  "model": "opusplan",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -301,6 +301,7 @@
     }
   },
   "effortLevel": "high",
+  "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
@@ -333,6 +334,5 @@
       "**Org-specific CLIs**: None configured — non-standard CLIs seen (claude, rtk) are personal tooling from this dotfiles repo, not org-specific",
       "**Routine operations**: editing, stowing, and committing config routine under this repo's stow packages (nvim, zsh, ghostty, claude, cursor, omp, yknotify, ripgrep, herdr, agents) is expected personal workflow"
     ]
-  },
-  "autoUpdatesChannel": "latest"
+  }
 }
