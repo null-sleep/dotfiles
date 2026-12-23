@@ -25,7 +25,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 - [Linear CLI & agent skill](#linear-cli-agent-skill)
 - [Obsidian agent skills](#obsidian-agent-skills)
 - [OpenRouter](#openrouter) — the model gateway behind omp
-- [omp](#omp) — [Theme](#omp-theme) · [Status line](#omp-status-line) · [Claude subscription](#claude-subscription) · [Terminal setup](#omp-terminal-setup)
+- [omp](#omp) — [Speech-to-text](#omp-speech-to-text) · [Theme](#omp-theme) · [Status line](#omp-status-line) · [Claude subscription](#claude-subscription) · [Terminal setup](#omp-terminal-setup)
 
 *Editors*
 - [Neovim](#neovim)
@@ -65,7 +65,7 @@ section below; the rest of this README is reference material for individual tool
 4. **Install everything from the [`Brewfile`](Brewfile)** — `cd ~/src/dotfiles && brew bundle`. Installs every core CLI, build tool (including [CMake](#cmake)), font, runtime, and GUI app in one shot — idempotent, safe to re-run (a few situational tools are left commented in the Brewfile). The SF Mono Square tap is marked `trusted: true` so `brew bundle` installs it without a prompt. Then finish the [Fonts](#fonts) step — SF Mono Square needs a manual symlink into `~/Library/Fonts`.
 5. **Rust** — not in the Brewfile; install via rustup ([Languages](#languages)).
 6. **Stow the configs** — `stow nvim zsh ghostty rcmd ripgrep && stow --no-folding agents claude cursor omp herdr zed` (add `zellij` only if you enabled that optional formula), then `stow --no-folding codebook` on its own, because it aborts if `~/.config/codebook/codebook.toml` already exists as a regular file ([Setup](#setup), [Codebook](#codebook)).
-7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)).
+7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)) and optional [speech-to-text](#omp-speech-to-text); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)).
 8. **Open a new shell** (`exec zsh`). First launch clones antigen bundles (~20s); first `nvim` clones plugins + Mason servers (~1 min).
 9. **[Verify your setup](#verify-your-setup)** with the smoke test.
 
@@ -1363,6 +1363,36 @@ omp config get statusLine.rightSegments --json
 ```
 
 The binary is Homebrew-managed, so `brew upgrade omp` owns updates.
+
+<a id="omp-speech-to-text"></a>
+### Speech-to-text
+
+Optional one-time setup on each machine for voice dictation into the omp prompt.
+omp 19.8.6 ships native microphone capture and local transcription.
+
+```bash
+omp setup speech
+omp config set stt.enabled true
+omp config set stt.submitTrigger never
+```
+
+Choose **Parakeet TDT v2 (English)** for local speech recognition. The setup
+wizard also prepares the Phonon 31M text-to-speech model. Assistant voice
+playback (`speech.enabled`) and speech generation (`speechgen.enabled`) are
+disabled by default.
+
+Start a new omp session and hold `Space` to dictate. Grant the terminal
+microphone access if macOS prompts for it. With `stt.submitTrigger: never`,
+release the key, review or edit the transcript, then press `Enter` to send.
+
+Verify the setup with `omp setup speech --check` and
+`omp config get stt.enabled`. The speech model selections and dictation
+preferences are saved in machine-local `~/.omp/agent/config.yml`, and the
+downloaded model weights are cached outside this repo. These commands therefore
+produce no Git diff.
+
+See the [local speech model catalog](https://github.com/can1357/oh-my-pi/blob/main/docs/local-models.md#speech-to-text)
+for other models, including streaming English dictation with Nemotron.
 
 <a id="omp-whats-managed"></a>
 ### What's managed

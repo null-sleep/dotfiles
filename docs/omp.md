@@ -78,6 +78,9 @@ Inside the TUI:
 - `Ctrl+O` — expand a tool-call row; `Ctrl+T` — show or hide thinking blocks.
 - `/settings` — the settings menu; `/hotkeys` — all active keybindings
   (remaps live in `~/.omp/agent/keybindings.yml`).
+- Hold `Space` — dictate into the prompt, release to finish, then press
+  `Enter` after reviewing the transcript. See [Speech-to-text setup](../README.md#omp-speech-to-text)
+  to enable dictation and download the model.
 - `/login` — OAuth/key selector; `/login anthropic` jumps to one provider.
 - `/usage` — provider usage and limits.
 
