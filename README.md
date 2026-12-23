@@ -1376,10 +1376,12 @@ omp config set stt.enabled true
 omp config set stt.submitTrigger never
 ```
 
-Choose **Parakeet TDT v2 (English)** for local speech recognition. The setup
-wizard also prepares the Phonon 31M text-to-speech model. Assistant voice
-playback (`speech.enabled`) and speech generation (`speechgen.enabled`) are
-disabled by default.
+Choose **Fluid Speech Pro (SoTA)** (`local/fluid-speech-pro`) for accurate
+English dictation. It also supports 24 other European languages. See the
+[model's published results](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro#results)
+for transcription benchmarks. The setup wizard also prepares the Phonon 31M
+text-to-speech model. Assistant voice playback (`speech.enabled`) and speech
+generation (`speechgen.enabled`) are disabled by default.
 
 Start a new omp session and hold `Space` to dictate. Grant the terminal
 microphone access if macOS prompts for it. With `stt.submitTrigger: never`,
