@@ -1376,12 +1376,12 @@ omp config set stt.enabled true
 omp config set stt.submitTrigger never
 ```
 
-Choose **Fluid Speech Pro (SoTA)** (`local/fluid-speech-pro`) for accurate
-English dictation. It also supports 24 other European languages. See the
-[model's published results](https://huggingface.co/FluidVoice-Labs/fluid-speech-pro#results)
-for transcription benchmarks. The setup wizard also prepares the Phonon 31M
-text-to-speech model. Assistant voice playback (`speech.enabled`) and speech
-generation (`speechgen.enabled`) are disabled by default.
+Choose **Parakeet TDT v2 (English)** (`local/parakeet-tdt-0.6b-v2`) for local
+English dictation. In [omp's dictation benchmark](https://github.com/can1357/oh-my-pi/blob/main/docs/local-models.md#dictation-benchmark-2026-11-26),
+it had the lowest word error rate in clean audio and ordinary room noise.
+The setup wizard also prepares the Phonon 31M text-to-speech model. Assistant
+voice playback (`speech.enabled`) and speech generation (`speechgen.enabled`)
+are disabled by default.
 
 Start a new omp session and hold `Space` to dictate. Grant the terminal
 microphone access if macOS prompts for it. With `stt.submitTrigger: never`,
