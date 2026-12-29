@@ -22,12 +22,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Avoid project-level config when reading global settings.
 cd "$(mktemp -d)"
 
-# `fable` is the direct Anthropic subscription model on purpose: OpenRouter's
-# Fable is excluded by this account's Zero Data Retention setting (kept on).
-# `fable-sub` duplicates it so the "X sub" name stays predictable for per-call
-# model selection. See agents/.agents/skills/omp-models-sync/SKILL.md.
 # `sonnet-sub` and `opus-sub` stay on 5.5 until an omp release after 19.8.6
 # ships the direct Anthropic 5.6 catalog entries (commit 971bfb7).
+# See agents/.agents/skills/omp-models-sync/SKILL.md.
 DEFAULT_ROLES='{
   "default": "openrouter/openai/gpt-6.1-terra:high",
   "haiku": "openrouter/anthropic/claude-haiku-5.5:medium",
@@ -41,7 +38,6 @@ DEFAULT_ROLES='{
   "opus": "openrouter/anthropic/claude-opus-5.6:high",
   "neon": "openrouter/google/gemini-4-neon:xhigh",
   "helium": "openrouter/google/gemini-helium:high",
-  "fable": "anthropic/claude-fable-5-2:high",
   "vision": "openrouter/openai/gpt-6.1-terra:high",
   "plan": "openrouter/anthropic/claude-opus-5.6:high",
   "commit": "openrouter/anthropic/claude-haiku-5.5:medium",
@@ -52,8 +48,7 @@ DEFAULT_ROLES='{
   "oa-l": "openai-codex/gpt-6.2-sol:xhigh",
   "sonnet-sub": "anthropic/claude-sonnet-5-5:high",
   "opus-sub": "anthropic/claude-opus-5-5:high",
-  "haiku-sub": "anthropic/claude-haiku-5-5:medium",
-  "fable-sub": "anthropic/claude-fable-5-2:high"
+  "haiku-sub": "anthropic/claude-haiku-5-5:medium"
 }'
 DEFAULT_MODEL_TAGS='{
   "med-vision": {"name": "med-vision"},
@@ -63,13 +58,9 @@ DEFAULT_MODEL_TAGS='{
   "astra": {"name": "astra"},
   "opus": {"name": "opus"},
   "neon": {"name": "neon"},
-  "helium": {"name": "helium"},
-  "fable": {"name": "fable"}
+  "helium": {"name": "helium"}
 }'
 DEFAULT_FALLBACK_CHAINS='{
-  "anthropic/claude-fable-5-2": [
-    "openrouter/anthropic/claude-opus-5.6:high"
-  ],
   "openrouter/openai/gpt-6.1-terra": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
     "anthropic/claude-opus-5-5:high"
@@ -106,9 +97,6 @@ DEFAULT_FALLBACK_CHAINS='{
 # Earlier stock chains per key, migrated to the current defaults only when the
 # live value still equals one of them (customized chains are left alone).
 PREVIOUS_STOCK_CHAINS='{
-  "anthropic/claude-fable-5-2": [
-    ["openrouter/anthropic/claude-opus-5.5:high"]
-  ],
   "openrouter/openai/gpt-6.1-terra": [
     ["openai-codex/gpt-6.1-terra:high", "openai-codex/gpt-6.2-sol:xhigh"],
     ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.2-sol:xhigh"]
@@ -141,11 +129,9 @@ roles="$(omp config get modelRoles --json | jq -c '.value // {}')"
 # (string or array) matches, or is an `@alias` to a deleted role, is reset to
 # its DEFAULT_ROLES value; one with no default is kept. Both are named on
 # stderr. Chain keys and steps are dropped below.
-RETIRED_RE='deepseek|moonshotai|z-ai/|gpt-6-luna|gpt-6(\.[0-2])?-astra|gemini-4-carbon|gemini-4-hydrogen|openrouter/auto-code'
-# OpenRouter Fable is hidden by the ZDR setting, so a machine still carrying the
-# dead OpenRouter `fable` id is moved onto the subscription model below.
+RETIRED_RE='deepseek|moonshotai|z-ai/|gpt-6-luna|gpt-6(\.[0-2])?-astra|gemini-4-carbon|gemini-4-hydrogen|openrouter/auto-code|claude-fable'
 migration="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_ROLES" '
-  ["default-cheap", "cheap-alt", "dseek", "kimi", "glm-l", "glm-fast", "cheap-l", "luna", "oa-s", "carbon", "oa-xl", "argon", "auto-code", "hydrogen"] as $gone
+  ["default-cheap", "cheap-alt", "dseek", "kimi", "glm-l", "glm-fast", "cheap-l", "luna", "oa-s", "carbon", "oa-xl", "argon", "auto-code", "hydrogen", "fable", "fable-sub"] as $gone
   | def bad: (type == "string" or type == "array")
       and ((tostring | test($re))
            or (type == "string" and startswith("@") and (.[1:] as $a | $gone | index($a)) != null));
@@ -155,7 +141,6 @@ migration="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_ROLES" '
       | (if has("default") then .terra = .default else . end)
       | .smol = "@haiku" | .tiny = "@haiku" | .slow = "@sol"
     end
-  | if .fable == "openrouter/anthropic/claude-fable-5.2:high" then .fable = "anthropic/claude-fable-5-2:high" else . end
   | [to_entries[] | select(.value | bad) | .key] as $bad
   | {
       roles: with_entries(.key as $k | if (.value | bad) and ($defaults | has($k)) then .value = $defaults[$k] else . end),
@@ -178,7 +163,7 @@ else
 fi
 
 tags="$(omp config get modelTags --json | jq -c '.value // {}')"
-merged_tags="$(jq -c --argjson defaults "$DEFAULT_MODEL_TAGS" '$defaults + . | del(.argon, ."glm-l", ."glm-fast", ."oa-s", ."oa-xl", .carbon, ."auto-code", .hydrogen)' <<<"$tags")"
+merged_tags="$(jq -c --argjson defaults "$DEFAULT_MODEL_TAGS" '$defaults + . | del(.argon, ."glm-l", ."glm-fast", ."oa-s", ."oa-xl", .carbon, ."auto-code", .hydrogen, .fable)' <<<"$tags")"
 if [ "$merged_tags" != "$tags" ]; then
   omp config set modelTags "$merged_tags"
 else
@@ -205,15 +190,16 @@ else
   echo "retry.fallbackChains presets already set — left as-is."
 fi
 
-CYCLE_ORDER='["default","helium","sol","sonnet","neon","astra","opus","fable"]'
+CYCLE_ORDER='["default","helium","sol","sonnet","neon","astra","opus"]'
 # Roles kept out of the Ctrl+P/Alt+O cycle but still in use: haiku backs smol,
 # tiny, commit and advisor (cheap background work) and stays selectable per
 # call. Removed from the cycle 2026-12-20 (unused there); keep the role.
 # sonnet returned to the cycle after sol on 2026-12-21 (OpenRouter 5.6 launch).
+# fable / fable-sub retired 2026-12-29 (Opus 5.6 outperforms it at ~1/3 cost/task).
 OFF_CYCLE_ROLES='["haiku"]'
 # Direct Anthropic subscription twins of cycle models: selectable per call
 # ("use the sonnet sub model"), kept out of the Ctrl+P/Alt+O cycle.
-SUB_ROLES='["sonnet-sub","opus-sub","haiku-sub","fable-sub"]'
+SUB_ROLES='["sonnet-sub","opus-sub","haiku-sub"]'
 omp config set cycleOrder "$CYCLE_ORDER"
 # Per-call subagent models: the cycle's models plus their subscription twins,
 # at any thinking level. Entries are canonical provider/id (no :level, no

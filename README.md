@@ -1439,16 +1439,14 @@ to the current defaults, and only when they still match a known stock value.
 The script also fills in an absolute `gopls` command in `lsp.json` when absent,
 so OMP's LSP worker does not depend on the PATH of the terminal or GUI process
 that launched it. The script
-**forces** the repo-owned eight-preset model cycle — `default`,
-`helium`, `sol`, `sonnet`, `neon`, `astra`, `opus`, `fable` —
+**forces** the repo-owned seven-preset model cycle — `default`,
+`helium`, `sol`, `sonnet`, `neon`, `astra`, `opus` —
 an escalation ladder starting on `default` (Terra). Use `Ctrl+P`/`Shift+Ctrl+P`
 to cycle, or `Alt+O` for the fuzzy picker. `smol` and `tiny` alias `@haiku`;
 `slow` aliases `@sol`. `haiku` is out of the cycle but stays a role
 (`smol`, `tiny`, `commit` and `advisor`) and stays selectable per call.
 `helium` (a trial slot) and `neon` select Gemini Helium and Gemini 4 Neon on
-OpenRouter; `astra` selects GPT-6.3 Astra at `high` for hard coding. `fable`
-selects Claude Fable 5.2 on the direct Anthropic subscription, because
-OpenRouter's Fable is excluded by the account's Zero Data Retention setting.
+OpenRouter; `astra` selects GPT-6.3 Astra at `high` for hard coding.
 The script also forces local
 project-summary memory, hidden thinking blocks (revealed with `Ctrl+T` without
 omitting provider summaries), per-call subagent models (`task.perCallModel:
@@ -1468,7 +1466,7 @@ OpenRouter Claude Sonnet 5.6/Opus 5.6 (`sonnet-sub`/`opus-sub` stay on 5.5
 until an omp release after 19.8.6 includes direct Anthropic 5.6).
 
 Anthropic subscription models get their own `*-sub` roles (`sonnet-sub`,
-`opus-sub`, `haiku-sub`, `fable-sub`) outside the cycle, for per-call subagent
+`opus-sub`, `haiku-sub`) outside the cycle, for per-call subagent
 selection. The update procedure for a round of new models is the
 `omp-models-sync` skill (`agents/.agents/skills/omp-models-sync/SKILL.md`).
 

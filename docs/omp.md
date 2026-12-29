@@ -190,7 +190,7 @@ tag. `task.perCallModelAllow` is derived from `cycleOrder` plus the
 `*-sub` roles: each role's model as a canonical `provider/model-id` with no
 `:level`, so those models are selectable per call at any thinking level (for
 example `openrouter/anthropic/claude-opus-5.6:low` or `:xhigh`). The `*-sub`
-roles (`sonnet-sub`, `opus-sub`, `haiku-sub`, `fable-sub`) are the direct
+roles (`sonnet-sub`, `opus-sub`, `haiku-sub`) are the direct
 Anthropic subscription models, kept out of `cycleOrder`; plain "sonnet" or
 "opus" means the OpenRouter one, so say "the sonnet sub model" for the
 subscription one. Anthropic's catalog ids use dashes
@@ -409,7 +409,6 @@ cycleOrder:
   - neon
   - astra
   - opus
-  - fable
 modelRoles:
   default: openrouter/openai/gpt-6.1-terra:high
   haiku: openrouter/anthropic/claude-haiku-5.5:medium
@@ -423,7 +422,6 @@ modelRoles:
   neon: openrouter/google/gemini-4-neon:xhigh
   astra: openrouter/openai/gpt-6.3-astra:high
   opus: openrouter/anthropic/claude-opus-5.6:high
-  fable: anthropic/claude-fable-5-2:high  # subscription; OpenRouter Fable is ZDR-blocked
 ```
 
 Existing role assignments survive setup re-runs; only missing role and tag keys
@@ -432,7 +430,7 @@ are seeded. The first run on a machine without a `terra` role migrates the old
 `terra` stays a role but is not in the cycle, since `default` selects the same
 model. `setup-settings.sh` pins `cycleOrder` to the sequence above, an
 escalation ladder with `default` (Terra) as the starting point: `Ctrl+P`
-climbs (Helium, Sol, Sonnet, Neon, Astra, Opus, Fable). Nothing sits below
+climbs (Helium, Sol, Sonnet, Neon, Astra, Opus). Nothing sits below
 Terra: `haiku` was dropped from the cycle (2026-12-20, unused there) but stays
 a role for `smol`, `tiny`, `commit` and `advisor`, and stays selectable per
 call (`OFF_CYCLE_ROLES` in `setup-settings.sh`). `sonnet` briefly left the
@@ -451,15 +449,11 @@ opens the extension's fuzzy picker over the same effective configuration and
 applies the selected role's model and thinking suffix.
 
 Beyond the cycle, `DEFAULT_ROLES` also seeds `*-sub` roles (`sonnet-sub`,
-`opus-sub`, `haiku-sub`, `fable-sub`) for the direct Anthropic subscription
-models. They are not in `cycleOrder`; they exist so a per-call subagent can
-use "the sonnet sub model" (see [Subagents](#subagents)). `fable` and
-`fable-sub` are the same model: OpenRouter's Fable is excluded by the
-account's Zero Data Retention setting (kept on), so the cycle role uses the
-subscription and `fable-sub` keeps the "X sub" name predictable. Fable on the
-subscription draws on its own weekly cap; in the main session it falls back to
-OpenRouter Opus 5.6 (see the fallback chains below), but per-call spawns have
-no automatic fallback. The live config
+`opus-sub`, `haiku-sub`) for the direct Anthropic subscription models. They
+are not in `cycleOrder`; they exist so a per-call subagent can use "the sonnet
+sub model" (see [Subagents](#subagents)). `fable` and `fable-sub` were retired
+on 2026-12-29 after Opus 5.6 surpassed Fable 5.2 at about a third of the cost
+per task. The live config
 can drift from the seeded defaults because seeding is fill-in-only; the
 procedure for a model-update round is the `omp-models-sync` skill
 (`agents/.agents/skills/omp-models-sync/SKILL.md`).
@@ -497,9 +491,8 @@ first choice for terminal-heavy implementation and migrations; Opus remains
 an alternative for codebase Q&A and screenshot-reported bugs. Compare the
 cost per completed task, not just the API token price.
 
-Every cycle model gets a model-specific automatic fallback chain. Subscription
-Fable falls back to OpenRouter Opus 5.6 when its weekly cap is hit or its login
-fails. Every OpenRouter model first tries a cross-vendor OpenRouter peer (so a
+Every cycle model gets a model-specific automatic fallback chain. Every
+OpenRouter model first tries a cross-vendor OpenRouter peer (so a
 single-provider outage is survived without touching the capped subscription),
 then ends on a direct Anthropic subscription model as the exit from an
 OpenRouter-wide failure: Astra goes to OpenRouter Opus then Opus sub; Opus
@@ -512,8 +505,6 @@ IDs) to these; it leaves custom chains alone.
 ```yaml
 retry:
   fallbackChains:
-    anthropic/claude-fable-5-2:
-      - openrouter/anthropic/claude-opus-5.6:high
     openrouter/openai/gpt-6.1-terra:
       - openrouter/openai/gpt-6.2-sol:xhigh
       - anthropic/claude-opus-5-5:high
@@ -542,8 +533,8 @@ retry:
 
 `retry.modelFallback` is on by default. Model-selector keys apply whenever
 that exact model is the active model of the main session or a role-routed
-subagent, regardless of which role selected it (so the Fable key covers
-`fable` and `fable-sub` there; per-call spawns get no automatic fallback). The default
+subagent, regardless of which role selected it (per-call spawns get no
+automatic fallback). The default
 `cooldown-expiry` revert policy returns to the primary after its suppression
 window ends. Unavailable providers or models are skipped.
 

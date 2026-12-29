@@ -7,10 +7,13 @@ git, search), and how to add your own. Install/stow steps live in README's
 nvim's keymaps live in `nvim/.config/nvim/GUIDE.md`.
 Nvim comparisons are deliberately brief — learn Zed's native keys first.
 
-**Basis: Zed 1.29.2** (`zed --version`) — checked against the `v1.29.2`
-tag (`assets/keymaps/default-macos.json`, `vim.json`) and the zed.dev docs
-and release notes below; "not verified" marks claims checked nowhere. After
-a Zed upgrade, re-check against the new tag and bump the version here.
+**Basis: Zed 1.29.2** (`v1.33.0` installed via `zed --version`; `v1.33.0`
+checked for the `between_tools` workaround below and keymap diffs:
+`default-macos.json` added `ctrl-alt-]`, `ctrl-up`/`ctrl-down`, and `cmd-y` in
+ProjectPanel; `vim.json` added `g r t` and `] n`/`[ n`) — full guide checked
+against the `v1.29.2` tag (`assets/keymaps/default-macos.json`, `vim.json`)
+and the zed.dev docs and release notes below; "not verified" marks claims
+checked nowhere.
 
 ## References
 
@@ -765,7 +768,7 @@ the full list stays below. Pinned as of 2026-12 ([Zed price per 1M in/out](https
 GPT-5.6 Terra ($2.20/$13.20), Gemini 4
 Hydrogen ($1.65/$8.25), GPT-6.2 Sol ($2.20/$11), Claude Sonnet 5.5 ($2.20/$11),
 Gemini 4 Neon ($3.30/$16.50), [GPT-6.3 Astra](https://github.com/zed-industries/zed/commit/3c13985892fd12d6d262cc60500da974f4240baa)
-($8.80/$44), Claude Opus 5.5 ($4.40/$22), and Claude Fable 5.2 ($8.80/$44).
+($8.80/$44), and Claude Opus 5.5 ($4.40/$22).
 Terra is a generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra.
 Helium is another: omp's trial slot is Gemini Helium (2026-12-20), but Zed doesn't
 host it yet, so Gemini 4 Hydrogen stays pinned as the nearest counterpart. Swap
@@ -782,9 +785,10 @@ workaround for a Zed 1.28.1 bug: compacting a Claude thread fails with
 the log, every hit came from auto-compaction (Sonnet 5.5 at ~612k tokens);
 normal turns were fine. Manual compaction likely fails the same way. With
 it off, a long thread fails at the context limit instead, so start a new
-thread before then. The 1.29.2 client still sends `between_tools` and its
-release notes mention no fix; not retested. **TODO:** re-enable after a Zed
-update fixes it (test by compacting a long Claude thread by hand).
+thread before then. The 1.33.0 client (`crates/anthropic/src/anthropic.rs`)
+still defines `between_tools` for `claude-sonnet-5-5`, and its release notes
+mention no fix; not retested. **TODO:** re-enable after a Zed update fixes it
+(test by compacting a long Claude thread by hand).
 
 **omp's model dropdown** is omp's own ACP `model` select, not Zed's model
 selector: native `agent.favorite_models` does not affect it. The omp favorites

@@ -10,10 +10,7 @@ The user chooses subagent models per call (`task.perCallModel`), either by
 naming one ("use opus", "the sonnet sub model") or by leaving it to you.
 
 - A bare name such as `sonnet`, `opus`, or `haiku` means the OpenRouter model.
-  Exception: `fable` is subscription-only (OpenRouter Fable is hidden by the
-  account's Zero Data Retention setting), so `fable` and `fable-sub` are the
-  same model, `anthropic/claude-fable-5-2`. "sub" means the direct Anthropic
-  subscription model (the `*-sub` roles).
+  "sub" means the direct Anthropic subscription model (the `*-sub` roles).
   Map the user's words to the exact id from the approved-model listing in the
   task tool description, which shows each model's role name; ids are matched
   literally, and Anthropic's direct ids use dashes (`claude-sonnet-5-5`).
@@ -27,8 +24,8 @@ naming one ("use opus", "the sonnet sub model") or by leaving it to you.
   that exact model (benchmarks, A/B comparisons, "only on X"; then stop and
   report as usual), use your own judgement instead of stopping to ask:
   1. Pick the closest sensible substitute, preferring the same family on
-     another provider (`sonnet-sub` -> OpenRouter `sonnet`; subscription Fable
-     -> OpenRouter `opus`), then the nearest tier and cost among the approved
+     another provider (`sonnet-sub` -> OpenRouter `sonnet`; `opus-sub` ->
+     OpenRouter `opus`), then the nearest tier and cost among the approved
      models. Do not drop to something clearly weaker for work that needs
      quality, and keep the requested thinking level where supported.
   2. Spawn with it and finish the task.

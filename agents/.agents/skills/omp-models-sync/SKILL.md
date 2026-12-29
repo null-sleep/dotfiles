@@ -45,7 +45,7 @@ project with its own `.omp/` config: prefix omp commands with
   - `DEFAULT_ROLES` — role → `provider/id:level`.
   - `DEFAULT_MODEL_TAGS`, `DEFAULT_FALLBACK_CHAINS` (every OpenRouter
     cycle model tries a cross-vendor OpenRouter peer first, then ends on a
-    direct Anthropic `*-sub` model; Fable tries OpenRouter Opus; see Procedure
+    direct Anthropic `*-sub` model; see Procedure
     step 3), and `PREVIOUS_STOCK_CHAINS` (earlier stock values migrated to the
     current defaults only when the live chain still equals one; add the
     outgoing default there whenever you change a chain).
@@ -90,7 +90,7 @@ project with its own `.omp/` config: prefix omp commands with
 - `zed/.config/zed/settings.json`
   `agent_servers.omp.favorite_config_option_values.model` — hand-maintained
   stars in **omp's** Zed dropdown: one value per cycle model (the OpenRouter
-  row; Fable's subscription row), giving a Favorites section and the
+  row), giving a Favorites section and the
   `alt-tab` cycle in omp threads. Values are the ACP option ids (the
   `provider/id` the ACP picker probe prints). Update it whenever
   `CYCLE_ORDER` or a cycle role's model changes; a stale id just drops out of
@@ -116,8 +116,7 @@ project with its own `.omp/` config: prefix omp commands with
   the `DECISIONS.md` cycle/trial entries. Also in `docs/omp.md`: the Advisor
   paragraph, Per-call model paragraph, the Auto Code removal note, the Plan
   mode section's `plan` role and thinking finding, and "ACP-specific catches"
-  under "Zed — ACP thread or terminal". And `omp/.omp/agent/AGENTS.md` (names
-  `anthropic/claude-fable-5-2` and `claude-sonnet-5-5`). `plans/` files are
+  under "Zed — ACP thread or terminal". And `omp/.omp/agent/AGENTS.md` (names `claude-sonnet-5-5`). `plans/` files are
   historical decision records; do not rewrite their model ids.
 - Tests `omp/tests/*.sh` use fixture ids; touch them only when behavior
   changes, not on every model bump.
@@ -136,7 +135,7 @@ project with its own `.omp/` config: prefix omp commands with
 - `~/.omp/agent/config.yml` — `modelRoles`, `modelTags` and
   `retry.fallbackChains` are seeded fill-in-only, so they must be updated by
   hand (Policy above), except the migrations in `setup-settings.sh` (retired
-  provider cleanup, the `fable` id, the `web` entries). `cycleOrder` and
+  provider cleanup, the `web` entries). `cycleOrder` and
   `task.perCallModelAllow` are forced/derived on every run. `advisor.*` is
   not seeded (the `advisor` role is in `modelRoles`).
 - `~/.omp/agent/models.yml` — written by `setup-model-labels.sh` (`(sub)`
@@ -252,7 +251,7 @@ holds provider names) before assuming they are empty.
 
 1. **Discover.** For each provider (`openrouter`, `anthropic`; `openai-codex`
    only as a quick check, see Gotchas) run `omp models find <family> --json`
-   for every family in the cycle, `*-sub`, `neon`, `fable`, and the
+   for every family in the cycle, `*-sub`, `neon`, and the
    fallback chains. Find the newest
    version and note anything deprecated, renamed, repriced or missing. Check
    thinking levels the model supports before keeping a `:level` suffix. If an
@@ -272,7 +271,7 @@ holds provider names) before assuming they are empty.
    *every* OpenRouter cycle model, not just the OpenAI ones. Whenever a model
    is added, replaced or bumped in the cycle or `*-sub` roles: (a) re-key its
    chain to the role's current exact model id (a role bump leaves the old key
-   dead; the Fable chain's key stays `anthropic/claude-fable-5-2`); (b) refresh
+   dead); (b) refresh
    the steps that name other models (a cross-vendor peer and the `*-sub`
    twin) to current ids and levels, including steps in *other* models' chains
    that pointed at the retired model; (c) give a new cycle model its own chain
@@ -394,9 +393,9 @@ Always surface these in your final report, even if you resolved them:
 - Pins in other tools that are behind the newest generation (Claude Code, Zed; see "Other tools with their own model pins"), and any new file
   the Procedure's sweep turned up that this skill did not list.
 - Live config that had drifted from `DEFAULT_ROLES`, and what you changed.
-- A `anthropic` subscription login that is expired or missing: the cycle
-  `fable` role fails over to OpenRouter Opus (main session and role-routed
-  subagents only); per-call Fable and the other `*-sub` models just error.
+- A `anthropic` subscription login that is expired or missing: the `*-sub`
+  models error on per-call spawns and the final `*-sub` step of OpenRouter
+  fallback chains fails.
   `openai-codex` login state is low priority; mention it only if asked.
 - A reminder to reload the Zed omp agent after the change, any model missing
   from or newly surprising in the Zed picker (see "ACP picker probe"), and
@@ -419,8 +418,8 @@ named does not exist, **and the user did not require that exact model**
 (benchmarks, A/B comparisons, "only on X"; then stop and report as usual):
 
 1. Pick the closest sensible substitute yourself: same family on another
-   provider first (e.g. `sonnet-sub` -> OpenRouter `sonnet`, subscription
-   Fable -> OpenRouter `opus`), otherwise the nearest tier and cost among the
+   provider first (e.g. `sonnet-sub` -> OpenRouter `sonnet`, `opus-sub` ->
+   OpenRouter `opus`), otherwise the nearest tier and cost among the
    approved models. Do not drop to something clearly weaker for work that
    needs quality, and keep the requested thinking level where supported.
 2. Spawn with the substitute and finish the task.

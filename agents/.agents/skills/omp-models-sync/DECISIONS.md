@@ -23,26 +23,19 @@ applied as PROPOSED.
 - Revisit if omp adds provider-aware model aliases, or the listing stops
   showing role names.
 
-## ZDR stays on; Fable is subscription-only
+## ZDR stays on
 
 - ZDR is the user's deliberate choice: never suggest lifting it. Treat
-  ZDR-hidden models (OpenRouter Fable, Qwen `flash`/`max`) as unavailable and
-  use a subscription id instead.
-- `fable` and `fable-sub` are both `anthropic/claude-fable-5-2:high`; keeping
-  both preserves the "X sub" naming, and the allowlist and Zed scope
-  de-duplicate. To remove a role, delete it from `DEFAULT_ROLES`/`SUB_ROLES`
-  first and then live (`jq 'del(."fable-sub")'`), or the fill-in seed re-adds
-  it.
-- The `anthropic/claude-fable-5-2` -> OpenRouter Opus fallback chain covers a
-  hit cap or expired login for the main session and role-routed subagents.
-  Per-call spawns never fall back (omp design); the unavailable-model rule in
+  ZDR-hidden models (e.g. Qwen `flash`/`max`) as unavailable.
+- `fable` and `fable-sub` (`anthropic/claude-fable-5-2:high`) were retired
+  2026-12-29: Opus 5.6 surpasses Fable 5.2 on AA Intelligence, AA Coding Agent
+  and Vals Terminal-Bench 4.1 at about a third of the cost per task.
+  `setup-settings.sh` strips them from a live config via `RETIRED_RE`, `$gone`
+  and the `modelTags` `del(...)` list.
+- Per-call spawns never fall back (omp design); the unavailable-model rule in
   `SKILL.md` covers them: substitute and report, deliberately not automated by
   a hook or mapping. Revisit if omp adds a per-call fallback chain or
   substitutions often go wrong.
-- Accepted: Fable bypasses ZDR and uses the subscription's weekly cap; the
-  native cost segment shows subscription-equivalent spend, while
-  `/openrouter-cost` only reports OpenRouter generations.
-- Revisit if ZDR is lifted or Anthropic changes subscription limits.
 
 ## OpenRouter OpenAI roles are not pinned to an upstream
 
@@ -127,7 +120,7 @@ applied as PROPOSED.
   `setup-settings.sh` strips them from a live config. Don't re-add them as "newest
   generation" drift.
 - The cycle is an escalation ladder with `default` (Terra) in the middle:
-  `default`, `helium` (trial), `sol`, `sonnet`, `neon`, `astra`, `opus`, `fable`.
+  `default`, `helium` (trial), `sol`, `sonnet`, `neon`, `astra`, `opus`.
   `sonnet` briefly left the cycle (2026-12-20) and returned after `sol`
   (2026-12-21, OpenRouter 5.6 launch).
   `haiku` is **off-cycle but kept** (user, 2026-12-20: rarely cycled
@@ -172,8 +165,8 @@ applied as PROPOSED.
   exit from an OpenRouter-wide failure (user, 2026-11-30). Opus and Neon: Sol,
   then Opus sub. Sonnet and Helium: Terra, then Sonnet sub. Haiku: Helium,
   then Haiku sub. Terra and Sol: each other, then Opus sub. Astra: OpenRouter
-  Opus, then Opus sub. Fable: OpenRouter Opus. Neon/Helium borrow Opus/Sonnet
-  sub by tier. Revisit if peers prove flaky or the sub cap bites often.
+  Opus, then Opus sub. Neon/Helium
+  borrow Opus/Sonnet sub by tier. Revisit if peers prove flaky or the sub cap bites often.
 - The old Terra/Sol chains named Codex ids absent from the installed catalog,
   which produced startup warnings. Keep `oa-*` as optional roles, but only
   configure fallback targets that resolve.
