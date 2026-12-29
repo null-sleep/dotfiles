@@ -190,7 +190,7 @@ else
   echo "retry.fallbackChains presets already set — left as-is."
 fi
 
-CYCLE_ORDER='["default","helium","sol","sonnet","neon","astra","opus"]'
+CYCLE_ORDER='["default","helium","sol","sonnet","neon","opus","astra"]'
 # Roles kept out of the Ctrl+P/Alt+O cycle but still in use: haiku backs smol,
 # tiny, commit and advisor (cheap background work) and stays selectable per
 # call. Removed from the cycle 2026-12-20 (unused there); keep the role.

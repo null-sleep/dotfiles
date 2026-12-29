@@ -1440,7 +1440,7 @@ The script also fills in an absolute `gopls` command in `lsp.json` when absent,
 so OMP's LSP worker does not depend on the PATH of the terminal or GUI process
 that launched it. The script
 **forces** the repo-owned seven-preset model cycle — `default`,
-`helium`, `sol`, `sonnet`, `neon`, `astra`, `opus` —
+`helium`, `sol`, `sonnet`, `neon`, `opus`, `astra` —
 an escalation ladder starting on `default` (Terra). Use `Ctrl+P`/`Shift+Ctrl+P`
 to cycle, or `Alt+O` for the fuzzy picker. `smol` and `tiny` alias `@haiku`;
 `slow` aliases `@sol`. `haiku` is out of the cycle but stays a role

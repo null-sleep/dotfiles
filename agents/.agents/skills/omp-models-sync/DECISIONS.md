@@ -120,7 +120,7 @@ applied as PROPOSED.
   `setup-settings.sh` strips them from a live config. Don't re-add them as "newest
   generation" drift.
 - The cycle is an escalation ladder with `default` (Terra) in the middle:
-  `default`, `helium` (trial), `sol`, `sonnet`, `neon`, `astra`, `opus`.
+  `default`, `helium` (trial), `sol`, `sonnet`, `neon`, `opus`, `astra`.
   `sonnet` briefly left the cycle (2026-12-20) and returned after `sol`
   (2026-12-21, OpenRouter 5.6 launch).
   `haiku` is **off-cycle but kept** (user, 2026-12-20: rarely cycled
@@ -154,10 +154,11 @@ applied as PROPOSED.
   live config. Revisit only if the router covers new models promptly and omp
   shows the routed model; run the router check in `SKILL.md` Gotchas first.
 - Coding benchmarks decide the top of the ladder. Neon runs at `xhigh`, its
-  measured setting, and keeps its codebase Q&A rung. Astra runs at `high` as
-  the step before Opus for terminal work and migrations: use the cheaper
-  per-task effort level when it stays close to Max on those tasks. Opus
-  remains the Claude option for codebase Q&A and screenshot-reported bugs.
+  measured setting, and keeps its codebase Q&A rung. Opus sits after Neon as
+  the stronger all-round coder (AA Intelligence, AA Coding Agent,
+  FrontierCode); Astra runs at `high` as the cross-vendor top rung for
+  terminal work and migrations (use the cheaper per-task effort level when it
+  stays close to Max on those tasks).
   See the model ladder for benchmark sources and harness differences.
 - Every OpenRouter cycle model has a chain: a cross-vendor OpenRouter peer
   first (survives a single-provider outage and spends pay-per-token before the

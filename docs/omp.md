@@ -407,8 +407,8 @@ cycleOrder:
   - sol
   - sonnet
   - neon
-  - astra
   - opus
+  - astra
 modelRoles:
   default: openrouter/openai/gpt-6.1-terra:high
   haiku: openrouter/anthropic/claude-haiku-5.5:medium
@@ -420,8 +420,8 @@ modelRoles:
   helium: openrouter/google/gemini-helium:high  # trial
   sonnet: openrouter/anthropic/claude-sonnet-5.6:high
   neon: openrouter/google/gemini-4-neon:xhigh
-  astra: openrouter/openai/gpt-6.3-astra:high
   opus: openrouter/anthropic/claude-opus-5.6:high
+  astra: openrouter/openai/gpt-6.3-astra:high
 ```
 
 Existing role assignments survive setup re-runs; only missing role and tag keys
@@ -430,7 +430,7 @@ are seeded. The first run on a machine without a `terra` role migrates the old
 `terra` stays a role but is not in the cycle, since `default` selects the same
 model. `setup-settings.sh` pins `cycleOrder` to the sequence above, an
 escalation ladder with `default` (Terra) as the starting point: `Ctrl+P`
-climbs (Helium, Sol, Sonnet, Neon, Astra, Opus). Nothing sits below
+climbs (Helium, Sol, Sonnet, Neon, Opus, Astra). Nothing sits below
 Terra: `haiku` was dropped from the cycle (2026-12-20, unused there) but stays
 a role for `smol`, `tiny`, `commit` and `advisor`, and stays selectable per
 call (`OFF_CYCLE_ROLES` in `setup-settings.sh`). `sonnet` briefly left the
@@ -486,10 +486,11 @@ replaced Gemini 4 Carbon, which scored lower on coding at a higher cost per
 task, and GPT-6.2 Astra, which trailed Neon and Opus on coding. Neon is
 verbose at `xhigh`; check current OpenRouter pricing before long runs.
 
-GPT-6.3 Astra returns between Neon and Opus at `high` effort. It is a good
-first choice for terminal-heavy implementation and migrations; Opus remains
-an alternative for codebase Q&A and screenshot-reported bugs. Compare the
-cost per completed task, not just the API token price.
+GPT-6.3 Astra sits after Opus at `high` effort (swapped 2026-12-29 after
+Opus 5.6 surpassed it on general coding and Fable was retired). Opus is the
+stronger all-round escalation from Neon; Astra serves as the cross-vendor top
+rung for terminal-heavy implementation and migrations. Compare the cost per
+completed task, not just the API token price.
 
 Every cycle model gets a model-specific automatic fallback chain. Every
 OpenRouter model first tries a cross-vendor OpenRouter peer (so a
