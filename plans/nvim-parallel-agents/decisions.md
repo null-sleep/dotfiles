@@ -6,6 +6,9 @@ the research's leaning, and what it depends on. Leanings are the research
 agents' recommendations, not decisions. Compiled 2026-11-22 from the five
 research docs in this folder (see [README.md](README.md)).
 
+**2026-12-31:** [plan.md](plan.md#decisions-this-plan-proposes) proposes answers
+to D0 to D4, D7, D10 to D15 and D19. They stay open here until confirmed.
+
 Read the top of the README first. [Before building: Zed + vim mode + a
 fork?](README.md#before-building-zed--vim-mode--a-fork-2026-11-22) asks
 whether to build in nvim at all (D0). [Synthesis so
@@ -45,8 +48,9 @@ with the date and a one-line reason, and update the README.
   - a tmux layer hosting agent processes so they outlive nvim
   - a layered strategy: resume by id by default, tmux-hosted sessions as
     an opt-in for long runs
-- **External multiplexers (herdr, Orca) are not alternatives**
-  (2026-11-22).
+- ~~External multiplexers (herdr, Orca) are not alternatives~~ (2026-11-22).
+  **Reopened 2026-12-31:** see [multiplexers.md](multiplexers.md). Decided the
+  same day: not a priority now, may be considered later as an optional host.
 
 ## Start here: workflow questions
 

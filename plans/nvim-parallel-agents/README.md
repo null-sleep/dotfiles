@@ -3,8 +3,14 @@
 Research and scoping for bringing Zed-style "parallel agents" polish into the
 Neovim config: several agent CLIs (Claude Code, omp, ...) running in nvim
 terminal buffers, with a session list, attention/status, resume, and
-worktree-aware switching. Started 2026-11-22. **Status: research done,
-triage not started.** Nothing is built.
+worktree-aware switching. Started 2026-11-22. **Status: plan
+proposed 2026-12-31, awaiting decisions.** Nothing is built.
+
+**Start with [guide.md](guide.md)** for the concepts and the decisions to make,
+then [plan.md](plan.md) for the proposed build. The plan is the second planning
+pass and replaces the build order in the synthesis below. Its evidence is in
+[multiplexers.md](multiplexers.md) and [prior-art.md](prior-art.md). The rest of
+this page is the November research summary, kept as background.
 
 This folder is kept identical in the public upstream and the private fork.
 Fork-only, repo-specific notes live outside it (fork: `plans/`), so nothing
@@ -272,7 +278,19 @@ sidekick question carries so much weight.
 
 ## Docs
 
-**To pick this up later, start with [decisions.md](decisions.md):** every
+The guide, the plan and the evidence (2026-12-31):
+
+- [guide.md](guide.md): **read this first.** Key concepts, how Zed and other
+  tools handle them, and the decisions to fill in.
+- [plan.md](plan.md): the design, phases and proposed decisions.
+- [multiplexers.md](multiplexers.md): herdr, tmux, `:detach!` and others, with
+  tests.
+- [prior-art.md](prior-art.md): other plugins and tools, and Zed since
+  November.
+- [worktree-follow.md](worktree-follow.md): should selecting an agent move the
+  editor too? Includes the `:connect` test.
+
+For the full decision list, see [decisions.md](decisions.md): every
 open decision with background, options, trade-offs and the research
 leaning, plus the measurements that gate some of them.
 
@@ -312,8 +330,8 @@ Zed was studied at commit `596dfdcf32`.
   turn does not have to survive. Possible later extensions: a tmux layer,
   or a layered strategy (id resume by default, tmux-hosted sessions as an
   opt-in).
-- **External multiplexers (herdr, Orca) are not considered** as
-  alternatives.
+- **External multiplexers:** excluded in November, reopened 2026-12-31. See
+  [multiplexers.md](multiplexers.md).
 
 ## Open
 
