@@ -374,8 +374,10 @@ disabled, because the id-wide `*/*gpt-6[.-]1-terra` pattern matches Codex's own
 copy) and OpenRouter `gpt-5.6-sol`/`gpt-5.6-terra` should NOT appear; if they
 do, the `oa-` exclusion or the `openai-codex` disable in `setup-zed-models.sh`
 was lost. Missing `anthropic/*` `(sub)` rows with the OpenRouter key set mean
-the Anthropic subscription login is missing or expired: flag it. Known extras from the id-wide patterns: a
-second, unlabelled "Gemini 4 Neon" (direct `google/gemini-4-neon`). Report
+the Anthropic subscription login is missing or expired: flag it. Known extras from the id-wide patterns:
+unlabelled direct `google/gemini-4-neon` and `google/gemini-helium` rows,
+"Claude Opus 5.5 (sub)" (the `opus` pin's id on Anthropic), and "Grok 4.7"
+(`openrouter/x-ai/grok-4.7`, metered; `grok-sub` is the `(sub)` row). Report
 new or surprising extras; do not hand-edit `zed-models.yml` (it is generated).
 
 The probe needs `OPENROUTER_API_KEY` in its environment, as Zed's omp process

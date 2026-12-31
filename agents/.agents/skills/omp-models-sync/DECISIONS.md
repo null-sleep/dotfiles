@@ -170,8 +170,9 @@ applied as PROPOSED.
   shows the routed model; run the router check in `SKILL.md` Gotchas first.
 - Coding benchmarks decide the top of the ladder. Neon runs at `xhigh`, its
   measured setting, and keeps its codebase Q&A rung. Opus sits after Neon as
-  the stronger all-round coder (AA Intelligence, AA Coding Agent,
-  FrontierCode); Astra runs at `high` as the cross-vendor top rung for
+  the Claude alternative, not a stronger rung: the pinned 5.5 trails Neon
+  slightly on AA Coding Agent (58.2 vs 58.6) and AA Intelligence (59 vs 61).
+  Astra runs at `high` as the cross-vendor top rung for
   terminal work and migrations (use the cheaper per-task effort level when it
   stays close to Max on those tasks).
   See the model ladder for benchmark sources and harness differences.
