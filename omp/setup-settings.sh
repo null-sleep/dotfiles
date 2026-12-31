@@ -22,7 +22,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Avoid project-level config when reading global settings.
 cd "$(mktemp -d)"
 
-# OpenRouter Opus 5.6 has no ZDR route. Keep `opus` and `plan` on 5.5.
+# OpenRouter Opus 5.6 has no ZDR route. Keep OpenRouter Opus on 5.5.
+# `sonnet` and `opus` (and `plan` via `@opus`) try `@sonnet-sub`/`@opus-sub`
+# first when Anthropic is logged in, falling back to OpenRouter otherwise.
 # Direct Anthropic Opus/Sonnet 5.6 (`*-sub`, fallback tails) need omp > 19.8.6.
 # See agents/.agents/skills/omp-models-sync/SKILL.md.
 DEFAULT_ROLES='{
@@ -33,13 +35,13 @@ DEFAULT_ROLES='{
   "smol": "@haiku",
   "tiny": "@haiku",
   "slow": "@sol",
-  "sonnet": "openrouter/anthropic/claude-sonnet-5.6:high",
+  "sonnet": "@sonnet-sub,openrouter/anthropic/claude-sonnet-5.6:high",
   "astra": "openrouter/openai/gpt-6.3-astra:high",
-  "opus": "openrouter/anthropic/claude-opus-5.5:high",
+  "opus": "@opus-sub,openrouter/anthropic/claude-opus-5.5:high",
   "neon": "openrouter/google/gemini-4-neon:xhigh",
   "helium": "openrouter/google/gemini-helium:high",
   "vision": "openrouter/openai/gpt-6.1-terra:high",
-  "plan": "openrouter/anthropic/claude-opus-5.5:high",
+  "plan": "@opus",
   "commit": "openrouter/anthropic/claude-haiku-5.5:medium",
   "task": "openrouter/openai/gpt-6.1-terra:high",
   "advisor": "openrouter/anthropic/claude-haiku-5.5:high",
@@ -94,6 +96,14 @@ DEFAULT_FALLBACK_CHAINS='{
   "openrouter/google/gemini-helium": [
     "openrouter/openai/gpt-6.1-terra:high",
     "anthropic/claude-sonnet-5-6:high"
+  ],
+  "anthropic/claude-sonnet-5-6": [
+    "openrouter/anthropic/claude-sonnet-5.6:high",
+    "openrouter/openai/gpt-6.1-terra:high"
+  ],
+  "anthropic/claude-opus-5-6": [
+    "openrouter/anthropic/claude-opus-5.5:high",
+    "openrouter/openai/gpt-6.2-sol:xhigh"
   ]
 }'
 # Earlier stock chains per key, migrated to the current defaults only when the

@@ -1431,7 +1431,8 @@ runtime state lives in the same directory tree as the stowed files.
 OpenRouter Terra at high thinking as the default model; the model-specific
 fallback chains for every cycle model (each OpenRouter model tries a
 cross-vendor OpenRouter peer first, then a direct Anthropic subscription
-model); and
+model; direct Anthropic Sonnet/Opus 5.6 fail over to their OpenRouter twin,
+then an OpenRouter OpenAI peer); and
 `defaultThinkingLevel` (`medium`) plus `startup.quiet` (`true`). Assignments,
 chains, or values changed later survive a re-run. Setup migrates earlier stock
 chains (including the old Terra/Sol ones that named unavailable Codex targets)
@@ -1461,15 +1462,18 @@ HN-only queries.
 The role selectors, fallback chains, and cycle are **current personal defaults**,
 not a compatibility promise. Update them as provider availability, quality,
 pricing, and preferred reasoning levels change; keep `DEFAULT_ROLES`,
-`DEFAULT_FALLBACK_CHAINS`, and `cycleOrder` coherent. `sonnet` uses OpenRouter
-Claude Sonnet 5.6. `opus` and `plan` stay on OpenRouter Claude Opus 5.5 until
-Opus 5.6 has a Zero Data Retention (ZDR) endpoint on OpenRouter.
-`sonnet-sub` and `opus-sub` use direct Anthropic 5.6 (needs omp > 19.8.6).
+`DEFAULT_FALLBACK_CHAINS`, and `cycleOrder` coherent. In the cycle, `sonnet`
+and `opus` (plus terminal `plan` via `@opus`) try `@sonnet-sub` / `@opus-sub`
+(direct Anthropic 5.6; needs omp > 19.8.6) first when Anthropic is logged in,
+and fall back to OpenRouter Sonnet 5.6 / Opus 5.5 when it is not. OpenRouter
+Opus stays on 5.5 until Opus 5.6 has a Zero Data Retention (ZDR) endpoint on
+OpenRouter.
 
 Subscription roles are selectable per subagent call: `sonnet-sub`, `opus-sub`,
-and `haiku-sub` use Anthropic and stay outside the cycle; `grok-sub` uses Grok
-4.7 at `high` via xAI Grok OAuth and follows Astra in the cycle. Select
-**xAI Grok OAuth** in `omp login` to use
+and `haiku-sub` use Anthropic and have no separate cycle slots (though
+`sonnet` and `opus` resolve through `@sonnet-sub` / `@opus-sub` first when
+Anthropic is available); `grok-sub` uses Grok 4.7 at `high` via xAI Grok OAuth
+and follows Astra in the cycle. Select **xAI Grok OAuth** in `omp login` to use
 `grok-sub`. The update procedure for a round of new models is the
 `omp-models-sync` skill (`agents/.agents/skills/omp-models-sync/SKILL.md`).
 

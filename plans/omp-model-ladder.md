@@ -7,7 +7,10 @@ Astra; revised 2026-12-20 (Gemini Helium replaced Gemini 4 Hydrogen in the
 trial slot; Haiku and Sonnet left the cycle but stay roles); revised 2026-12-21
 (OpenRouter Opus and Sonnet bumped to 5.6 at the same list price; `sonnet`
 returned to the cycle after `sol`; Zed hosted stays on 5.5 until
-available); revised 2026-12-31 (`opus-sub`/`sonnet-sub` bumped to 5.6). Covers the omp cycle, roles, fallback chains and Zed favorites. It
+available); revised 2026-12-31 (`opus-sub`/`sonnet-sub` bumped to 5.6; `sonnet`
+and `opus` cycle roles — plus terminal `plan` via `@opus` — now prefer
+`@sonnet-sub`/`@opus-sub` when Anthropic is logged in and fall back to
+OpenRouter otherwise). Covers the omp cycle, roles, fallback chains and Zed favorites. It
 records which models this setup uses, in what order, and why, so the next
 round of model releases can be judged the same way instead of
 from scratch. The how-to for applying a change is the
@@ -27,7 +30,9 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
   several times their list price suggests, and terse ones (Astra) far less.
 - Every OpenRouter cycle model has a chain: a cross-vendor OpenRouter peer
   first, then a direct Anthropic subscription model last (the exit from an
-  OpenRouter-wide failure). Grok OAuth has no fallback configured.
+  OpenRouter-wide failure). Direct Anthropic Sonnet/Opus 5.6 fail over to
+  their OpenRouter Claude twin, then OpenRouter Terra/Sol. Grok OAuth has no
+  fallback configured.
 - **No router.** OpenRouter Auto Code only routed among models it had
   measured (Sol, Sonnet, Opus in practice) and omp never showed which one ran;
   pick the rung yourself.
@@ -47,9 +52,9 @@ selectable per call: `haiku` (backs `commit`, `advisor`, `smol`, `tiny`).
 | trial | `helium` | Gemini Helium (`high`) | Terra-level work when speed matters; replaced Hydrogen at the same $1.50/$7.50. Reported index about 55 with over 40% fewer output tokens than Hydrogen; `high` and its coding score are unmeasured here |
 | 2 | `sol` | GPT-6.2 Sol | Terra's answer wasn't good enough; multi-step work, review |
 | off-cycle | `haiku` | Claude Haiku 5.5 | Trivial edits, quick questions; also `commit`, `advisor`, `smol`, `tiny` |
-| 2 (side step) | `sonnet` | Claude Sonnet 5.6 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); OpenRouter 5.6 ($2/$10, 1M ctx), `sonnet-sub` also 5.6 |
+| 2 (side step) | `sonnet` | Claude Sonnet 5.6 (`@sonnet-sub`, else OpenRouter) | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); prefers Anthropic 5.6 sub when logged in, falls back to OpenRouter 5.6 ($2/$10, 1M ctx) |
 | 3 | `neon` | Gemini 4 Neon (`xhigh`) | Hard coding and agent work; codebase questions; long context, audio/video input |
-| 3 | `opus` | Claude Opus 5.5 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role. Opus 5.6 has no OpenRouter ZDR endpoint; `opus-sub` is 5.6. |
+| 3 | `opus` | Claude Opus 5.6 sub / 5.5 OpenRouter (`@opus-sub`, else OpenRouter) | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also backs terminal `plan` (`@opus`). Prefers Anthropic Opus 5.6 sub when logged in, falls back to OpenRouter Opus 5.5 (5.6 has no OpenRouter ZDR endpoint). |
 | 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations |
 | last | `grok-sub` | Grok 4.7 (`high`, xAI OAuth) | A second opinion; placed after Astra for convenience, not as a coding escalation |
 

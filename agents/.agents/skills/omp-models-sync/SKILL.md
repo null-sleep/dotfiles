@@ -46,7 +46,8 @@ project with its own `.omp/` config: prefix omp commands with
   - `DEFAULT_ROLES` — role → `provider/id:level`.
   - `DEFAULT_MODEL_TAGS`, `DEFAULT_FALLBACK_CHAINS` (every OpenRouter
     cycle model tries a cross-vendor OpenRouter peer first, then ends on a
-    direct Anthropic `*-sub` model; see Procedure
+    direct Anthropic `*-sub` model; direct Anthropic Sonnet/Opus 5.6 try their
+    OpenRouter twin then an OpenRouter OpenAI peer; see Procedure
     step 3), and `PREVIOUS_STOCK_CHAINS` (earlier stock values migrated to the
     current defaults only when the live chain still equals one; add the
     outgoing default there whenever you change a chain).

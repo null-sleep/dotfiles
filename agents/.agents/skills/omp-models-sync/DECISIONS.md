@@ -15,10 +15,25 @@ applied as PROPOSED.
 - `task.perCallModelAllow` is derived from `CYCLE_ORDER` + `OFF_CYCLE_ROLES` + `SUB_ROLES` as
   canonical `provider/id` without `:level`, so the user picks the thinking
   level per call.
-- A bare role name (`sonnet`, `opus`, `haiku`) is the OpenRouter model;
-  `X-sub` is the direct Anthropic subscription twin ("the sonnet sub model").
-  Agents resolve it from the role name shown in the task tool's model
-  listing, which works in any project; don't rely on a repo `AGENTS.md`.
+- A bare role name (`sonnet`, `opus`, `haiku`) is the OpenRouter model for
+  per-call subagent selection; `X-sub` is the direct Anthropic subscription twin
+  ("the sonnet sub model"). Agents resolve it from the role name shown in the
+  task tool's model listing, which works in any project; don't rely on a repo
+  `AGENTS.md`.
+- In the `Ctrl+P` / `Alt+O` cycle, `sonnet` and `opus` use comma-separated
+  role selectors (`@sonnet-sub,openrouter/anthropic/claude-sonnet-5.6:high` and
+  `@opus-sub,openrouter/anthropic/claude-opus-5.5:high`) — and terminal `plan`
+  aliases `@opus` — so they route to the direct Anthropic 5.6 subscription
+  models whenever Anthropic is logged in and fall back to OpenRouter when it is
+  unavailable (user, 2026-12-31). Using `@sonnet-sub` / `@opus-sub` (rather
+  than repeating the `anthropic/*` ids) keeps `sonnet-sub` / `opus-sub` as the
+  single source of truth and makes omp's `model-approval` skip the alias on
+  `sonnet`/`opus`, preserving the clean OpenRouter vs `*-sub` split in the task
+  tool's `Approved:` list.
+  Note: role resolution checks credential presence, not live token/quota
+  health; an expired OAuth token or exhausted cap still selects `anthropic/*`
+  on switch, and `retry.fallbackChains` fails it over to the OpenRouter Claude
+  twin and then an OpenRouter OpenAI peer on request failure.
 - `grok-sub` is Grok 4.7 at `high` via xAI OAuth. Keep it after Astra in
   the cycle as a second opinion, without a metered twin role or a fallback.
   Placement is for convenience, not a coding-quality ranking. Keep Helium's
@@ -31,8 +46,10 @@ applied as PROPOSED.
 
 - ZDR is the user's deliberate choice: never suggest lifting it. Treat
   ZDR-hidden models (e.g. Qwen `flash`/`max`) as unavailable.
-- Keep OpenRouter `opus`, `plan`, and the Opus fallback targets on 5.5.
-  OpenRouter lists Opus 5.6 publicly but not for the account or among its
+- Keep OpenRouter's `opus` fallback and Opus fallback targets on 5.5 (terminal
+  `plan` aliases `@opus`, so it uses Opus 5.6 sub when logged in and falls back
+  to OpenRouter 5.5 otherwise). OpenRouter lists Opus 5.6 publicly but not for
+  the account or among its
   ZDR endpoints; 5.5 and Sonnet 5.6 are available under ZDR. When Opus 5.6
   has a ZDR endpoint and appears in the account catalog, remove its
   `RETIRED_RE` exclusion and bump the defaults, live roles, chains, and
@@ -68,8 +85,10 @@ applied as PROPOSED.
   model listing (probed on omp 18.20.2); every round ends with `SKILL.md`
   Procedure step 5.
 - Out of scope (user): the model picked in Zed's dropdown
-  (`default_config_options.model`) and fallback chains for it, including
-  `*-sub` -> OpenRouter twin chains; whether chains honour `enabledModels`.
+  (`default_config_options.model`) and arbitrary dropdown-only chains; whether
+  chains honour `enabledModels`. (`anthropic/claude-sonnet-5-6` and
+  `anthropic/claude-opus-5-6` now carry OpenRouter fallback chains because the
+  `sonnet` and `opus` cycle roles route through them first.)
 - Revisit if omp ACP starts reloading context per thread, or the user relies
   on a fixed subscription model as the Zed default.
 
@@ -182,8 +201,11 @@ applied as PROPOSED.
   exit from an OpenRouter-wide failure (user, 2026-11-30). Opus and Neon: Sol,
   then Opus sub. Sonnet and Helium: Terra, then Sonnet sub. Haiku: Helium,
   then Haiku sub. Terra and Sol: each other, then Opus sub. Astra: OpenRouter
-  Opus, then Opus sub. Neon/Helium
-  borrow Opus/Sonnet sub by tier. Revisit if peers prove flaky or the sub cap bites often.
+  Opus, then Opus sub. Neon/Helium borrow Opus/Sonnet sub by tier. Direct
+  Anthropic Sonnet 5.6 and Opus 5.6 also have chains (user, 2026-12-31, since
+  the `sonnet`/`opus` cycle roles now prefer `@sonnet-sub`/`@opus-sub`):
+  OpenRouter Claude twin first, then OpenRouter Terra / Sol. Revisit if peers
+  prove flaky or the sub cap bites often.
 - The old Terra/Sol chains named Codex ids absent from the installed catalog,
   which produced startup warnings. Keep `oa-*` as optional roles, but only
   configure fallback targets that resolve.

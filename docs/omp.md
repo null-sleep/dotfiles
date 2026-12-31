@@ -129,7 +129,8 @@ to get it back).
 in [`plans/omp-plan-mode-models.md`](../plans/omp-plan-mode-models.md)):
 
 - **Terminal:** entering plan mode switches to `modelRoles.plan` (here
-  OpenRouter Opus 5.5 at high) and exiting switches back. Override it for
+  `@opus`: direct Anthropic Opus 5.6 at high when logged in, else OpenRouter
+  Opus 5.5 at high) and exiting switches back. Override it for
   one launch with `omp --plan <id>` (or `PI_PLAN_MODEL`). An agent can't pick
   the planning model per call the way it picks a subagent model.
 - **Zed (ACP):** plan mode ignores `modelRoles.plan` and keeps the thread's
@@ -412,10 +413,10 @@ modelRoles:
   tiny: "@haiku"
   slow: "@sol"
   helium: openrouter/google/gemini-helium:high  # trial
-  sonnet: openrouter/anthropic/claude-sonnet-5.6:high
+  sonnet: "@sonnet-sub,openrouter/anthropic/claude-sonnet-5.6:high"
   neon: openrouter/google/gemini-4-neon:xhigh
-  opus: openrouter/anthropic/claude-opus-5.5:high
-  plan: openrouter/anthropic/claude-opus-5.5:high
+  opus: "@opus-sub,openrouter/anthropic/claude-opus-5.5:high"
+  plan: "@opus"
   astra: openrouter/openai/gpt-6.3-astra:high
   grok-sub: xai-oauth/grok-4.7:high
 ```
@@ -436,19 +437,27 @@ Hydrogen (2026-12-20) at the same list price ($1.50/$7.50): reported general
 index about 55 (Hydrogen and Terra 51, Sonnet 52, Neon 61) with over 40% fewer
 output tokens. The `high` level is a default, not a measured setting.
 The built-in `commit` and `advisor` roles run on Haiku and `task`/`vision` on
-Terra. `opus` and `plan` use Opus 5.5 because OpenRouter's public catalog lists
-Opus 5.6, but it has no Zero Data Retention (ZDR) endpoint. Sonnet 5.6 has ZDR
-routes and is unchanged. Setup removes fallback entries for unavailable models
-and resets known roles that still use them. Why these models and this order:
+Terra. `sonnet` and `opus` (and `plan`, aliased to `@opus`) are ordered
+selector lists that resolve `@sonnet-sub` and `@opus-sub` (direct Anthropic
+5.6) first when Anthropic is logged in, and fall back to OpenRouter Sonnet 5.6 /
+Opus 5.5 when it is unavailable. OpenRouter Opus stays on Opus 5.5 because
+OpenRouter's public catalog lists Opus 5.6, but it has no Zero Data Retention
+(ZDR) endpoint. Sonnet 5.6 has ZDR routes
+and is unchanged. Setup removes fallback entries for unavailable models and
+resets known roles that still use them. Why these models and this order:
 [the model ladder](../plans/omp-model-ladder.md). A new session starts on the
 `default` role, not on the first cycle item or the last model used. `Alt+O`
 opens the extension's fuzzy picker over the same effective configuration and
 applies the selected role's model and thinking suffix.
 
 The `*-sub` roles are selectable per subagent call (see [Subagents](#subagents)).
-`sonnet-sub`, `opus-sub`, and `haiku-sub` use Anthropic and stay out of the
-cycle. `grok-sub` uses xAI Grok OAuth and follows Astra; its position is for
-convenience, not a quality ranking. It has no fallback. `fable` and `fable-sub` were retired
+`sonnet-sub`, `opus-sub`, and `haiku-sub` use Anthropic and have no separate
+cycle slots (`sonnet` and `opus` delegate to `@sonnet-sub` / `@opus-sub` first
+in `Ctrl+P`/`Alt+O` when Anthropic is available, while task per-call listings
+still show the OpenRouter ids under `sonnet`/`opus` and the direct Anthropic
+ids under `sonnet-sub`/`opus-sub`). `grok-sub` uses xAI Grok OAuth and follows
+Astra; its position is for convenience, not a quality ranking. It has no
+fallback. `fable` and `fable-sub` were retired
 on 2026-12-29 after Opus 5.6 surpassed Fable 5.2 at about a third of the cost
 per task. The live config
 can drift from the seeded defaults because seeding is fill-in-only; the
@@ -488,17 +497,20 @@ alternative to Neon and for Astra on terminal-heavy implementation and
 migrations. Compare the cost per
 completed task, not just the API token price.
 
-Every OpenRouter cycle model has an automatic fallback chain; Grok OAuth
-has none. The chain first tries a cross-vendor OpenRouter peer (so a
+Every OpenRouter cycle model and the direct Anthropic Sonnet/Opus 5.6
+subscription models have an automatic fallback chain; Grok OAuth has none.
+Each OpenRouter chain first tries a cross-vendor OpenRouter peer (so a
 single-provider outage is survived without touching the capped subscription),
 then ends on a direct Anthropic subscription model as the exit from an
 OpenRouter-wide failure: Astra goes to OpenRouter Opus then Opus sub; Opus
 and Neon go to Sol then Opus sub; Sonnet and Helium go to Terra then
 Sonnet sub; Haiku goes to Helium then Haiku sub; Terra and Sol go to each
-other, then Opus sub. Setup
-migrates earlier stock chains (including ones that pointed at unavailable Codex
-IDs) to these and removes unavailable model entries; it otherwise preserves
-custom chains.
+other, then Opus sub. Direct Anthropic Sonnet 5.6 fails over to OpenRouter
+Sonnet 5.6 then Terra, and direct Anthropic Opus 5.6 fails over to OpenRouter
+Opus 5.5 then Sol (covering expired tokens, usage caps, and Anthropic
+outages). Setup migrates earlier stock chains (including ones that pointed at
+unavailable Codex IDs) to these and removes unavailable model entries; it
+otherwise preserves custom chains.
 
 ```yaml
 retry:
@@ -527,6 +539,12 @@ retry:
     openrouter/google/gemini-helium:
       - openrouter/openai/gpt-6.1-terra:high
       - anthropic/claude-sonnet-5-6:high
+    anthropic/claude-sonnet-5-6:
+      - openrouter/anthropic/claude-sonnet-5.6:high
+      - openrouter/openai/gpt-6.1-terra:high
+    anthropic/claude-opus-5-6:
+      - openrouter/anthropic/claude-opus-5.5:high
+      - openrouter/openai/gpt-6.2-sol:xhigh
 ```
 
 `retry.modelFallback` is on by default. Model-selector keys apply whenever
