@@ -12,6 +12,7 @@ import {
   buildCritiqueFeedback,
   injectCritiqueOption,
   resolveCritiqueSelector,
+  withLiveKeepChoice,
 } from "../.omp/agent/extensions/plan-critique";
 
 // 1. 18.22+ object options: inserts right after "keep"
@@ -100,6 +101,27 @@ import {
   assert.ok(prompt.includes("out://"));
   assert.ok(prompt.includes("xd://propose"));
   assert.ok(prompt.includes("Check metric cardinality"));
+}
+
+// 3b. The keep row follows the slider: stock values until it moves, then the selected window
+{
+  let window: number | undefined;
+  const [execute, keep] = withLiveKeepChoice(
+    [
+      { id: "execute", label: "Approve and execute" },
+      { id: "keep", label: "Approve and keep context", meta: "stock" },
+    ],
+    () => window,
+    contextWindow => ({ tokens: 207_000, contextWindow, percent: (207_000 / contextWindow) * 100 }),
+  );
+  assert.equal(execute?.meta, undefined);
+  assert.equal(keep?.meta, "stock");
+  assert.equal(keep?.disabled, undefined);
+  window = 1_000_000;
+  assert.equal(keep?.meta, "~207k / 1m");
+  assert.equal(keep?.disabled, undefined);
+  window = 200_000;
+  assert.equal(keep?.disabled, "Context is over 95% full");
 }
 
 // 4. Real PTY TUI verification against installed omp binary(ies)
@@ -221,6 +243,11 @@ try:
                     break
         return bool(stop_when and stop_when())
 
+    if mode == "warmup":
+        pump(8.0, lambda: "Approve and execute" in plain_screen())
+        pump(0.5)
+        sys.exit(0)
+
     found_row = pump(8.0, lambda: "Critique plan (subagent)" in plain_screen())
     print("HAS_CRITIQUE_ROW:" + ("1" if found_row else "0"))
 
@@ -230,11 +257,13 @@ try:
 
     if mode == "critique":
         # Press Down until the highlighted row is "Critique plan (subagent)".
+        # The slider already moved, so this also proves the row survives that.
+        # The cursor glyph follows omp's symbolPreset (unicode or nerd).
         # The starting row differs across omp versions (19.x starts below
         # "Approve and execute" and has an extra "Save" row), so never assume it.
         def selected_label():
             found = re.findall(
-                r"❯\\s*(Approve and execute|Approve and compact context|Approve and keep context|Critique plan \\(subagent\\)|Save)",
+                r"[❯\\uf054]\\s*(Approve and execute|Approve and compact context|Approve and keep context|Critique plan \\(subagent\\)|Save)",
                 plain_screen(),
             )
             return found[-1] if found else None
@@ -308,6 +337,14 @@ try {
     if (bin === "/opt/homebrew/bin/omp" && typeof configuredRoles === "object" && configuredRoles !== null) {
       defaultRoleSelector = Reflect.get(configuredRoles, "default");
     }
+    // omp skips a cached extension's hooks in the one session that first loads a
+    // never-seen extension next to it (19.8.12), and the driver is new every run.
+    // Throw that launch away.
+    await Bun.spawn(["python3", pyRunner, bin, "warmup", `${workdir}/warmup.json`], {
+      cwd: workdir,
+      stdout: "ignore",
+      stderr: "ignore",
+    }).exited;
     const critiqueData = await runPtyScenario(bin, "critique");
     assert.equal(Reflect.get(critiqueData, "planStatus"), "active");
     assert.equal(Reflect.get(critiqueData, "hasPlanPath"), true, "plan path missing from prompt");

@@ -121,14 +121,9 @@ level (`modelRoles[role]`), post a **Critique TL;DR** via `out://`, revise the
 plan, and reopen `Plan Review` (while **Approve** options still execute on that
 slider role; design in [`plans/omp-plan-critique.md`](../plans/omp-plan-critique.md)).
 
-**Known issue (omp 19.2.1):** the Critique row disappears as soon as you move
-the `continue with` slider (←/→). omp's slider handler rebuilds the menu with
-only execute, compact and keep (`setChoices`), which drops the row the
-extension injected; the Critique row cannot be reselected until the plan review
-is reopened. Without touching the slider it works. The menu model class is not
-importable from an extension, so there is no clean fix here; it needs an
-upstream hook. `omp/tests/plan-critique-smoke.ts` fails on 19.2.1 for this
-reason (it moves the slider first), which is expected until that is fixed.
+Moving the slider keeps the Critique row, except while hosting a collab session:
+there omp's own slider handler rebuilds the menu without it (reopen the review
+to get it back).
 
 **Which model plans** depends on where omp runs (probed on 18.20.2; evidence
 in [`plans/omp-plan-mode-models.md`](../plans/omp-plan-mode-models.md)):

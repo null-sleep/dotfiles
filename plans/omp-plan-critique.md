@@ -131,11 +131,14 @@ bun omp/tests/plan-critique-smoke.ts
 
 Also check `which -a omp`: if an older `~/.local/bin/omp` exists, the test runs against it too (that is how the 18.18 string-options path gets covered).
 
-### Known issue on omp 19.2.1 (2026-11-30)
+### Slider moves (omp 19.x, fixed 2026-12-31)
 
-The injected **Critique plan (subagent)** row vanishes once the `continue with` slider moves. The slider's `onChange` in `handlePlanApproval` calls the overlay model's `setChoices` with a freshly built list (execute, compact, keep), which replaces the options this extension injected; arrow keys then skip the row and Enter picks a stock option. Without moving the slider the row works. The smoke test fails for this reason (it presses → first). It also no longer assumes the cursor starts on "Approve and execute": it presses Down until the highlighted row is the Critique row (19.x starts elsewhere and adds a `Save` row).
+omp's slider `onChange` calls the overlay model's `setChoices` with a fresh execute/compact/keep list, which dropped the injected row. The model class is still not importable (19.8.12), so the extension can't re-add the row. Instead it **holds that `onChange` back** while the overlay is open and replays the final index when a choice resolves, before `handlePlanApproval` reads the selected tier.
 
-No clean fix from an extension: the model class (`plan-review-model.ts`, minified `xt`) is not an importable export, so the wrapper cannot re-add the row after `setChoices`. Needs an upstream hook (callback after choices change, or an extension-owned option API). Revisit then.
+- `withLiveKeepChoice` takes over what the held-back handler did for the keep row: size and disabled state for the selected model, via `session.getContextUsage`. It copies omp's 95% threshold (`PLAN_KEEP_CONTEXT_DISABLE_THRESHOLD_PERCENT`); recheck it after upgrades.
+- With a collab host attached the handler is **not** held back, because it also refreshes the guest's mirror, and a guest must not approve a tier it wasn't shown. The row still drops there after a slider move.
+
+The smoke test does a throwaway launch first: omp 19.8.12 doesn't call a cached extension's hooks in the session that first loads a never-seen extension beside it (cause not traced). In normal use, a missing Critique row right after adding or editing another extension may be this; relaunch omp.
 
 ---
 

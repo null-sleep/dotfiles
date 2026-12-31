@@ -26,6 +26,8 @@ const CRITIQUE_ID = "critique";
 const CRITIQUE_LABEL = "Critique plan (subagent)";
 const CRITIQUE_DETAIL = "Critique on the slider model, revise, and reopen review";
 const PROMPT_TITLE = "Plan mode - next step";
+// omp's PLAN_KEEP_CONTEXT_DISABLE_THRESHOLD_PERCENT (interactive-mode.ts, not exported).
+const KEEP_CONTEXT_MAX_PERCENT = 95;
 
 type SliderSegment = { label: string; detail?: string };
 type SliderConfig = {
@@ -67,18 +69,22 @@ type CycleEntry = {
     provider: string;
     id: string;
     name?: string;
+    contextWindow?: number;
     compat?: Record<string, unknown>;
   };
   thinkingLevel?: string;
   explicitThinkingLevel?: boolean;
 };
 type RoleCycle = { models: CycleEntry[]; currentIndex: number };
+type ContextUsageLike = { tokens: number; contextWindow: number; percent: number };
 type SessionLike = {
+  getContextUsage?: (options?: { contextWindow?: number }) => ContextUsageLike | undefined;
   settings?: { getModelRole?: (role: string) => string | undefined };
   sessionManager?: { getSessionId?: () => string };
   getRoleModelCycle?: (order?: readonly string[]) => RoleCycle | undefined;
 };
 type InteractiveModeLike = {
+  collabHost?: unknown;
   session?: SessionLike;
   sessionManager?: { getSessionId?: () => string };
   resolvePlanReview?: (
@@ -296,6 +302,46 @@ export function injectCritiqueOption(
   };
 }
 
+// Same rounding as omp's formatNumber: one decimal below 10 units, none above.
+function formatTokens(count: number): string {
+  if (count < 1000) return String(Math.round(count));
+  const [value, unit] = count < 999_500 ? [count / 1000, "k"] : [count / 1_000_000, "m"];
+  return `${value < 10 ? Number(value.toFixed(1)) : Math.round(value)}${unit}`;
+}
+
+/**
+ * Make the "keep" row follow the slider, as omp's own (deferred) `onChange`
+ * would: its size and disabled state are measured against the selected model's
+ * window. omp's values stay in place until the slider moves.
+ */
+export function withLiveKeepChoice(
+  options: ObjectChoice[],
+  movedWindow: () => number | undefined,
+  usageFor: (contextWindow: number) => ContextUsageLike | undefined,
+): ObjectChoice[] {
+  return options.map(choice => {
+    if (choice.id !== "keep") return choice;
+    const usage = () => {
+      const contextWindow = movedWindow();
+      return contextWindow === undefined ? undefined : usageFor(contextWindow);
+    };
+    return {
+      ...choice,
+      get meta() {
+        const now = usage();
+        return now ? `~${formatTokens(now.tokens)} / ${formatTokens(now.contextWindow)}` : choice.meta;
+      },
+      get disabled() {
+        const now = usage();
+        if (!now) return choice.disabled;
+        return now.percent > KEEP_CONTEXT_MAX_PERCENT
+          ? `Context is over ${KEEP_CONTEXT_MAX_PERCENT}% full`
+          : undefined;
+      },
+    };
+  });
+}
+
 export function buildCritiqueFeedback(params: {
   planFilePath: string;
   title: string;
@@ -379,15 +425,34 @@ export default async function planCritique(pi: ExtensionAPI) {
     let sliderIdx = slider?.index ?? 0;
     let latestFeedback = "";
 
+    // omp's onChange rebuilds the option list, dropping the Critique row (19.x).
+    // Hold it back while the overlay is open and replay the final position once
+    // a choice is made, before omp reads it. A collab guest's mirror is refreshed
+    // by that same handler, so with a host attached keep the stock behavior.
+    const deferSlider = !isStringOptionArray(options) && !this.collabHost;
     const wrappedSlider: SliderConfig | undefined = slider
       ? {
           ...slider,
           onChange: (idx: number) => {
             sliderIdx = idx;
-            slider.onChange?.(idx);
+            if (!deferSlider) slider.onChange?.(idx);
           },
         }
       : undefined;
+    const movedWindow = (): number | undefined => {
+      if (!slider || sliderIdx === slider.index) return undefined;
+      const role = slider.segments[sliderIdx]?.label;
+      const order = this.session?.settings && host.cycleOrderLookup?.get(this.session.settings);
+      return this.session?.getRoleModelCycle?.(order || undefined)?.models.find(
+        entry => entry.role === role,
+      )?.model.contextWindow;
+    };
+    const liveOptions =
+      deferSlider && !isStringOptionArray(options)
+        ? withLiveKeepChoice(options, movedWindow, contextWindow =>
+            this.session?.getContextUsage?.({ contextWindow }),
+          )
+        : options;
 
     const refineChoice = isStringMode ? "Refine plan" : "refine";
     const wrappedCallbacks: ShowPlanReviewCallbacks = {
@@ -404,7 +469,7 @@ export default async function planCritique(pi: ExtensionAPI) {
         : undefined,
     };
 
-    const injected = injectCritiqueOption(options, wrappedCallbacks);
+    const injected = injectCritiqueOption(liveOptions, wrappedCallbacks);
     const wrappedExtra = wrappedSlider ? { ...extra, slider: wrappedSlider } : extra;
 
     const sessionId =
@@ -420,6 +485,9 @@ export default async function planCritique(pi: ExtensionAPI) {
     );
 
     return resultPromise.then(picked => {
+      if (deferSlider && picked !== undefined && slider && sliderIdx !== slider.index) {
+        slider.onChange?.(sliderIdx);
+      }
       const pickedCritique = isStringMode ? picked === CRITIQUE_LABEL : picked === CRITIQUE_ID;
       if (!pickedCritique) return picked;
 
