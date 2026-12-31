@@ -51,8 +51,8 @@ project with its own `.omp/` config: prefix omp commands with
     outgoing default there whenever you change a chain).
   - `CYCLE_ORDER` (forced), `OFF_CYCLE_ROLES` (`haiku`: out of the
     cycle but kept as a role and in the per-call allowlist; see DECISIONS.md) and
-    `SUB_ROLES` (`*-sub`: the direct Anthropic subscription twins, kept out of
-    the cycle).
+    `SUB_ROLES` (off-cycle direct Anthropic subscription twins). `grok-sub`
+    uses xAI OAuth and is in the cycle after Astra.
   - **Retiring a model** (done for Hydrogen, 2026-12-20) touches four more
     places in this script: the `RETIRED_RE` alternation (strips role values,
     chain keys and chain steps from a live config), the `$gone` role-name list
@@ -73,8 +73,8 @@ project with its own `.omp/` config: prefix omp commands with
 - No OpenRouter Auto Code router (removed 2026-11-19, see
   [DECISIONS.md](DECISIONS.md)): don't re-add one without the router check in
   Gotchas.
-- `omp/setup-model-labels.sh` — appends ` (sub)` to `anthropic/*` and
-  `openai-codex/*` names; re-run when either provider ships models.
+- `omp/setup-model-labels.sh` — appends ` (sub)` to `anthropic/*`,
+  `openai-codex/*`, and `xai-oauth/*` names; re-run when these providers ship models.
 - `omp/setup-zed-models.sh` — writes `~/.omp/agent/zed-models.yml`, the
   `enabledModels` scope that decides what the **Zed omp model picker** (ACP
   `model` select) lists. Regenerated from `modelRoles` on every run of
@@ -90,7 +90,7 @@ project with its own `.omp/` config: prefix omp commands with
 - `zed/.config/zed/settings.json`
   `agent_servers.omp.favorite_config_option_values.model` — hand-maintained
   stars in **omp's** Zed dropdown: one value per cycle model (the OpenRouter
-  row), giving a Favorites section and the
+  row, except `grok-sub`'s xAI OAuth row), giving a Favorites section and the
   `alt-tab` cycle in omp threads. Values are the ACP option ids (the
   `provider/id` the ACP picker probe prints). Update it whenever
   `CYCLE_ORDER` or a cycle role's model changes; a stale id just drops out of
@@ -98,7 +98,8 @@ project with its own `.omp/` config: prefix omp commands with
 - `zed/.config/zed/settings.json` `agent.favorite_models` — **not omp**: the
   native Zed Agent's model selector (zed.dev-hosted models, billed through
   Zed Pro). Hand-maintained: one zed.dev counterpart per omp cycle model, pinned
-  at the top of the selector and cycled with `alt-tab`. It pins, it doesn't
+  at the top of the selector and cycled with `alt-tab`. Zed no longer hosts
+  xAI models, so Grok has no native counterpart. It pins, it doesn't
   filter (Zed has no hide/allowlist setting). Repeated in prose in
   `docs/zed.md` → "Zed Agent's model list" (with Zed prices and the
   Zed-vs-OpenRouter generation gaps). See
@@ -287,7 +288,7 @@ holds provider names) before assuming they are empty.
 4. **Re-run** `bash omp/setup-settings.sh` (regenerates the allowlist and the
    Zed picker scope), then `bash omp/setup-model-labels.sh`. `setup-settings.sh`
    does not call the labels script, and the `(sub)` suffix it keeps on
-   `anthropic/*` and `openai-codex/*` names is the only thing that tells
+   `anthropic/*`, `openai-codex/*`, and `xai-oauth/*` names is what tells
    duplicates apart in Zed's picker. Confirm
    `omp config get task.perCallModelAllow --json` lists the intended models
    and the live-vs-script diffs are clean.
@@ -303,7 +304,7 @@ holds provider names) before assuming they are empty.
    All four should be present, with the `*-sub` roles in the listing.
    **Also update and check the ACP model picker** with "ACP picker probe"
    below: every cycle and `*-sub` model from this round is present, each
-   `anthropic/*` and `openai-codex/*` entry ends in `(sub)`, and nothing you
+   subscription entry ends in `(sub)`, and nothing you
    retired lingers. A new model missing from the picker means its role is
    missing or the pattern did not match: re-run `setup-settings.sh`. Tell the
    user to reload the Zed omp agent; the picker is read when the agent
@@ -361,7 +362,7 @@ p.kill()
 EOF
 ```
 
-Expect the `(sub)` rows (`anthropic/*`) and the OpenRouter rows, sorted by
+Expect the `(sub)` rows (`anthropic/*`, `xai-oauth/*`) and the OpenRouter rows, sorted by
 provider, so an unlabelled `google/gemini-4-neon` lands right after the
 Anthropic rows. Check by content, not row count (it shifts as roles change):
 every cycle and `*-sub` model is present and no retired model (DeepSeek, Kimi,

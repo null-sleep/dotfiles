@@ -761,8 +761,8 @@ One-key launches: see [Adding your own bindings](#custom-bindings).
 **Zed Agent's model list** can't be trimmed: Zed has no hide/allowlist
 setting (`hidden_models`, zed#52347, was closed unmerged, and
 `language_models.*.available_models` only adds or overrides). Instead
-`agent.favorite_models` pins one zed.dev model per omp cycle model, so this
-picker matches the [omp ladder](../plans/omp-model-ladder.md), at the top of
+`agent.favorite_models` pins one zed.dev model per omp cycle model when hosted,
+so this picker follows the [omp ladder](../plans/omp-model-ladder.md), at the top of
 the selector (`alt-tab` cycles them, in Zed's order, not the settings order);
 the full list stays below. Pinned as of 2026-12 ([Zed price per 1M in/out](https://zed.dev/docs/account/zed-hosted-models)):
 GPT-5.6 Terra ($2.20/$13.20), Gemini 4
@@ -776,7 +776,8 @@ the pin once Zed lists Helium.
 Opus and Sonnet are generation gaps too (2026-12-21): omp uses Claude Opus 5.6 and Sonnet
 5.6 on OpenRouter, while Zed hosts only 5.5 so far. Swap those pins once Zed
 lists 5.6.
-Models outside the omp cycle are not pinned.
+Zed no longer hosts xAI models, so Grok has no native favorite. Models outside
+the omp cycle are not pinned.
 
 **Auto-compaction is off** (`agent.auto_compact.enabled: false`) as a
 workaround for a Zed 1.28.1 bug: compacting a Claude thread fails with
@@ -798,10 +799,11 @@ cycle and `Alt+O` preset picker are TUI-only. Unscoped, the ACP picker lists the
 whole catalog (~870), so the `--config` file (`~/.omp/agent/zed-models.yml`,
 written by `omp/setup-zed-models.sh` via `setup-settings.sh`) enables one
 name pattern per model behind omp's chat roles (`*/*claude-opus-5[.-]6`).
-Each then appears once per logged-in source — OpenRouter, Anthropic OAuth,
-ChatGPT (OpenAI Codex) — with subscription entries suffixed ` (sub)`
-(`omp/setup-model-labels.sh`); Bedrock's regional copies are disabled. The
-list is alphabetical, not cycle order, and picking a model leaves the
+Matching OpenRouter, Anthropic OAuth, and xAI Grok OAuth models can appear
+in the list; Bedrock and OpenAI Codex are disabled. Subscription entries
+are suffixed ` (sub)` by `omp/setup-model-labels.sh`. Select
+**Grok 4.7 (sub)** for the xAI OAuth route; it is an omp favorite. The list is
+alphabetical, not cycle order, and picking a model leaves the
 separate Thinking select unchanged. Per-preset agent entries (start on Opus
 at `high` in one click) are parked in
 [`plans/zed-omp-preset-agents.md`](../plans/zed-omp-preset-agents.md).

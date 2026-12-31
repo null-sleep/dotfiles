@@ -12,13 +12,17 @@ applied as PROPOSED.
 
 ## Per-call allowlist and `*-sub` roles
 
-- `task.perCallModelAllow` is derived from `CYCLE_ORDER` + `SUB_ROLES` as
+- `task.perCallModelAllow` is derived from `CYCLE_ORDER` + `OFF_CYCLE_ROLES` + `SUB_ROLES` as
   canonical `provider/id` without `:level`, so the user picks the thinking
   level per call.
 - A bare role name (`sonnet`, `opus`, `haiku`) is the OpenRouter model;
   `X-sub` is the direct Anthropic subscription twin ("the sonnet sub model").
   Agents resolve it from the role name shown in the task tool's model
   listing, which works in any project; don't rely on a repo `AGENTS.md`.
+- `grok-sub` is Grok 4.7 at `high` via xAI OAuth. Keep it after Astra in
+  the cycle as a second opinion, without a metered twin role or a fallback.
+  Placement is for convenience, not a coding-quality ranking. Keep Helium's
+  trial slot; the coding benchmarks don't justify replacing it with Grok.
 - Rejected: a `before_subagent_spawn` extension that rewrites models.
 - Revisit if omp adds provider-aware model aliases, or the listing stops
   showing role names.
@@ -100,9 +104,10 @@ applied as PROPOSED.
 <a id="native-zed-agent-favorites"></a>
 ## Native Zed Agent favorites mirror the omp cycle
 
-- User (2026-11): one zed.dev favorite per omp cycle model, so the native
-  picker matches the ladder. Use the newest generation Zed hosts for each
-  family. Models outside the cycle stay out. Zed only, not omp.
+- User (2026-11): one zed.dev favorite per omp cycle model when hosted, so the
+  native picker follows the ladder. Zed no longer hosts xAI models, so Grok
+  has no native favorite. Use the newest hosted generation of each family.
+  Models outside the cycle stay out. Zed only, not omp.
 - Zed can't hide models (`hidden_models`, zed-industries/zed#52347, closed
   unmerged; `available_models` only adds), so `agent.favorite_models` pins
   instead, and shows the pins in Zed's catalog order, not the settings order.
@@ -119,8 +124,9 @@ applied as PROPOSED.
   `kimi`, `glm-*` or `cheap-l` roles, cycle slots, tags or chain entries;
   `setup-settings.sh` strips them from a live config. Don't re-add them as "newest
   generation" drift.
-- The cycle is an escalation ladder with `default` (Terra) in the middle:
-  `default`, `helium` (trial), `sol`, `sonnet`, `neon`, `opus`, `astra`.
+- The cycle starts at `default` (Terra): `default`, `helium` (trial), `sol`,
+  `sonnet`, `neon`, `opus`, `astra`, `grok-sub` (a second opinion, not an
+  escalation over Astra).
   `sonnet` briefly left the cycle (2026-12-20) and returned after `sol`
   (2026-12-21, OpenRouter 5.6 launch).
   `haiku` is **off-cycle but kept** (user, 2026-12-20: rarely cycled
@@ -135,8 +141,9 @@ applied as PROPOSED.
   the same list price, and one step-down slot is enough. Rationale: Artificial
   Analysis 2026-11 (Sol 6.2 beats Terra on index at similar cost per task) and
   the coding note below.
-- Every role and chain uses only cycle models (or their
-  `*-sub` / Codex twins, or the off-cycle `haiku` above) (user, 2026-11, consistency over Luna's small savings).
+- Built-in roles and fallback chains use cycle models, their `*-sub` or
+  Codex twins, or off-cycle Haiku (user, 2026-11, consistency over Luna's
+  small savings). Grok OAuth is selectable, not a built-in role target.
   `commit` -> Haiku `:medium`, `advisor` -> Haiku `:high` (cheap, different
   family from the Terra default; its 100K window means more advisor
   compaction). The `luna` and `oa-s` roles and the Luna chain are gone; `RETIRED_RE` in `setup-settings.sh` strips them from a

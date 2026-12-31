@@ -48,7 +48,8 @@ DEFAULT_ROLES='{
   "oa-l": "openai-codex/gpt-6.2-sol:xhigh",
   "sonnet-sub": "anthropic/claude-sonnet-5-5:high",
   "opus-sub": "anthropic/claude-opus-5-5:high",
-  "haiku-sub": "anthropic/claude-haiku-5-5:medium"
+  "haiku-sub": "anthropic/claude-haiku-5-5:medium",
+  "grok-sub": "xai-oauth/grok-4.7:high"
 }'
 DEFAULT_MODEL_TAGS='{
   "med-vision": {"name": "med-vision"},
@@ -58,7 +59,8 @@ DEFAULT_MODEL_TAGS='{
   "astra": {"name": "astra"},
   "opus": {"name": "opus"},
   "neon": {"name": "neon"},
-  "helium": {"name": "helium"}
+  "helium": {"name": "helium"},
+  "grok-sub": {"name": "grok-sub"}
 }'
 DEFAULT_FALLBACK_CHAINS='{
   "openrouter/openai/gpt-6.1-terra": [
@@ -122,8 +124,8 @@ roles="$(omp config get modelRoles --json | jq -c '.value // {}')"
 # selector to sol and copy the old default to terra (default itself is left
 # alone), and alias the built-in smol/tiny/slow roles to the new names so
 # background features keep a cheap or strong model.
-# Roles use only the cycle's models. Selectors naming a retired provider
-# (DeepSeek, Moonshot/Kimi, Z.AI/GLM) or a model dropped from the cycle (GPT-6
+# Selectors naming a retired provider (DeepSeek, Moonshot/Kimi, Z.AI/GLM)
+# or a model dropped from the cycle (GPT-6
 # Luna, Astra through 6.2, Gemini 4 Carbon, the OpenRouter Auto Code router) are
 # matched in role values, chain keys and chain steps. A role whose value
 # (string or array) matches, or is an `@alias` to a deleted role, is reset to
@@ -192,18 +194,17 @@ else
   echo "retry.fallbackChains presets already set — left as-is."
 fi
 
-CYCLE_ORDER='["default","helium","sol","sonnet","neon","opus","astra"]'
+CYCLE_ORDER='["default","helium","sol","sonnet","neon","opus","astra","grok-sub"]'
 # Roles kept out of the Ctrl+P/Alt+O cycle but still in use: haiku backs smol,
 # tiny, commit and advisor (cheap background work) and stays selectable per
 # call. Removed from the cycle 2026-12-20 (unused there); keep the role.
 # sonnet returned to the cycle after sol on 2026-12-21 (OpenRouter 5.6 launch).
 # fable / fable-sub retired 2026-12-29 (Opus 5.6 outperforms it at ~1/3 cost/task).
 OFF_CYCLE_ROLES='["haiku"]'
-# Direct Anthropic subscription twins of cycle models: selectable per call
-# ("use the sonnet sub model"), kept out of the Ctrl+P/Alt+O cycle.
+# Off-cycle Anthropic subscription models, selectable per call.
 SUB_ROLES='["sonnet-sub","opus-sub","haiku-sub"]'
 omp config set cycleOrder "$CYCLE_ORDER"
-# Per-call subagent models: the cycle's models plus their subscription twins,
+# Per-call subagent models: cycle, off-cycle and subscription roles,
 # at any thinking level. Entries are canonical provider/id (no :level, no
 # globs), derived from the roles so the lists cannot drift.
 per_call_allow="$(jq -c --argjson cycle "$CYCLE_ORDER" --argjson sub "$SUB_ROLES" --argjson off "$OFF_CYCLE_ROLES" '

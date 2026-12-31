@@ -1439,9 +1439,9 @@ to the current defaults, and only when they still match a known stock value.
 The script also fills in an absolute `gopls` command in `lsp.json` when absent,
 so OMP's LSP worker does not depend on the PATH of the terminal or GUI process
 that launched it. The script
-**forces** the repo-owned seven-preset model cycle — `default`,
-`helium`, `sol`, `sonnet`, `neon`, `opus`, `astra` —
-an escalation ladder starting on `default` (Terra). Use `Ctrl+P`/`Shift+Ctrl+P`
+**forces** the repo-owned eight-preset model cycle — `default`,
+`helium`, `sol`, `sonnet`, `neon`, `opus`, `astra`, `grok-sub` —
+starting on `default` (Terra). Use `Ctrl+P`/`Shift+Ctrl+P`
 to cycle, or `Alt+O` for the fuzzy picker. `smol` and `tiny` alias `@haiku`;
 `slow` aliases `@sol`. `haiku` is out of the cycle but stays a role
 (`smol`, `tiny`, `commit` and `advisor`) and stays selectable per call.
@@ -1450,8 +1450,8 @@ OpenRouter; `astra` selects GPT-6.3 Astra at `high` for hard coding.
 The script also forces local
 project-summary memory, hidden thinking blocks (revealed with `Ctrl+T` without
 omitting provider summaries), per-call subagent models (`task.perCallModel:
-on`, narrowed by `task.perCallModelAllow` to the cycle's models and the
-`*-sub` Anthropic subscription roles, at any thinking level; see
+on`, narrowed by `task.perCallModelAllow` to the cycle, off-cycle Haiku, and
+`*-sub` subscription roles, at any thinking level; see
 [Subagents](docs/omp.md#subagents)), the theme pair and status line below, plus the
 `web` role and fallback chain: Parallel, Exa, Firecrawl, DuckDuckGo, then
 Public Web (no keys needed). Hosted search is omitted to avoid an Anthropic fallback.
@@ -1465,9 +1465,11 @@ pricing, and preferred reasoning levels change; keep `DEFAULT_ROLES`,
 OpenRouter Claude Sonnet 5.6/Opus 5.6 (`sonnet-sub`/`opus-sub` stay on 5.5
 until an omp release after 19.8.6 includes direct Anthropic 5.6).
 
-Anthropic subscription models get their own `*-sub` roles (`sonnet-sub`,
-`opus-sub`, `haiku-sub`) outside the cycle, for per-call subagent
-selection. The update procedure for a round of new models is the
+Subscription roles are selectable per subagent call: `sonnet-sub`, `opus-sub`,
+and `haiku-sub` use Anthropic and stay outside the cycle; `grok-sub` uses Grok
+4.7 at `high` via xAI Grok OAuth and follows Astra in the cycle. Select
+**xAI Grok OAuth** in `omp login` to use
+`grok-sub`. The update procedure for a round of new models is the
 `omp-models-sync` skill (`agents/.agents/skills/omp-models-sync/SKILL.md`).
 
 There is no OpenRouter Auto Code router: it routed only among models
@@ -1475,13 +1477,12 @@ OpenRouter had measured (in practice Sol, Sonnet and Opus) and omp showed
 `auto-code` instead of the model that ran. See
 [Providers and model roles](docs/omp.md#models).
 
-After `omp login` with Anthropic OAuth or ChatGPT (OpenAI Codex), the
-subscription models share display names with their `openrouter/*` twins, and
-Zed's ACP model picker shows only the name.
-`bash ~/src/dotfiles/omp/setup-model-labels.sh` suffixes every `anthropic/*`
-and `openai-codex/*` name with ` (sub)` through `modelOverrides` in the same
-file, leaving hand-set names alone. It lists models live, so re-run it when
-either provider ships new ones; `omp/tests/model-labels-config.sh` covers it.
+Subscription models can share names with their OpenRouter twins in Zed's ACP
+model picker. After logging in, run
+`bash ~/src/dotfiles/omp/setup-model-labels.sh` to add ` (sub)` to names from
+`anthropic`, `openai-codex`, and `xai-oauth`, leaving hand-set names alone.
+Re-run it when those providers ship new models;
+`omp/tests/model-labels-config.sh` covers it.
 
 #### Local memory
 

@@ -20,6 +20,10 @@ case "$*" in
     printf '%s\n' '{"models":[
       {"provider":"openai-codex","id":"gpt-6-luna","name":"GPT-6 Luna"},
       {"provider":"openrouter","id":"openai/gpt-6-luna","name":"GPT-6 Luna"}]}' ;;
+  "models xai-oauth --json")
+    printf '%s\n' '{"models":[
+      {"provider":"xai-oauth","id":"grok-4.7","name":"Grok 4.7"},
+      {"provider":"openrouter","id":"x-ai/grok-4.7","name":"Grok 4.7"}]}' ;;
   "config get modelRoles --json")
     printf '%s\n' '{"value":{"oa-l":"openai-codex/gpt-6.1-sol:xhigh, openai-codex/gpt-6-astra:high","oa-x":["@oa-l","anthropic/claude-mythos-5-2"],"default":"openrouter/openai/gpt-6.1-terra:high"}}' ;;
   "models find gpt-6.1-sol --json")
@@ -53,6 +57,8 @@ ruby -ryaml -e '
   raise "unrelated provider changed" unless providers.dig("openrouter", "modelOverrides", "openrouter/auto-code", "contextWindow") == 1_000_000
   raise "openrouter model labelled" if providers.dig("openrouter", "modelOverrides").key?("anthropic/claude-sonnet-5.5")
   raise "openrouter model labelled" if providers.dig("openrouter", "modelOverrides").key?("openai/gpt-6-luna")
+  raise "openrouter model labelled" if providers.dig("openrouter", "modelOverrides").key?("x-ai/grok-4.7")
+  raise "Grok OAuth suffix missing" unless providers.dig("xai-oauth", "modelOverrides", "grok-4.7", "name") == "Grok 4.7 (sub)"
   raise "codex suffix missing" unless providers.dig("openai-codex", "modelOverrides", "gpt-6-luna", "name") == "GPT-6 Luna (sub)"
   raise "role-only codex model unlabelled" unless providers.dig("openai-codex", "modelOverrides", "gpt-6.1-sol", "name") == "GPT-6.1 Sol (sub)"
   raise "comma-list role entry unlabelled" unless providers.dig("openai-codex", "modelOverrides", "gpt-6-astra", "name") == "GPT-6 Astra (sub)"

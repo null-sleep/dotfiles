@@ -1,8 +1,6 @@
 #!/bin/bash
-# Suffix subscription-provider model names with " (sub)" so the Claude
-# (anthropic) and ChatGPT (openai-codex) subscription models stand apart from
-# their identically named openrouter/* twins in pickers that show only the
-# name (Zed's ACP model selector).
+# Suffix subscription model names with " (sub)" to distinguish them from
+# their OpenRouter twins in name-only pickers such as Zed's ACP model selector.
 set -euo pipefail
 
 config_dir="$(omp config path)"
@@ -17,16 +15,15 @@ if [[ ! -e "$config_dir/models.yml" && ! -e "$config_dir/models.yaml" && -e "$co
   fi
 fi
 
-providers=(anthropic openai-codex)
 ruby -rjson -ryaml -ropen3 -e '
   suffix = " (sub)"
   dir = ARGV.fetch(0)
-  wanted = ARGV.drop(1)
+  vendors = { "anthropic" => "anthropic", "openai-codex" => "openai", "xai-oauth" => "x-ai" }
   yml = File.join(dir, "models.yml")
   yaml = File.join(dir, "models.yaml")
   path = File.exist?(yml) || !File.exist?(yaml) ? yml : yaml
   raise "#{path}: refusing to replace a symlink" if File.symlink?(path)
-  models = wanted.flat_map do |provider|
+  models = vendors.flat_map do |provider, _|
     out, status = Open3.capture2("omp", "models", provider, "--json")
     raise "omp models #{provider} failed" unless status.success?
     JSON.parse(out).fetch("models").select { |m| m["provider"] == provider }
@@ -45,8 +42,8 @@ ruby -rjson -ryaml -ropen3 -e '
     .flat_map { |v| v.split(",") }.map(&:strip).reject { |s| s.empty? || s.start_with?("@") }
   selectors.each do |selector|
     provider, id = selector.sub(/:[a-z]+\z/, "").sub(/@.*\z/, "").split("/", 2)
-    next unless wanted.include?(provider) && id && !id.empty? && !known.include?([provider, id])
-    vendor = provider == "anthropic" ? "anthropic" : "openai"
+    vendor = vendors[provider]
+    next unless vendor && id && !id.empty? && !known.include?([provider, id])
     twin_id = provider == "anthropic" ? id.gsub(/(\d)-(\d)/, "\\1.\\2") : id
     out, status = Open3.capture2("omp", "models", "find", twin_id, "--json")
     next unless status.success?
@@ -97,4 +94,4 @@ ruby -rjson -ryaml -ropen3 -e '
     counts = models.group_by { |m| m["provider"] }.map { |p, ms| "#{ms.length} #{p}" }.join(", ")
     puts "Labelled #{counts} models in #{path}"
   end
-' "$config_dir" "${providers[@]}"
+' "$config_dir"

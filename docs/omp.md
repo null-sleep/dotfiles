@@ -181,15 +181,13 @@ Claude Code's subagent model choice. The selector must be an exact
 `provider/model-id[:level]` the config already routes to — not a `@role`
 alias — and an unmatched one fails rather than substituting. It conflicts
 with an agent's `task.agentModelOverrides` entry or a `^model:level` prompt
-tag. `task.perCallModelAllow` is derived from `cycleOrder` plus the
-`*-sub` roles: each role's model as a canonical `provider/model-id` with no
-`:level`, so those models are selectable per call at any thinking level (for
-example `openrouter/anthropic/claude-opus-5.6:low` or `:xhigh`). The `*-sub`
-roles (`sonnet-sub`, `opus-sub`, `haiku-sub`) are the direct
-Anthropic subscription models, kept out of `cycleOrder`; plain "sonnet" or
-"opus" means the OpenRouter one, so say "the sonnet sub model" for the
-subscription one. Anthropic's catalog ids use dashes
-(`anthropic/claude-sonnet-5-5`). Models reachable only through other roles
+tag. `task.perCallModelAllow` is derived from `cycleOrder`, off-cycle Haiku,
+and the `*-sub` roles. It stores canonical `provider/model-id` selectors
+without `:level`, so you can choose the thinking level per call. Use
+`xai-oauth/grok-4.7:high` for `grok-sub`. Plain "sonnet" or "opus" means the
+OpenRouter model; say "the sonnet sub model" for the direct Anthropic model.
+Anthropic's catalog ids use dashes (`anthropic/claude-sonnet-5-5`). Models
+reachable only through other roles
 (`oa-*`) still route normally; they just can't be picked
 per call.
 
@@ -404,6 +402,7 @@ cycleOrder:
   - neon
   - opus
   - astra
+  - grok-sub
 modelRoles:
   default: openrouter/openai/gpt-6.1-terra:high
   haiku: openrouter/anthropic/claude-haiku-5.5:medium
@@ -417,15 +416,16 @@ modelRoles:
   neon: openrouter/google/gemini-4-neon:xhigh
   opus: openrouter/anthropic/claude-opus-5.6:high
   astra: openrouter/openai/gpt-6.3-astra:high
+  grok-sub: xai-oauth/grok-4.7:high
 ```
 
 Existing role assignments survive setup re-runs; only missing role and tag keys
 are seeded. The first run on a machine without a `terra` role migrates the old
 `slow` selector to `sol` and copies the old `default` to `terra`.
 `terra` stays a role but is not in the cycle, since `default` selects the same
-model. `setup-settings.sh` pins `cycleOrder` to the sequence above, an
-escalation ladder with `default` (Terra) as the starting point: `Ctrl+P`
-climbs (Helium, Sol, Sonnet, Neon, Opus, Astra). Nothing sits below
+model. `setup-settings.sh` pins `cycleOrder` to the sequence above, a
+cycle with `default` (Terra) as the starting point: `Ctrl+P` advances through
+Helium, Sol, Sonnet, Neon, Opus, Astra, and Grok OAuth. Nothing sits below
 Terra: `haiku` was dropped from the cycle (2026-12-20, unused there) but stays
 a role for `smol`, `tiny`, `commit` and `advisor`, and stays selectable per
 call (`OFF_CYCLE_ROLES` in `setup-settings.sh`). `sonnet` briefly left the
@@ -434,8 +434,8 @@ cycle on 2026-12-20 and returned after `sol` on 2026-12-21 with OpenRouter 5.6.
 Hydrogen (2026-12-20) at the same list price ($1.50/$7.50): reported general
 index about 55 (Hydrogen and Terra 51, Sonnet 52, Neon 61) with over 40% fewer
 output tokens. The `high` level is a default, not a measured setting.
-Every role uses a cycle model (or its `*-sub` / Codex twin, or off-cycle Haiku): `commit` and
-`advisor` run on Haiku, `task`/`vision` on Terra, `plan` on Opus. Setup
+The built-in `commit` and `advisor` roles run on Haiku, `task`/`vision` on
+Terra, and `plan` on Opus. Setup
 removes retired Luna, pre-6.3 Astra and Carbon chain entries, and resets
 stock roles that still use those models. Why these models and this order:
 [the model ladder](../plans/omp-model-ladder.md). A new session starts on the
@@ -443,10 +443,10 @@ stock roles that still use those models. Why these models and this order:
 opens the extension's fuzzy picker over the same effective configuration and
 applies the selected role's model and thinking suffix.
 
-Beyond the cycle, `DEFAULT_ROLES` also seeds `*-sub` roles (`sonnet-sub`,
-`opus-sub`, `haiku-sub`) for the direct Anthropic subscription models. They
-are not in `cycleOrder`; they exist so a per-call subagent can use "the sonnet
-sub model" (see [Subagents](#subagents)). `fable` and `fable-sub` were retired
+The `*-sub` roles are selectable per subagent call (see [Subagents](#subagents)).
+`sonnet-sub`, `opus-sub`, and `haiku-sub` use Anthropic and stay out of the
+cycle. `grok-sub` uses xAI Grok OAuth and follows Astra; its position is for
+convenience, not a quality ranking. It has no fallback. `fable` and `fable-sub` were retired
 on 2026-12-29 after Opus 5.6 surpassed Fable 5.2 at about a third of the cost
 per task. The live config
 can drift from the seeded defaults because seeding is fill-in-only; the

@@ -10,7 +10,9 @@ The user chooses subagent models per call (`task.perCallModel`), either by
 naming one ("use opus", "the sonnet sub model") or by leaving it to you.
 
 - A bare name such as `sonnet`, `opus`, or `haiku` means the OpenRouter model.
-  "sub" means the direct Anthropic subscription model (the `*-sub` roles).
+  "sub" means the direct subscription model (the `*-sub` roles): Anthropic for
+  those three, xAI for `grok-sub`. Grok has no OpenRouter role, so plain "grok"
+  also means `grok-sub`.
   Map the user's words to the exact id from the approved-model listing in the
   task tool description, which shows each model's role name; ids are matched
   literally, and Anthropic's direct ids use dashes (`claude-sonnet-5-5`).
