@@ -17,26 +17,25 @@ short standing rules. Earlier history: [omp-model-setup-2026-11.md](omp-model-se
 
 ## If you only read one thing
 
-- Climb only when the rung below failed: Terra by default, then Sol, then
-  Sonnet as a Claude side step, then Neon or Astra, with Opus as a Claude
-  alternative. Fable is the last resort.
+- Start on Terra, then try Helium, Sol, Sonnet, Neon, Opus or Astra as needed.
+  Grok 4.7 OAuth follows Astra for convenience as a second opinion, not as a
+  stronger coding rung.
 - **Coding benchmarks decide the top of the ladder**, not the general
   Intelligence Index: only two of its nine evals are coding. Use the
   Artificial Analysis Coding Agent Index and its components.
 - Rank on **cost and time per task**, not list price. Verbose models cost
   several times their list price suggests, and terse ones (Astra) far less.
-- Every role and fallback chain uses only cycle models (or their `*-sub` /
-  Codex twins, or the off-cycle `haiku` role). Every OpenRouter cycle model has a chain: a cross-vendor
-  OpenRouter peer first, then a direct Anthropic subscription model last (the
-  exit from an OpenRouter-wide failure). Fable's chain goes to OpenRouter Opus.
+- Every OpenRouter cycle model has a chain: a cross-vendor OpenRouter peer
+  first, then a direct Anthropic subscription model last (the exit from an
+  OpenRouter-wide failure). Grok OAuth has no fallback configured.
 - **No router.** OpenRouter Auto Code only routed among models it had
   measured (Sol, Sonnet, Opus in practice) and omp never showed which one ran;
   pick the rung yourself.
 
 ## The ladder
 
-`cycleOrder` (escalation ladder with `default` in the middle):
-`default` (Terra), `helium` (trial), `sol`, `sonnet`, `neon`, `astra`, `opus`, `fable`.
+`cycleOrder` (starting at `default`):
+`default` (Terra), `helium` (trial), `sol`, `sonnet`, `neon`, `opus`, `astra`, `grok-sub`.
 A new session starts on the `default` role, not the first slot or the last
 model used. `Ctrl+P` climbs; nothing sits below Terra. One role is
 **off-cycle but kept** (`OFF_CYCLE_ROLES` in `setup-settings.sh`), still
@@ -50,9 +49,9 @@ selectable per call: `haiku` (backs `commit`, `advisor`, `smol`, `tiny`).
 | off-cycle | `haiku` | Claude Haiku 5.5 | Trivial edits, quick questions; also `commit`, `advisor`, `smol`, `tiny` |
 | 2 (side step) | `sonnet` | Claude Sonnet 5.6 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); OpenRouter 5.6 ($2/$10, 1M ctx), `sonnet-sub` still 5.5 until omp > 19.8.6 |
 | 3 | `neon` | Gemini 4 Neon (`xhigh`) | Hard coding and agent work; codebase questions; long context, audio/video input |
-| 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations; try before Opus |
 | 3 | `opus` | Claude Opus 5.6 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role; OpenRouter 5.6 ($4/$20, 1M ctx), `opus-sub` still 5.5 until omp > 19.8.6 |
-| last | `fable` | Claude Fable 5.2 (subscription) | Hard problems nothing else solved |
+| 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations |
+| last | `grok-sub` | Grok 4.7 (`high`, xAI OAuth) | A second opinion; placed after Astra for convenience, not as a coding escalation |
 
 ### Picking a model in practice
 
@@ -93,9 +92,9 @@ then the OpenRouter cycle models. Type to filter instead of scrolling.
 
 Adopted: **favorites.** `agent_servers.omp.favorite_config_option_values.model`
 in `zed/.config/zed/settings.json` stars the eight cycle models (OpenRouter
-rows, Fable as the subscription row). Zed then shows a "Favorites" section above
+rows plus Grok's xAI OAuth row). Zed then shows a "Favorites" section above
 the full list and `alt-tab` cycles only those in an omp thread, skipping the
-`(sub)` twins and the direct-Gemini duplicate. Both follow omp's option order,
+other `(sub)` twins and the direct-Gemini duplicate. Both follow omp's option order,
 not the order in settings (Zed `config_options.rs`). Keep the list equal to the
 cycle when the cycle changes. The native Zed Agent picker behaves the same way:
 `agent.favorite_models` is read as a set and shown in Zed's catalog order (seen
@@ -103,7 +102,8 @@ cycle when the cycle changes. The native Zed Agent picker behaves the same way:
 its Recommended section and full catalog can't be hidden. Its favorites mirror
 the cycle with the newest model Zed hosts for each line (currently Terra hosts
 GPT-5.6 Terra, Helium pins Gemini 4 Hydrogen, and Opus/Sonnet stay on 5.5 until
-Zed hosts 5.6).
+Zed hosts 5.6). Zed no longer hosts xAI models, so there is no Grok favorite
+in the native picker.
 
 Options considered, not adopted:
 

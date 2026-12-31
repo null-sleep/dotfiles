@@ -374,8 +374,8 @@
         "threads_sidebar": {
             "default_width": 222.0,
         },
-        // One zed.dev model per omp cycle model, so this picker matches the
-        // omp ladder (Zed hosts GPT-5.6 Terra rather than GPT-6.1 Terra).
+        // One zed.dev model per omp cycle model when hosted (Zed has no Grok;
+        // it hosts GPT-5.6 Terra rather than GPT-6.1 Terra).
         // Pinned at the top of the model selector and cycled with alt-tab,
         // in Zed's order, not this one. Pinning does not filter the full list:
         // Zed has no hide/allowlist
@@ -421,9 +421,9 @@
             },
             // Starred models in omp's dropdown: a "Favorites" section on top
             // and the alt-tab cycle in omp threads. One entry per omp cycle
-            // model (OpenRouter rows), so the (sub) twins and the direct-Gemini
-            // duplicate stay out of alt-tab. Zed shows them in omp's order,
-            // not this one. Starring in the UI rewrites this list. See
+            // model: OpenRouter rows plus Grok's xAI OAuth row. Other (sub)
+            // twins and the direct-Gemini duplicate stay out of alt-tab. Zed
+            // shows them in omp's order, not this one. Starring rewrites this list. See
             // plans/omp-model-ladder.md.
             "favorite_config_option_values": {
                 "model": [
@@ -433,7 +433,8 @@
                     "openrouter/anthropic/claude-sonnet-5.6",
                     "openrouter/google/gemini-4-neon",
                     "openrouter/anthropic/claude-opus-5.6",
-                    "openrouter/openai/gpt-6.3-astra"
+                    "openrouter/openai/gpt-6.3-astra",
+                    "xai-oauth/grok-4.7"
                 ]
             },
             "type": "custom",
