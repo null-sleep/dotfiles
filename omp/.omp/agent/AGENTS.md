@@ -15,7 +15,7 @@ naming one ("use opus", "the sonnet sub model") or by leaving it to you.
   also means `grok-sub`.
   Map the user's words to the exact id from the approved-model listing in the
   task tool description, which shows each model's role name; ids are matched
-  literally, and Anthropic's direct ids use dashes (`claude-sonnet-5-5`).
+  literally, and Anthropic's direct ids use dashes (`claude-sonnet-5-6`).
 - Include a thinking level (`:low` ... `:max`) when it matters; without one the
   agent's own level is used.
 - Per-call selection has no automatic fallback. This is a standing user
@@ -42,7 +42,7 @@ for the user. In a Zed (ACP) thread plan mode keeps the thread's model; only
 the model dropdown decides, and `modelRoles.plan` is ignored there. So when
 the user wants to plan on a particular model, tell them which exact dropdown
 entry to pick, including the version and any `(sub)` suffix (for example
-"Claude Opus 5.5 (sub)" versus "Claude Opus 5.5"), and do not offer a model
+"Claude Opus 5.6 (sub)" versus "Claude Opus 5.5"), and do not offer a model
 choice through `ask`: the answer would change nothing. Picking some models
 resets the thinking level, so tell them to check it after switching.
 

@@ -118,7 +118,7 @@ project with its own `.omp/` config: prefix omp commands with
   the `DECISIONS.md` cycle/trial entries. Also in `docs/omp.md`: the Advisor
   paragraph, Per-call model paragraph, the Auto Code removal note, the Plan
   mode section's `plan` role and thinking finding, and "ACP-specific catches"
-  under "Zed — ACP thread or terminal". And `omp/.omp/agent/AGENTS.md` (names `claude-sonnet-5-5`). `plans/` files are
+  under "Zed — ACP thread or terminal". And `omp/.omp/agent/AGENTS.md` (names `claude-sonnet-5-6`). `plans/` files are
   historical decision records; do not rewrite their model ids.
 - Tests `omp/tests/*.sh` use fixture ids; touch them only when behavior
   changes, not on every model bump.
@@ -165,7 +165,7 @@ than editing silently, since each tool has its own catalog and price list.
 ## Gotchas
 
 - OpenRouter ids are dotted (`openrouter/anthropic/claude-sonnet-5.5`); the
-  direct Anthropic catalog uses dashes (`anthropic/claude-sonnet-5-5`).
+  direct Anthropic catalog uses dashes (`anthropic/claude-sonnet-5-6`).
   Per-call `model` is matched **literally** against the catalog: verify every
   new id with `omp models find <name> --json` and use the returned
   `selector`. Role aliases (`@sonnet`), globs and partial ids are rejected.

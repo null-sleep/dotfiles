@@ -37,6 +37,8 @@ applied as PROPOSED.
   has a ZDR endpoint and appears in the account catalog, remove its
   `RETIRED_RE` exclusion and bump the defaults, live roles, chains, and
   Zed omp favorite together.
+- The pin covers OpenRouter only. `opus-sub`, `sonnet-sub` and the direct
+  Anthropic fallback tails use 5.6 (user, 2026-12-31).
 - `fable` and `fable-sub` (`anthropic/claude-fable-5-2:high`) were retired
   2026-12-29: Opus 5.6 surpasses Fable 5.2 on AA Intelligence, AA Coding Agent
   and Vals Terminal-Bench 4.1 at about a third of the cost per task.

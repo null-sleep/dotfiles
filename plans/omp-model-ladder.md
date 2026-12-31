@@ -6,8 +6,8 @@ benchmarks; the Auto Code router removed); revised 2026-12-14 to add GPT-6.3
 Astra; revised 2026-12-20 (Gemini Helium replaced Gemini 4 Hydrogen in the
 trial slot; Haiku and Sonnet left the cycle but stay roles); revised 2026-12-21
 (OpenRouter Opus and Sonnet bumped to 5.6 at the same list price; `sonnet`
-returned to the cycle after `sol`; `*-sub` and Zed hosted stay on 5.5 until
-available). Covers the omp cycle, roles, fallback chains and Zed favorites. It
+returned to the cycle after `sol`; Zed hosted stays on 5.5 until
+available); revised 2026-12-31 (`opus-sub`/`sonnet-sub` bumped to 5.6). Covers the omp cycle, roles, fallback chains and Zed favorites. It
 records which models this setup uses, in what order, and why, so the next
 round of model releases can be judged the same way instead of
 from scratch. The how-to for applying a change is the
@@ -47,9 +47,9 @@ selectable per call: `haiku` (backs `commit`, `advisor`, `smol`, `tiny`).
 | trial | `helium` | Gemini Helium (`high`) | Terra-level work when speed matters; replaced Hydrogen at the same $1.50/$7.50. Reported index about 55 with over 40% fewer output tokens than Hydrogen; `high` and its coding score are unmeasured here |
 | 2 | `sol` | GPT-6.2 Sol | Terra's answer wasn't good enough; multi-step work, review |
 | off-cycle | `haiku` | Claude Haiku 5.5 | Trivial edits, quick questions; also `commit`, `advisor`, `smol`, `tiny` |
-| 2 (side step) | `sonnet` | Claude Sonnet 5.6 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); OpenRouter 5.6 ($2/$10, 1M ctx), `sonnet-sub` still 5.5 until omp > 19.8.6 |
+| 2 (side step) | `sonnet` | Claude Sonnet 5.6 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); OpenRouter 5.6 ($2/$10, 1M ctx), `sonnet-sub` also 5.6 |
 | 3 | `neon` | Gemini 4 Neon (`xhigh`) | Hard coding and agent work; codebase questions; long context, audio/video input |
-| 3 | `opus` | Claude Opus 5.5 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role. Opus 5.6 has no OpenRouter ZDR endpoint. |
+| 3 | `opus` | Claude Opus 5.5 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role. Opus 5.6 has no OpenRouter ZDR endpoint; `opus-sub` is 5.6. |
 | 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations |
 | last | `grok-sub` | Grok 4.7 (`high`, xAI OAuth) | A second opinion; placed after Astra for convenience, not as a coding escalation |
 
@@ -206,9 +206,8 @@ Output speed (tokens per second, where measured): Sonnet 147, Opus 118, Neon
   cheaper per task) and kept its role, chain, `sonnet-sub` and Zed favorites.
   The 5.6 bump kept list prices ($2/$10 for Sonnet, $4/$20 for Opus, 1M ctx,
   128K max out, adaptive-only thinking). Benchmarks above are still 5.5;
-  re-measure once 5.6 scores publish. `sonnet-sub`, `opus-sub`, and `*-sub`
-  fallback tail steps stay on 5.5 until an omp release after `19.8.6` ships
-  commit `971bfb7` (direct Anthropic 5.6 + `between_tools` removal).
+  re-measure once 5.6 scores publish. `sonnet-sub`, `opus-sub` and the
+  direct Anthropic fallback tails moved to 5.6 on 2026-12-31 (needs omp > 19.8.6).
 - **Sonnet was a side step.** Same list price as Sol but about 10x the cost per
   task on the general index; on coding it scores 56.3, well above Sol and
   Astra. Online opinion (Sol 6.1 vs Sonnet 5.5) is a near tie split by

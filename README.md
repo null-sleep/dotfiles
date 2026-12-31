@@ -1464,7 +1464,7 @@ pricing, and preferred reasoning levels change; keep `DEFAULT_ROLES`,
 `DEFAULT_FALLBACK_CHAINS`, and `cycleOrder` coherent. `sonnet` uses OpenRouter
 Claude Sonnet 5.6. `opus` and `plan` stay on OpenRouter Claude Opus 5.5 until
 Opus 5.6 has a Zero Data Retention (ZDR) endpoint on OpenRouter.
-`sonnet-sub` and `opus-sub` still use direct Anthropic 5.5.
+`sonnet-sub` and `opus-sub` use direct Anthropic 5.6 (needs omp > 19.8.6).
 
 Subscription roles are selectable per subagent call: `sonnet-sub`, `opus-sub`,
 and `haiku-sub` use Anthropic and stay outside the cycle; `grok-sub` uses Grok

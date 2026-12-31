@@ -186,7 +186,7 @@ and the `*-sub` roles. It stores canonical `provider/model-id` selectors
 without `:level`, so you can choose the thinking level per call. Use
 `xai-oauth/grok-4.7:high` for `grok-sub`. Plain "sonnet" or "opus" means the
 OpenRouter model; say "the sonnet sub model" for the direct Anthropic model.
-Anthropic's catalog ids use dashes (`anthropic/claude-sonnet-5-5`). Models
+Anthropic's catalog ids use dashes (`anthropic/claude-sonnet-5-6`). Models
 reachable only through other roles
 (`oa-*`) still route normally; they just can't be picked
 per call.
@@ -505,28 +505,28 @@ retry:
   fallbackChains:
     openrouter/openai/gpt-6.1-terra:
       - openrouter/openai/gpt-6.2-sol:xhigh
-      - anthropic/claude-opus-5-5:high
+      - anthropic/claude-opus-5-6:high
     openrouter/openai/gpt-6.2-sol:
       - openrouter/openai/gpt-6.1-terra:high
-      - anthropic/claude-opus-5-5:high
+      - anthropic/claude-opus-5-6:high
     openrouter/openai/gpt-6.3-astra:
       - openrouter/anthropic/claude-opus-5.5:high
-      - anthropic/claude-opus-5-5:high
+      - anthropic/claude-opus-5-6:high
     openrouter/anthropic/claude-opus-5.5:
       - openrouter/openai/gpt-6.2-sol:xhigh
-      - anthropic/claude-opus-5-5:high
+      - anthropic/claude-opus-5-6:high
     openrouter/anthropic/claude-sonnet-5.6:
       - openrouter/openai/gpt-6.1-terra:high
-      - anthropic/claude-sonnet-5-5:high
+      - anthropic/claude-sonnet-5-6:high
     openrouter/anthropic/claude-haiku-5.5:
       - openrouter/google/gemini-helium:high
       - anthropic/claude-haiku-5-5:medium
     openrouter/google/gemini-4-neon:
       - openrouter/openai/gpt-6.2-sol:xhigh
-      - anthropic/claude-opus-5-5:high
+      - anthropic/claude-opus-5-6:high
     openrouter/google/gemini-helium:
       - openrouter/openai/gpt-6.1-terra:high
-      - anthropic/claude-sonnet-5-5:high
+      - anthropic/claude-sonnet-5-6:high
 ```
 
 `retry.modelFallback` is on by default. Model-selector keys apply whenever

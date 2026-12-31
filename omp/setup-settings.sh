@@ -23,8 +23,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$(mktemp -d)"
 
 # OpenRouter Opus 5.6 has no ZDR route. Keep `opus` and `plan` on 5.5.
-# `sonnet-sub` and `opus-sub` stay on 5.5 until an omp release after 19.8.6
-# ships the direct Anthropic 5.6 catalog entries (commit 971bfb7).
+# Direct Anthropic Opus/Sonnet 5.6 (`*-sub`, fallback tails) need omp > 19.8.6.
 # See agents/.agents/skills/omp-models-sync/SKILL.md.
 DEFAULT_ROLES='{
   "default": "openrouter/openai/gpt-6.1-terra:high",
@@ -47,8 +46,8 @@ DEFAULT_ROLES='{
   "med-vision": "openrouter/openai/gpt-6.1-terra:high",
   "oa-m": "openai-codex/gpt-6.1-terra:high",
   "oa-l": "openai-codex/gpt-6.2-sol:xhigh",
-  "sonnet-sub": "anthropic/claude-sonnet-5-5:high",
-  "opus-sub": "anthropic/claude-opus-5-5:high",
+  "sonnet-sub": "anthropic/claude-sonnet-5-6:high",
+  "opus-sub": "anthropic/claude-opus-5-6:high",
   "haiku-sub": "anthropic/claude-haiku-5-5:medium",
   "grok-sub": "xai-oauth/grok-4.7:high"
 }'
@@ -66,23 +65,23 @@ DEFAULT_MODEL_TAGS='{
 DEFAULT_FALLBACK_CHAINS='{
   "openrouter/openai/gpt-6.1-terra": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
-    "anthropic/claude-opus-5-5:high"
+    "anthropic/claude-opus-5-6:high"
   ],
   "openrouter/openai/gpt-6.2-sol": [
     "openrouter/openai/gpt-6.1-terra:high",
-    "anthropic/claude-opus-5-5:high"
+    "anthropic/claude-opus-5-6:high"
   ],
   "openrouter/openai/gpt-6.3-astra": [
     "openrouter/anthropic/claude-opus-5.5:high",
-    "anthropic/claude-opus-5-5:high"
+    "anthropic/claude-opus-5-6:high"
   ],
   "openrouter/anthropic/claude-opus-5.5": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
-    "anthropic/claude-opus-5-5:high"
+    "anthropic/claude-opus-5-6:high"
   ],
   "openrouter/anthropic/claude-sonnet-5.6": [
     "openrouter/openai/gpt-6.1-terra:high",
-    "anthropic/claude-sonnet-5-5:high"
+    "anthropic/claude-sonnet-5-6:high"
   ],
   "openrouter/anthropic/claude-haiku-5.5": [
     "openrouter/google/gemini-helium:high",
@@ -90,11 +89,11 @@ DEFAULT_FALLBACK_CHAINS='{
   ],
   "openrouter/google/gemini-4-neon": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
-    "anthropic/claude-opus-5-5:high"
+    "anthropic/claude-opus-5-6:high"
   ],
   "openrouter/google/gemini-helium": [
     "openrouter/openai/gpt-6.1-terra:high",
-    "anthropic/claude-sonnet-5-5:high"
+    "anthropic/claude-sonnet-5-6:high"
   ]
 }'
 # Earlier stock chains per key, migrated to the current defaults only when the
@@ -102,20 +101,35 @@ DEFAULT_FALLBACK_CHAINS='{
 PREVIOUS_STOCK_CHAINS='{
   "openrouter/openai/gpt-6.1-terra": [
     ["openai-codex/gpt-6.1-terra:high", "openai-codex/gpt-6.2-sol:xhigh"],
-    ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.2-sol:xhigh"]
+    ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.2-sol:xhigh"],
+    ["openrouter/openai/gpt-6.2-sol:xhigh", "anthropic/claude-opus-5-5:high"]
   ],
   "openrouter/openai/gpt-6.2-sol": [
     ["openai-codex/gpt-6.2-sol:xhigh", "openai-codex/gpt-6.1-terra:high"],
-    ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.1-terra:high"]
+    ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.1-terra:high"],
+    ["openrouter/openai/gpt-6.1-terra:high", "anthropic/claude-opus-5-5:high"]
   ],
   "openrouter/openai/gpt-6.3-astra": [
-    ["openrouter/anthropic/claude-opus-5.6:high", "anthropic/claude-opus-5-5:high"]
+    ["openrouter/anthropic/claude-opus-5.6:high", "anthropic/claude-opus-5-5:high"],
+    ["openrouter/anthropic/claude-opus-5.5:high", "anthropic/claude-opus-5-5:high"]
+  ],
+  "openrouter/anthropic/claude-opus-5.5": [
+    ["openrouter/openai/gpt-6.2-sol:xhigh", "anthropic/claude-opus-5-5:high"]
+  ],
+  "openrouter/anthropic/claude-sonnet-5.6": [
+    ["openrouter/openai/gpt-6.1-terra:high", "anthropic/claude-sonnet-5-5:high"]
   ],
   "openrouter/anthropic/claude-haiku-5.5": [
     ["anthropic/claude-haiku-5-5:medium"],
     ["openrouter/google/gemini-4-hydrogen:high", "anthropic/claude-haiku-5-5:medium"]
   ],
-  "openrouter/google/gemini-4-neon": [["anthropic/claude-opus-5-5:high"]]
+  "openrouter/google/gemini-4-neon": [
+    ["anthropic/claude-opus-5-5:high"],
+    ["openrouter/openai/gpt-6.2-sol:xhigh", "anthropic/claude-opus-5-5:high"]
+  ],
+  "openrouter/google/gemini-helium": [
+    ["openrouter/openai/gpt-6.1-terra:high", "anthropic/claude-sonnet-5-5:high"]
+  ]
 }'
 
 get() { omp config get "$1" --json | jq -r '.value'; }
