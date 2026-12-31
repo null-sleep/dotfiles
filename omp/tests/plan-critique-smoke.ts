@@ -250,6 +250,8 @@ try:
 
     found_row = pump(8.0, lambda: "Critique plan (subagent)" in plain_screen())
     print("HAS_CRITIQUE_ROW:" + ("1" if found_row else "0"))
+    # Keys sent as the menu first paints can be lost; let it settle.
+    pump(1.0)
 
     # Move slider one step right of its starting role (default) -> a different role
     os.write(fd, b"\\x1b[C")
