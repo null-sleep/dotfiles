@@ -46,7 +46,7 @@ Requires a Nerd Font for statusline separators and completion icons.
   - [Scratch buffers (snacks.nvim)](#scratch-buffers)
   - [Indent guides (snacks.nvim)](#indent-guides)
   - [Git (Neogit)](#git-neogit)
-  - [Reviewing diffs (diffview.nvim)](#reviewing-diffs)
+  - [Reviewing diffs (diffview-plus.nvim)](#reviewing-diffs)
   - [AI (sidekick.nvim)](#ai-sidekick)
   - [Debugging (nvim-dap)](#debugging)
   - [Testing (neotest)](#testing)
@@ -92,7 +92,7 @@ Requires a Nerd Font for statusline separators and completion icons.
 - **`statusline.lua`** — lualine: sections (mode, path, branch, diff, diagnostics, lsp_status, location), powerline separators, global statusline
 - **`session.lua`** — persistence.nvim: branch-aware session save/restore, `<leader>q*` keymaps
 - **`git.lua`** — gitsigns: hunk signs, hunk navigation (`]c`/`[c`), staging/reset/blame keymaps (`<leader>h*`); satellite.nvim scrollbar with git/diagnostic/search marks; FileType autocmd for `gitcommit`/`gitrebase` adds `<leader>w` (confirm) and `<leader>x` (abort)
-- **`gitui.lua`** — Neogit (Magit-style git dashboard) + diffview.nvim: on-demand status buffer, shell-aligned `<leader>G*` popups, `kind='tab'`, signs disabled (gitsigns owns the gutter). Named `gitui` not `neogit` to avoid shadowing the plugin's own `neogit` Lua module
+- **`gitui.lua`** — Neogit (Magit-style git dashboard) + diffview-plus.nvim: on-demand status buffer, shell-aligned `<leader>G*` popups, `kind='tab'`, signs disabled (gitsigns owns the gutter). Named `gitui` not `neogit` to avoid shadowing the plugin's own `neogit` Lua module
 - **`filetree.lua`** — nvim-tree: sidebar file tree with git status, LSP diagnostics, modified indicators, trash-on-delete; custom `on_attach` adds `l`/`h` navigation; `<leader>e` toggles tree and reveals current file. Also wires nvim-lsp-file-operations (event half — subscribes to nvim-tree's rename/move/delete events so in-tree renames rewrite imports; capability half in `lsp.lua`). (The "quit nvim when only sidebars remain" autocmd used to live here nvim-tree-only; it's now generalized to all sidebars in `autocmds.lua`.)
 - **`terminal.lua`** — toggleterm.nvim: floating terminal (85% of window), `<C-\>` toggle from any mode; VS Code-style bottom panel (dedicated horizontal terminal, `<C-/>` / `<C-_>`, pre-warmed, hides from within, deliberately a single instance with no cycle/new/select keys); TermOpen autocmd (every terminal buffer, skips sidekick) sets terminal-mode keymaps (`<Esc>` exits to normal, `<C-h/j/k/l>` navigate splits; pool floats only: `<M-]>`/`<M-[>` cycle floats, `<M-n>` new auto-numbered float, `<M-l>` indexed terminal picker)
 - **`scratch.lua`** — Keymaps for the snacks.nvim scratch module: floating, persistent scratchpad keyed by cwd/branch/count (`<leader>bs` toggle, `<leader>bS` select/list). Module options live in `picker.lua`'s shared snacks setup
@@ -1827,7 +1827,7 @@ list — bindings below are the daily set):
 
 **Per-picker notes:**
 - `<leader>bb`/`<leader>m` (buffer picker) — Tab a few buffers and press `<C-x>` to bulk-close them; the picker stays open.
-- `<leader>sm` (gitstatus) — `<Tab>` is **overridden** to stage / unstage the file under the cursor (no multi-select in this picker); the list refreshes in place. Count-prefix it for a last-N-commits range mode — see [Reviewing diffs (diffview.nvim)](#reviewing-diffs) → "Past N commits".
+- `<leader>sm` (gitstatus) — `<Tab>` is **overridden** to stage / unstage the file under the cursor (no multi-select in this picker); the list refreshes in place. Count-prefix it for a last-N-commits range mode — see [Reviewing diffs (diffview-plus.nvim)](#reviewing-diffs) → "Past N commits".
 
 **Tips:**
 - Both file search and live grep include hidden files/directories (e.g. `.github/`); `.git/` and `node_modules/` are excluded (source opts in `picker.lua`).
@@ -2628,7 +2628,7 @@ Setup lives in `gitui.lua`. Neogit is a Magit-style git dashboard: a
 **transient, on-demand status buffer** — open it, stage/commit/push/pull
 right there, then `q` to close and you're back to editing. It is not an
 always-on window; the persistent gutter signs stay owned by gitsigns
-(`git.lua`). diffview.nvim (also set up in `gitui.lua`) supplies rich
+(`git.lua`). diffview-plus.nvim (also set up in `gitui.lua`) supplies rich
 side-by-side diffs.
 
 The module is named `gitui.lua`, not `neogit.lua` — Neogit's own Lua module
@@ -2694,8 +2694,8 @@ signing flow apply unchanged: `<leader>w` confirms (write + close),
 ### Diffs
 
 `d` in the status buffer (or the diff popup) renders a side-by-side diff via
-diffview.nvim (`integrations.diffview = true`). `:DiffviewOpen` also works
-standalone, outside of Neogit — see the "Reviewing diffs (diffview.nvim)"
+diffview-plus.nvim (`integrations.diffview = true`). `:DiffviewOpen` also works
+standalone, outside of Neogit — see the "Reviewing diffs (diffview-plus.nvim)"
 section below for the full set of review workflows.
 
 ### Which git tool to use
@@ -2708,7 +2708,7 @@ section below for the full set of review workflows.
   `]c`/`[c` hunk nav.
 - **Git-status picker** (`<leader>sm`, snacks) — quick jump to a changed
   file with a diff preview; count-prefix it (`5<leader>sm`) for a last-N-commits
-  range mode — see [Reviewing diffs (diffview.nvim)](#reviewing-diffs) → "Past N commits".
+  range mode — see [Reviewing diffs (diffview-plus.nvim)](#reviewing-diffs) → "Past N commits".
 - **Neogit** (`<leader>Gg`) — full staging/commit/branch/rebase/worktree
   operations from one dashboard.
 
@@ -2734,13 +2734,14 @@ at a glance where changes/errors/matches are in a large file without scrolling.
 
 
 <a id="reviewing-diffs"></a>
-## Reviewing diffs (diffview.nvim)
+## Reviewing diffs (diffview-plus.nvim)
 
-Setup lives alongside Neogit in `gitui.lua` (`packadd('diffview.nvim')`).
-There is **no `require('diffview').setup()` call** — none is needed:
-diffview lazily initializes its own defaults the first time any view opens,
-and `plugin/diffview.lua` registers all commands and default keymaps
-unconditionally on load. Everything below works with zero extra config.
+Setup lives alongside Neogit in `gitui.lua`. The plugin is
+`diffview-plus.nvim`, the maintained fork of `sindrets/diffview.nvim` (no
+commits since June 2024); the Lua module and `:Diffview*` commands keep the
+`diffview` name. The only setting changed is `restore_session = false`, so
+`<leader>qs` doesn't reopen diff tabs. The fork also offers a unified
+single-pane layout, `diff1_inline`, which isn't in the `<leader>vc` cycle.
 
 `gitui.lua` also binds direct entry points under `<leader>v` ("Diffview"),
 kept as its own which-key group rather than folded into Neogit's `<leader>G*`

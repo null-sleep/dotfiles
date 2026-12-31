@@ -22,7 +22,7 @@ require('linting')
 require('statusline')
 require('session')
 require('git')
-require('gitui')  -- neogit.nvim (Magit-style dashboard) + diffview.nvim
+require('gitui')  -- neogit.nvim (Magit-style dashboard) + diffview-plus.nvim
 require('terminal')
 require('scratch')  -- snacks.nvim scratch buffer keymaps (setup lives in picker.lua)
 require('grugfar')  -- grug-far.nvim: project-wide find & replace (<leader>sR)

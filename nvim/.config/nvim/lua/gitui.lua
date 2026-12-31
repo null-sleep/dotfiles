@@ -13,10 +13,18 @@
 --
 -- Deps already satisfied elsewhere: plenary.nvim (plugins.lua) and snacks.nvim
 -- (picker.lua) for the selection menus; mini.icons mocks nvim-web-devicons
--- (init.lua) for file icons. diffview.nvim is the one new dependency, added
+-- (init.lua) for file icons. diffview-plus.nvim (maintained fork of
+-- diffview.nvim, same `diffview` module) is the one new dependency, added
 -- purely for its rich side-by-side diff view via integrations.diffview.
-vim.cmd.packadd('diffview.nvim')
+vim.cmd.packadd('diffview-plus.nvim')
 vim.cmd.packadd('neogit')
+
+require('diffview').setup({
+  -- Off: reopening diff tabs on <leader>qs isn't wanted, and it drops a
+  -- <session>.diffview.json beside each session that cleanup.lua (which only
+  -- matches *.vim) would never prune.
+  restore_session = false,
+})
 
 require('neogit').setup({
   kind = 'tab',                 -- own tab page; per-view, so commit/log keep their own defaults.
@@ -27,7 +35,7 @@ require('neogit').setup({
   disable_signs = true,         -- gitsigns owns the gutter (see git.lua)
   integrations = {
     snacks = true,              -- snacks-backed selection menus (branches, commits, ...)
-    diffview  = true,           -- rich diffs via diffview.nvim instead of Neogit's inline-only view
+    diffview  = true,           -- rich diffs via diffview instead of Neogit's inline-only view
   },
 })
 
@@ -63,17 +71,17 @@ vim.keymap.set('n', '<leader>Gq', function() require('neogit').close() end,
 -- Uncomment to enable a floating opener alongside <leader>Gg.
 -- nmap('<leader>GG', { kind = 'floating' }, 'Git: status (floating)')
 
--- <leader>v maps — diffview.nvim direct entry points, kept in their own group
+-- <leader>v maps — diffview direct entry points, kept in their own group
 -- rather than folded into <leader>G* so Neogit's popups and diffview's views
 -- stay visually distinct in which-key. require('diffview') is safe to call
--- top-level here: packadd('diffview.nvim') already ran above.
+-- top-level here: packadd('diffview-plus.nvim') already ran above.
 --
--- No unified/inline diff mode: diffview's layouts are all split-based (2/3/4-way,
--- side-by-side or stacked). <leader>vc (below) cycles the 2-way layout between
--- diff2_horizontal (side-by-side) and diff2_vertical (stacked) — same as the
--- default g<C-x>, just easier to reach; there's no unified pane to cycle to.
--- For an actual inline unified diff, expand a file in the Neogit status buffer
--- (<leader>Gg, then <tab> on a file) instead — that's independent of diffview.
+-- <leader>vc (below) cycles the 2-way layout between diff2_horizontal
+-- (side-by-side) and diff2_vertical (stacked) — same as the default g<C-x>,
+-- just easier to reach. The fork also has a unified single-pane layout,
+-- `diff1_inline`; add it to view.cycle_layouts.default in setup() above to put
+-- it in the cycle. Neogit's status buffer (<leader>Gg, then <tab> on a file)
+-- gives an inline diff too, independent of diffview.
 local dv = require('diffview')
 
 -- Remote-tracking base ref, e.g. 'origin/main' — never hardcode 'main'.

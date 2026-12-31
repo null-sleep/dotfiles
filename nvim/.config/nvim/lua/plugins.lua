@@ -65,7 +65,9 @@ vim.pack.add(vim.list_extend({
   -- Git
   { src = gh('lewis6991/gitsigns.nvim') },
   { src = gh('NeogitOrg/neogit') },
-  { src = gh('sindrets/diffview.nvim') },
+  -- Maintained fork of sindrets/diffview.nvim (no commits since 2024-06);
+  -- same `diffview` Lua module and :Diffview* commands.
+  { src = gh('dlyongemallo/diffview-plus.nvim') },
 
   -- File tree
   { src = gh('nvim-tree/nvim-tree.lua') },
