@@ -81,7 +81,8 @@ vim.api.nvim_create_autocmd('BufReadPost', {
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = augroup,
   desc = 'Highlight yanked text',
-  callback = function() vim.hl.on_yank() end,
+  -- hl_op is 0.13's name for on_yank (deprecated there, absent on 0.12).
+  callback = function() (vim.hl.hl_op or vim.hl.on_yank)() end,
 })
 
 -- `q` closes transient, read-only help and quickfix/loclist windows the way

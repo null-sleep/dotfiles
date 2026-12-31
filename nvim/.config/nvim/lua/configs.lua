@@ -36,6 +36,13 @@ opt.fillchars = {
   eob       = ' ',                    -- hides ~ tildes after end of file
 }
 opt.cmdheight = 0                      -- hide command line when not in use (appears on demand)
+-- ui2: core's replacement message/cmdline UI — no "Press ENTER" prompts, and
+-- the one cmdheight=0 is documented to work better with. On trial: it's still
+-- experimental and lives under a private module path, hence the pcall. Delete
+-- this block to go back. See GUIDE.md "Messages and cmdline (ui2)".
+if vim.env.CLAUDE_NVIM ~= '1' and require('utils').has_ui() then
+  pcall(function() require('vim._core.ui2').enable({}) end)
+end
 opt.autoread = true                    -- auto reload files changed outside nvim
 -- FocusGained:  terminal regains focus (e.g. alt-tab back)
 -- BufEnter:     switching to a buffer (e.g. changing splits/tabs)
@@ -52,35 +59,16 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold', 'CursorHo
 -- Returning from a terminal is when files most often changed on disk (you
 -- just ran git/make/a formatter). The BufEnter arm above already catches
 -- switching back to a file buffer; this adds the case it misses — leaving
--- terminal mode in place (TermLeave with no buffer switch) — plus TermClose,
--- instead of waiting up to 500ms for the poll below. A bare :checktime
--- re-checks all buffers against disk, so no per-buffer guard is meaningful.
+-- terminal mode in place (TermLeave with no buffer switch) — plus TermClose.
+-- A bare :checktime re-checks all buffers against disk, so no per-buffer guard
+-- is meaningful.
+-- No polling timer: since 0.13 'autoread' watches files itself, so these
+-- autocmds are only a backstop for a missed watcher event.
 vim.api.nvim_create_autocmd({ 'TermClose', 'TermLeave' }, {
   group = checktime_group,
   desc = 'Reload files changed while in a terminal',
   command = 'checktime',
 })
--- Poll for external changes every 2s. Mostly a startup-sweep de-collision,
--- not a steady-state win: the FocusGained/BufEnter/CursorHold/CursorHoldI +
--- TermClose/TermLeave autocmds above already cover interactive external-change
--- detection, so this interval barely matters once nvim is in active use. Its
--- real value is the initial delay — the first fire does an all-buffer
--- `checktime` sweep (stats every open buffer against disk), and at 500ms that
--- used to land mid-restore; 2000ms clears it. Only backstops the "focused,
--- idle, watching a buffer" case; reloads silently when 'autoread' is set.
--- Only fires in normal mode to avoid disrupting insert/visual/cmdline edits.
--- Stored on _G so re-sourcing stops the old timer before creating a new one
--- (close() too — a stopped-but-unclosed uv handle leaks).
-if _G._checktime_timer then
-  _G._checktime_timer:stop()
-  _G._checktime_timer:close()
-end
-_G._checktime_timer = assert(vim.uv.new_timer())
-_G._checktime_timer:start(2000, 2000, vim.schedule_wrap(function()
-  if vim.api.nvim_get_mode().mode == 'n' then
-    vim.cmd('checktime')
-  end
-end))
 
 -- Open the list after :grep/:lgrep, which otherwise fill it invisibly and just
 -- jump to the first match. cwindow/lwindow open only when there are matches;
@@ -111,10 +99,12 @@ opt.splitbelow = true                  -- horizontal splits open below
 -- strip any existing linematch/algorithm entry first — otherwise appending
 -- would leave two `linematch:N` values in the list — then re-add ours. Keeps
 -- the other defaults (internal, filler, closeoff, indent-heuristic, inline).
--- Visible everywhere diffs render: diffview.nvim, Neogit, gitsigns previews.
+-- Visible everywhere diffs render: diffview, Neogit, gitsigns previews.
+-- Split the raw string: opt.diffopt:get() returns a list on 0.12 but a
+-- key/value map on 0.13.
 opt.diffopt = vim.tbl_filter(function(v)
   return not (v:match('^linematch:') or v:match('^algorithm:'))
-end, opt.diffopt:get())
+end, vim.split(vim.o.diffopt, ',', { plain = true }))
 opt.diffopt:append('linematch:60')
 opt.diffopt:append('algorithm:histogram')
 

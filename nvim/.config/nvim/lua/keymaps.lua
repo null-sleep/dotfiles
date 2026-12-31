@@ -51,6 +51,9 @@ vim.keymap.set('n', '<leader>sL', function() require('pickers.qfhistory').open('
 -- Clear search highlights and close any floating windows (hover, diagnostics, etc.)
 -- Sets b:hover_suppressed so CursorHold hover doesn't immediately reopen the float.
 -- The flag is cleared on the next CursorMoved (see autocmd below).
+-- Also clears 0.13 multicursors: core does that on <C-l>, which this config
+-- uses for split navigation, so without it cursors could never be dismissed.
+local multicursor_ns = vim.api.nvim_create_namespace('nvim.multicursor')
 vim.keymap.set('n', '<Esc>', function()
   local closed_any = false
   for _, win in ipairs(vim.api.nvim_list_wins()) do
@@ -69,8 +72,9 @@ vim.keymap.set('n', '<Esc>', function()
   if closed_any then
     vim.b.hover_suppressed = true
   end
+  vim.api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
   vim.cmd('nohlsearch')
-end, { desc = 'Clear search highlights and close floats' })
+end, { desc = 'Clear search highlights and multicursors, close floats' })
 
 vim.api.nvim_create_autocmd('CursorMoved', {
   group = vim.api.nvim_create_augroup('ClearHoverSuppression', { clear = true }),

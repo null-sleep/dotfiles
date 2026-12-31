@@ -153,9 +153,14 @@ end
 
 local function log_task()
   local items = {}
-  for _, e in ipairs(entries(vim.fn.stdpath('state'))) do
-    if e.name:match('%.log$') and e.stat.size > LOG_MAX_BYTES then
-      items[#items + 1] = { path = e.path, bytes = e.stat.size }
+  -- 0.13 moved stdpath('log') to state/logs; some plugins still write to the
+  -- state root, so scan both. On 0.12 they are the same dir (scan it once).
+  local dirs = vim.fn.uniq(vim.fn.sort({ vim.fn.stdpath('state'), vim.fn.stdpath('log') }))
+  for _, dir in ipairs(dirs) do
+    for _, e in ipairs(entries(dir)) do
+      if e.name:match('%.log$') and e.stat.size > LOG_MAX_BYTES then
+        items[#items + 1] = { path = e.path, bytes = e.stat.size }
+      end
     end
   end
   -- A periodic trim, not a bound. Safe with a client attached: lsp/log.lua

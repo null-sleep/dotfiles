@@ -302,7 +302,11 @@ vim.api.nvim_create_autocmd('WinClosed', {
     -- The agent view's main pane carries the session stamps too (embed
     -- re-stamps it), but its near-fullscreen width is not a CLI column width.
     if vim.w[win].agentview_main then return end
-    if #vim.api.nvim_list_wins() == 1 then return end
+    -- Non-floating only: ui2 (configs.lua) keeps hidden floats open all session.
+    local splits = vim.tbl_filter(function(w)
+      return vim.api.nvim_win_get_config(w).relative == ''
+    end, vim.api.nvim_list_wins())
+    if #splits == 1 then return end
     local sid = vim.w[win].sidekick_session_id
     local term = sid and require('sidekick.cli.terminal').get(sid)
     if not term then return end

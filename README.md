@@ -1604,7 +1604,7 @@ mode, subagents, Agent Hub, LSP tools), config-layer behavior, and gotchas.
 
 ## Neovim
 
-Requires Neovim >= 0.12 (uses `vim.pack`, `vim.lsp.config`, native treesitter API).
+Requires Neovim >= 0.13 (uses `vim.pack`, `vim.lsp.config`, native treesitter API).
 
 ```bash
 brew install nvim rg fzf fd tree-sitter-cli curl git

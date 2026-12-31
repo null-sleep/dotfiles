@@ -9,7 +9,7 @@
 > - blink.cmp README for completion/signature behavior
 > - Plugin READMEs for gitsigns, satellite, persistence, which-key, etc.
 
-Neovim 0.12+ with native `vim.pack` (not lazy.nvim), Mason for LSP server
+Neovim 0.13+ with native `vim.pack` (not lazy.nvim), Mason for LSP server
 installs, blink.cmp for completion, snacks.picker for fuzzy finding, treesitter
 for highlighting/folding, lspconfig v3 API (`vim.lsp.config` + `vim.lsp.enable`).
 Requires a Nerd Font for statusline separators and completion icons.
@@ -64,8 +64,8 @@ Requires a Nerd Font for statusline separators and completion icons.
 ### File responsibilities
 
 - **`init.lua`** — Sets leader key, requires all modules in dependency order
-- **`configs.lua`** — Core vim options (`updatetime`, `scrolloff`, tabs, undo, splits, `diffopt` with `linematch:60` + histogram, etc.), auto-reload for external file changes (focus/idle/buffer-switch + leaving a terminal, plus a 2s poll timer), nvim update check
-- **`autocmds.lua`** — General editor autocmds not owned by a feature module, all under one `UserAutocmds` augroup: create missing parent dirs on save (skips `scheme://` buffers); restore last cursor position on file open (see [Design Decisions](#design-decisions) → "Cursor-restore rides BufReadPost"); flash yanked text (`vim.hl.on_yank`); map `q` to close transient help/quickfix windows (skips any buffer already binding `q`); quit nvim when only sidebars remain (see [Design Decisions](#design-decisions) → "Quit nvim when only sidebars remain")
+- **`configs.lua`** — Core vim options (`updatetime`, `scrolloff`, tabs, undo, splits, `diffopt` with `linematch:60` + histogram, etc.), auto-reload for external file changes (focus/idle/buffer-switch + leaving a terminal; since 0.13 `autoread` also watches files itself), ui2 opt-in, nvim update check
+- **`autocmds.lua`** — General editor autocmds not owned by a feature module, all under one `UserAutocmds` augroup: create missing parent dirs on save (skips `scheme://` buffers); restore last cursor position on file open (see [Design Decisions](#design-decisions) → "Cursor-restore rides BufReadPost"); flash yanked text (`vim.hl.hl_op`); map `q` to close transient help/quickfix windows (skips any buffer already binding `q`); quit nvim when only sidebars remain (see [Design Decisions](#design-decisions) → "Quit nvim when only sidebars remain")
 - **`plugins.lua`** — `vim.pack.add` declarations for all plugins (including theme sources from `themes.lua`), orphan plugin detection, treesitter parser management (plus `nvim-treesitter-textobjects`, packadd'd here so sidekick's `{function}`/`{class}` context queries land on the runtimepath — no dedicated config module), render-markdown, autopairs (`check_ts = true`: treesitter-aware, skips pairing inside strings/comments), flatten.nvim (nested-nvim routing — see Design Decisions)
 - **`treesitter_context.lua`** — nvim-treesitter-context: sticky scope header (VS Code-style sticky scroll) — pins the enclosing function/class/if/loop signature to the top of every visible window while scrolling (`multiwindow`, so a split keeps its header while focus is elsewhere). No keymaps; passive display feature
 - **`breadcrumbs.lua`** — dropbar.nvim: Zed-style winbar breadcrumb (`module > Class > method`), each crumb clickable into a dropdown menu. `<leader>tw` toggles it. **On trial** — see [Breadcrumbs (dropbar)](#breadcrumbs-dropbar)
@@ -199,7 +199,7 @@ before adding lazy-loading machinery.
 The config guards against issues from re-sourcing (`:source %`, `:luafile`,
 or config reloads):
 
-- **Timers** use globals with stop-before-create: `if _G._checktime_timer then _G._checktime_timer:stop() end` before creating a new one. Prevents timer leaks on re-source. `ai.lua`'s `_sidekick_prewarm_timer` follows the same pattern, plus self-closes once it fires (it's a re-schedulable one-shot, not a repeating timer), plus an identity guard in the fire callback (`_G._sidekick_prewarm_timer ~= timer → return`): the uv fire and the scheduled callback are a main-loop hop apart, so a cancel + re-arm landing in that gap (a `<leader>qs` at the wrong instant) would otherwise let the stale callback close the *replacement* timer and fire early. Copy all three parts when adding a cancellable one-shot.
+- **Timers** use globals with stop-before-create: `if _G._sidekick_prewarm_timer then _G._sidekick_prewarm_timer:stop() end` before creating a new one. Prevents timer leaks on re-source. That one (`ai.lua`) also self-closes once it fires (it's a re-schedulable one-shot, not a repeating timer), plus an identity guard in the fire callback (`_G._sidekick_prewarm_timer ~= timer → return`): the uv fire and the scheduled callback are a main-loop hop apart, so a cancel + re-arm landing in that gap (a `<leader>qs` at the wrong instant) would otherwise let the stale callback close the *replacement* timer and fire early. Copy all three parts when adding a cancellable one-shot.
 - **Autocmds** use `nvim_create_augroup` with `clear = true`. The augroup is wiped before re-adding its autocmds, so re-source never duplicates handlers.
 - **Comma-list options** that append (e.g. `diffopt` in `configs.lua`) filter out their own prior value before re-adding it, so re-sourcing doesn't accumulate duplicate entries (`linematch:60,linematch:60,…`).
 - **Append-only event subscriptions** that can't dedup (e.g. nvim-tree's `api.events.subscribe`, used by the lsp-file-operations wiring) are guarded by a run-once global flag (`filetree.lua`'s `_lsp_file_ops_setup`), so re-sourcing doesn't stack duplicate handlers that fire twice per event.
@@ -218,7 +218,6 @@ this table in the same change.
 | Fires at | Task | Owner |
 |----------|------|-------|
 | 1000ms | Orphaned-plugin scan (`vim.pack.get` + notify) | `plugins.lua` |
-| 2000ms, then every 2s | First all-buffer `checktime` sweep, then steady poll | `configs.lua` |
 | 2000ms | Shell pre-warms (toggleterm float + bottom panel) | `terminal.lua` |
 | 3000ms, restore-aware | Claude CLI pre-warm (sidekick) | `ai.lua` |
 | 5000ms | Neovim update check (`brew info` spawn) | `configs.lua` |
@@ -241,6 +240,21 @@ exactly one consumer, and the other sites are bare `vim.defer_fn` calls.
 Re-evaluate extraction only if a **second restore-aware task** appears, and
 only after the sidekick windowless rework
 (`plans/sidekick-windowless-prewarm.md` Phase D) simplifies `ai.lua`.
+
+<a id="messages-and-cmdline-ui2"></a>
+### Messages and cmdline (ui2)
+
+`configs.lua` opts in to ui2, core's replacement for the message and
+command-line UI (`:help ui2`). It removes "Press ENTER" prompts, and nvim's
+docs say `cmdheight=0` works better with it. **On trial:** it's experimental in
+0.13 and lives at a private path (`vim._core.ui2`), so the call is `pcall`'d;
+delete the block in `configs.lua` to go back.
+
+- `g<` shows recent messages in the pager; `q` closes it.
+- `vim.notify()` is unaffected — mini.notify still draws those popups.
+- ui2 keeps its floating windows open all session (hidden, non-focusable). The
+  `<Esc>` close-floats map skips them, but any code counting windows with
+  `nvim_list_wins()` must ignore floats — see `ai.lua`'s `WinClosed` handler.
 
 ### Quit nvim when only sidebars remain
 
@@ -812,7 +826,7 @@ Keys with no single feature section of their own — mostly `keymaps.lua`:
 | Key | Action | Defined in |
 |---|---|---|
 | `H` / `L` | Previous / next buffer | keymaps.lua |
-| `<Esc>` (normal mode) | Close any floating windows (hover, peek, diagnostics) and clear search highlights | keymaps.lua |
+| `<Esc>` (normal mode) | Close any floating windows (hover, peek, diagnostics), clear search highlights and multicursors | keymaps.lua |
 | `q` (in help/quickfix windows) | Close the window — buffer-local, auto-mapped; skips any buffer that already binds `q` | autocmds.lua |
 | `:Q` | Quit all (`qa`) | keymaps.lua |
 | `gb` | Toggle to the alternate buffer (deterministic `<C-^>`, but skips non-code buffers — see `buffers.lua`) | keymaps.lua |
@@ -841,6 +855,12 @@ Keys with no single feature section of their own — mostly `keymaps.lua`:
 Toggling a comment has no dedicated `<leader>t*` map — use nvim's native
 `gc` (operator, e.g. `gcip`) / `gcc` (current line), which are shorter and
 already which-key-discoverable under the `g` group.
+
+Nvim 0.13's built-in multicursor (`:help multicursor`) works with its stock
+keys — `Q` toggle, `zq{motion}` place at every target (`zq*` = every match),
+`q=` follow mode, `gQ` restore — with two exceptions, because this config
+already owns those keys: clear cursors with `<Esc>` (not `<C-l>`, which is
+split navigation), and `<C-LeftMouse>` is go-to-definition, not add-cursor.
 
 
 # Part 2: Reference
@@ -2135,6 +2155,11 @@ node under the cursor. State is a buffer-local stack of past ranges; it
 resets automatically whenever a grow starts from a selection that doesn't
 match the stack top (e.g. you moved the cursor or made a fresh selection),
 so it can never go stale.
+
+Nvim's built-in node selection works alongside it, in visual mode: `an`/`in`
+select the parent/child node (`van` from normal mode; `v3an` climbs three
+levels), and `]n`/`[n` select the next/previous node at the same level, which
+`<M-o>`/`<M-i>` have no equivalent for.
 
 
 ## Editing utilities
@@ -3877,8 +3902,9 @@ the deliberate exception — it lives *inside* this repo so it can be committed.
 | Cleanup-sweep stamp | `cache/nvim/nvim-cleanup` | `cleanup.lua` — same idiom |
 | Deleted files (`D` in the tree) | macOS `~/.Trash` | [File Explorer](#file-explorer) |
 
-Each plugin also drops its own logfile under `stdpath('state')` (`lsp.log`,
-`mason.log`, …). None are configured; the sweep truncates any that get large.
+Logfiles (`lsp.log`, `mason.log`, …) land in `stdpath('log')`: `state/nvim/logs/`
+since nvim 0.13, the `state/nvim/` root before that. None are configured; the
+sweep checks both and truncates any that get large.
 
 ### Deliberately not persisted
 

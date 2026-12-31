@@ -69,7 +69,13 @@ return {
   { lhs = 'q',      group = 'Repeat/Macro',        desc = 'Record/stop recording into register' },
   { lhs = '@',      group = 'Repeat/Macro',        desc = 'Execute register contents' },
   { lhs = '@@',     group = 'Repeat/Macro',        desc = 'Repeat previous @{register}' },
-  { lhs = 'Q',      group = 'Repeat/Macro',        desc = 'Replay last recorded register' },
+
+  -- 0.13 multicursor (:help multicursor). Clearing is <Esc> here, not the
+  -- stock <C-l> — see keymaps.lua.
+  { lhs = 'Q',      group = 'Multicursor',         desc = 'Toggle a cursor here (visual: one per line)' },
+  { lhs = 'zq',     group = 'Multicursor',         desc = 'Place cursors at every target of a motion (zq* = every match)' },
+  { lhs = 'q=',     group = 'Multicursor',         desc = 'Toggle follow mode: motions move every cursor' },
+  { lhs = 'gQ',     group = 'Multicursor',         desc = 'Restore the last cleared cursors' },
 
   { lhs = 'n',      group = 'Search',              desc = 'Repeat last search forward' },
   { lhs = 'N',      group = 'Search',              desc = 'Repeat last search backward' },
