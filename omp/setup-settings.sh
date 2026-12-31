@@ -22,6 +22,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Avoid project-level config when reading global settings.
 cd "$(mktemp -d)"
 
+# OpenRouter Opus 5.6 has no ZDR route. Keep `opus` and `plan` on 5.5.
 # `sonnet-sub` and `opus-sub` stay on 5.5 until an omp release after 19.8.6
 # ships the direct Anthropic 5.6 catalog entries (commit 971bfb7).
 # See agents/.agents/skills/omp-models-sync/SKILL.md.
@@ -35,11 +36,11 @@ DEFAULT_ROLES='{
   "slow": "@sol",
   "sonnet": "openrouter/anthropic/claude-sonnet-5.6:high",
   "astra": "openrouter/openai/gpt-6.3-astra:high",
-  "opus": "openrouter/anthropic/claude-opus-5.6:high",
+  "opus": "openrouter/anthropic/claude-opus-5.5:high",
   "neon": "openrouter/google/gemini-4-neon:xhigh",
   "helium": "openrouter/google/gemini-helium:high",
   "vision": "openrouter/openai/gpt-6.1-terra:high",
-  "plan": "openrouter/anthropic/claude-opus-5.6:high",
+  "plan": "openrouter/anthropic/claude-opus-5.5:high",
   "commit": "openrouter/anthropic/claude-haiku-5.5:medium",
   "task": "openrouter/openai/gpt-6.1-terra:high",
   "advisor": "openrouter/anthropic/claude-haiku-5.5:high",
@@ -72,10 +73,10 @@ DEFAULT_FALLBACK_CHAINS='{
     "anthropic/claude-opus-5-5:high"
   ],
   "openrouter/openai/gpt-6.3-astra": [
-    "openrouter/anthropic/claude-opus-5.6:high",
+    "openrouter/anthropic/claude-opus-5.5:high",
     "anthropic/claude-opus-5-5:high"
   ],
-  "openrouter/anthropic/claude-opus-5.6": [
+  "openrouter/anthropic/claude-opus-5.5": [
     "openrouter/openai/gpt-6.2-sol:xhigh",
     "anthropic/claude-opus-5-5:high"
   ],
@@ -108,7 +109,7 @@ PREVIOUS_STOCK_CHAINS='{
     ["anthropic/claude-opus-5-5:high", "openrouter/openai/gpt-6.1-terra:high"]
   ],
   "openrouter/openai/gpt-6.3-astra": [
-    ["openrouter/anthropic/claude-opus-5.5:high", "anthropic/claude-opus-5-5:high"]
+    ["openrouter/anthropic/claude-opus-5.6:high", "anthropic/claude-opus-5-5:high"]
   ],
   "openrouter/anthropic/claude-haiku-5.5": [
     ["anthropic/claude-haiku-5-5:medium"],
@@ -124,14 +125,13 @@ roles="$(omp config get modelRoles --json | jq -c '.value // {}')"
 # selector to sol and copy the old default to terra (default itself is left
 # alone), and alias the built-in smol/tiny/slow roles to the new names so
 # background features keep a cheap or strong model.
-# Selectors naming a retired provider (DeepSeek, Moonshot/Kimi, Z.AI/GLM)
-# or a model dropped from the cycle (GPT-6
-# Luna, Astra through 6.2, Gemini 4 Carbon, the OpenRouter Auto Code router) are
-# matched in role values, chain keys and chain steps. A role whose value
+# Match retired providers and models in role values, chain keys and chain steps.
+# Treat OpenRouter Opus 5.6 as unavailable until it has a ZDR endpoint.
+# A role whose value
 # (string or array) matches, or is an `@alias` to a deleted role, is reset to
 # its DEFAULT_ROLES value; one with no default is kept. Both are named on
 # stderr. Chain keys and steps are dropped below.
-RETIRED_RE='deepseek|moonshotai|z-ai/|gpt-6-luna|gpt-6(\.[0-2])?-astra|gemini-4-carbon|gemini-4-hydrogen|openrouter/auto-code|claude-fable'
+RETIRED_RE='deepseek|moonshotai|z-ai/|gpt-6-luna|gpt-6(\.[0-2])?-astra|gemini-4-carbon|gemini-4-hydrogen|openrouter/auto-code|claude-fable|openrouter/anthropic/claude-opus-5\.6($|[:@"])'
 migration="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_ROLES" '
   ["default-cheap", "cheap-alt", "dseek", "kimi", "glm-l", "glm-fast", "cheap-l", "luna", "oa-s", "carbon", "oa-xl", "argon", "auto-code", "hydrogen", "fable", "fable-sub"] as $gone
   | def bad: (type == "string" or type == "array")

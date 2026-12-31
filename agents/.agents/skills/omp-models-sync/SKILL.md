@@ -25,8 +25,9 @@ project with its own `.omp/` config: prefix omp commands with
 
 ## Policy: use the latest models, keep live == script
 
-- **Use the newest generation of each family the catalog offers.** Never
-  "reconcile" by reverting to an older id.
+- **Use the newest generation available under the account's privacy settings.**
+  A public listing does not make a model usable under ZDR. Keep OpenRouter
+  Opus on 5.5 until 5.6 has a ZDR route (see [ZDR stays on](DECISIONS.md#zdr-stays-on)).
 - **`omp/setup-settings.sh` is the source of truth; the live
   `~/.omp/agent/config.yml` must match it.** `DEFAULT_ROLES` is
   *fill-in-only* — it never overwrites a role already live, so any edit to it

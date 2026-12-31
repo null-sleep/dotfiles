@@ -1461,9 +1461,10 @@ HN-only queries.
 The role selectors, fallback chains, and cycle are **current personal defaults**,
 not a compatibility promise. Update them as provider availability, quality,
 pricing, and preferred reasoning levels change; keep `DEFAULT_ROLES`,
-`DEFAULT_FALLBACK_CHAINS`, and `cycleOrder` coherent. `sonnet`/`opus` label
-OpenRouter Claude Sonnet 5.6/Opus 5.6 (`sonnet-sub`/`opus-sub` stay on 5.5
-until an omp release after 19.8.6 includes direct Anthropic 5.6).
+`DEFAULT_FALLBACK_CHAINS`, and `cycleOrder` coherent. `sonnet` uses OpenRouter
+Claude Sonnet 5.6. `opus` and `plan` stay on OpenRouter Claude Opus 5.5 until
+Opus 5.6 has a Zero Data Retention (ZDR) endpoint on OpenRouter.
+`sonnet-sub` and `opus-sub` still use direct Anthropic 5.5.
 
 Subscription roles are selectable per subagent call: `sonnet-sub`, `opus-sub`,
 and `haiku-sub` use Anthropic and stay outside the cycle; `grok-sub` uses Grok

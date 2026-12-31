@@ -773,9 +773,9 @@ Terra is a generation gap: Zed hosts GPT-5.6 Terra, while omp uses GPT-6.1 Terra
 Helium is another: omp's trial slot is Gemini Helium (2026-12-20), but Zed doesn't
 host it yet, so Gemini 4 Hydrogen stays pinned as the nearest counterpart. Swap
 the pin once Zed lists Helium.
-Opus and Sonnet are generation gaps too (2026-12-21): omp uses Claude Opus 5.6 and Sonnet
-5.6 on OpenRouter, while Zed hosts only 5.5 so far. Swap those pins once Zed
-lists 5.6.
+Sonnet is another generation gap: omp uses Sonnet 5.6, while Zed hosts 5.5.
+Both use Opus 5.5 for now: OpenRouter has no ZDR endpoint for Opus 5.6, and
+Zed does not host it.
 Zed no longer hosts xAI models, so Grok has no native favorite. Models outside
 the omp cycle are not pinned.
 
@@ -798,7 +798,7 @@ and define `alt-tab` in omp threads, in ACP picker order. omp's `Ctrl+P`
 cycle and `Alt+O` preset picker are TUI-only. Unscoped, the ACP picker lists the
 whole catalog (~870), so the `--config` file (`~/.omp/agent/zed-models.yml`,
 written by `omp/setup-zed-models.sh` via `setup-settings.sh`) enables one
-name pattern per model behind omp's chat roles (`*/*claude-opus-5[.-]6`).
+name pattern per model behind omp's chat roles (`*/*claude-opus-5[.-]5`).
 Matching OpenRouter, Anthropic OAuth, and xAI Grok OAuth models can appear
 in the list; Bedrock and OpenAI Codex are disabled. Subscription entries
 are suffixed ` (sub)` by `omp/setup-model-labels.sh`. Select

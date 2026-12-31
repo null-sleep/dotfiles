@@ -31,6 +31,12 @@ applied as PROPOSED.
 
 - ZDR is the user's deliberate choice: never suggest lifting it. Treat
   ZDR-hidden models (e.g. Qwen `flash`/`max`) as unavailable.
+- Keep OpenRouter `opus`, `plan`, and the Opus fallback targets on 5.5.
+  OpenRouter lists Opus 5.6 publicly but not for the account or among its
+  ZDR endpoints; 5.5 and Sonnet 5.6 are available under ZDR. When Opus 5.6
+  has a ZDR endpoint and appears in the account catalog, remove its
+  `RETIRED_RE` exclusion and bump the defaults, live roles, chains, and
+  Zed omp favorite together.
 - `fable` and `fable-sub` (`anthropic/claude-fable-5-2:high`) were retired
   2026-12-29: Opus 5.6 surpasses Fable 5.2 on AA Intelligence, AA Coding Agent
   and Vals Terminal-Bench 4.1 at about a third of the cost per task.

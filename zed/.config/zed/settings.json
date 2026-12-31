@@ -432,7 +432,7 @@
                     "openrouter/openai/gpt-6.2-sol",
                     "openrouter/anthropic/claude-sonnet-5.6",
                     "openrouter/google/gemini-4-neon",
-                    "openrouter/anthropic/claude-opus-5.6",
+                    "openrouter/anthropic/claude-opus-5.5",
                     "openrouter/openai/gpt-6.3-astra",
                     "xai-oauth/grok-4.7"
                 ]

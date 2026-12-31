@@ -49,7 +49,7 @@ selectable per call: `haiku` (backs `commit`, `advisor`, `smol`, `tiny`).
 | off-cycle | `haiku` | Claude Haiku 5.5 | Trivial edits, quick questions; also `commit`, `advisor`, `smol`, `tiny` |
 | 2 (side step) | `sonnet` | Claude Sonnet 5.6 | Claude take near Sol's cost tier; strong coding agent; long prompts (no 272K surcharge); OpenRouter 5.6 ($2/$10, 1M ctx), `sonnet-sub` still 5.5 until omp > 19.8.6 |
 | 3 | `neon` | Gemini 4 Neon (`xhigh`) | Hard coding and agent work; codebase questions; long context, audio/video input |
-| 3 | `opus` | Claude Opus 5.6 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role; OpenRouter 5.6 ($4/$20, 1M ctx), `opus-sub` still 5.5 until omp > 19.8.6 |
+| 3 | `opus` | Claude Opus 5.5 | Claude alternative for hard coding, codebase Q&A and screenshot-driven bug fixes; also the `plan` role. Opus 5.6 has no OpenRouter ZDR endpoint. |
 | 3 | `astra` | GPT-6.3 Astra (`high`) | Long terminal tasks and code migrations |
 | last | `grok-sub` | Grok 4.7 (`high`, xAI OAuth) | A second opinion; placed after Astra for convenience, not as a coding escalation |
 
@@ -101,8 +101,8 @@ cycle when the cycle changes. The native Zed Agent picker behaves the same way:
 2026-11-18: Sol, Opus, Fable, Sonnet, Haiku, Astra, Terra, Argon, Flash), and
 its Recommended section and full catalog can't be hidden. Its favorites mirror
 the cycle with the newest model Zed hosts for each line (currently Terra hosts
-GPT-5.6 Terra, Helium pins Gemini 4 Hydrogen, and Opus/Sonnet stay on 5.5 until
-Zed hosts 5.6). Zed no longer hosts xAI models, so there is no Grok favorite
+GPT-5.6 Terra, Helium pins Gemini 4 Hydrogen, and Zed hosts Opus and Sonnet 5.5).
+OpenRouter Opus also stays on 5.5 under ZDR. Zed no longer hosts xAI models, so there is no Grok favorite
 in the native picker.
 
 Options considered, not adopted:
