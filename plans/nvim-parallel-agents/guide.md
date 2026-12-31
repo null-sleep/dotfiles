@@ -457,6 +457,7 @@ Always, or only once you've used an agent in that nvim. *Suggested:* only once
 you've used one, so closed windows don't leave hidden nvims behind. The
 pre-warmed Claude doesn't count until you send it something, because it starts
 in nearly every project. Leftover nvims are cleaned up by hand for now.
+Quitting them automatically after a while is an optional, low-priority extra.
 
 > Answer:
 

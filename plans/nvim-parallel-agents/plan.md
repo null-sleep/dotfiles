@@ -247,8 +247,11 @@ its worktree, absolute otherwise.
   nvim starts in a Git project, so nearly every closed window would leave an
   invisible nvim and its language servers behind.
   An nvim whose agent was used stays until you quit it. Clean up leftovers by
-  hand: `:connect` lists running nvims, and `:qa` ends one. Add automatic
-  cleanup only if they pile up in practice.
+  hand for now: `:connect` lists running nvims, and `:qa` ends one.
+  *Optional, low priority:* quit an nvim automatically after about 8 hours
+  without a window, unless an agent is mid-turn or waiting for you, or a file
+  has unsaved changes. Worth building if leftovers pile up in practice. No phase
+  depends on it.
 - **herdr** covers an nvim crash or restart in the middle of a long turn. It
   adds a second server and a second terminal layer, so it's opt-in per agent.
 
