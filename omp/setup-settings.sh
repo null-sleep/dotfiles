@@ -155,7 +155,7 @@ stale="$(jq -r '.stale | join(", ")' <<<"$migration")"
 [ -z "$stale" ] || echo "warning: roles with retired or dangling selectors and no default, left as-is: $stale" >&2
 # Search preferences moved from providers.webSearch* to the web model role.
 # Keep these two entries repo-owned while preserving other roles and chains.
-merged_roles="$(jq -c --argjson defaults "$DEFAULT_ROLES" '$defaults + . + {web: "web/perplexity"}' <<<"$migrated_roles")"
+merged_roles="$(jq -c --argjson defaults "$DEFAULT_ROLES" '$defaults + . + {web: "web/parallel"}' <<<"$migrated_roles")"
 if [ "$merged_roles" != "$roles" ]; then
   omp config set modelRoles "$merged_roles"
 else
@@ -171,15 +171,17 @@ else
 fi
 
 fallback_chains="$(omp config get retry.fallbackChains --json | jq -c '.value // {}')"
-# Retain the remaining non-hosted default engines after Public Web. Hosted
-# search is omitted because it can use the active Anthropic model.
+# Web search: only engines that answered without a key when tested 2026-12-31
+# (see plans/omp-integration.md). Public Web is last: it is the slowest and
+# already queries the scraped engines. Hosted search is omitted because it can
+# use the active Anthropic model.
 # Drop every chain key and string step naming a retired selector (RETIRED_RE,
 # any version or thinking suffix); non-string entries are kept.
 # Migrate earlier stock chains (PREVIOUS_STOCK_CHAINS) without overwriting
 # customized chains.
 merged_fallback_chains="$(jq -c --arg re "$RETIRED_RE" --argjson defaults "$DEFAULT_FALLBACK_CHAINS" --argjson prev "$PREVIOUS_STOCK_CHAINS" '
   def retired: type == "string" and test($re);
-  $defaults + . + {web: ["web/public", "web/parallel", "web/exa", "web/firecrawl", "web/searxng", "web/startpage", "web/duckduckgo", "web/ecosia", "web/google", "web/mojeek"]}
+  $defaults + . + {web: ["web/exa", "web/firecrawl", "web/duckduckgo", "web/public"]}
   | reduce ($prev | keys[]) as $k (.; if (.[$k] as $v | any($prev[$k][]; . == $v)) then .[$k] = $defaults[$k] else . end)
   | with_entries(select(.key | retired | not))
   | map_values(if type == "array" then map(select(retired | not)) else . end)

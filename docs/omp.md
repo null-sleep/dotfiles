@@ -827,8 +827,11 @@ config: Option-as-Meta on (its `Option+P` / `Alt+B` / `Alt+F` chords), no
   from `$HOME` also shadow `theme.dark` (see
   [Status line and theme](#statusline-theme)).
 - `web_search` uses the repo-pinned `modelRoles.web` and
-  `retry.fallbackChains.web`: Perplexity, Public Web, then the non-hosted
-  default engines. Hosted search is omitted to avoid an Anthropic fallback.
+  `retry.fallbackChains.web`: Parallel, Exa, Firecrawl, DuckDuckGo, then
+  Public Web. All work without a key; Exa's keyless limit is low, so
+  `EXA_API_KEY` is the one worth adding. Hosted search is omitted to avoid an
+  Anthropic fallback. Test one engine with
+  `omp search --model=web/<engine> "<query>"`.
   OMP may prepend xAI for X-only queries; 18.20.0 also prepends Hacker News for
   HN-only queries.
   The web role and fallback chain replace the old

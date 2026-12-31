@@ -1453,8 +1453,8 @@ omitting provider summaries), per-call subagent models (`task.perCallModel:
 on`, narrowed by `task.perCallModelAllow` to the cycle's models and the
 `*-sub` Anthropic subscription roles, at any thinking level; see
 [Subagents](docs/omp.md#subagents)), the theme pair and status line below, plus the
-`web` role and fallback chain: Perplexity, Public Web, then the non-hosted
-default search engines. Hosted search is omitted to avoid an Anthropic fallback.
+`web` role and fallback chain: Parallel, Exa, Firecrawl, DuckDuckGo, then
+Public Web (no keys needed). Hosted search is omitted to avoid an Anthropic fallback.
 OMP may prepend xAI for X-only queries; 18.20.0 also prepends Hacker News for
 HN-only queries.
 

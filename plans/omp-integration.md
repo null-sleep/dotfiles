@@ -90,8 +90,14 @@ config — so `CLAUDE.md` and `~/.claude` skills apply to omp for free.
   (`setup-settings.sh` originally warned on the shadow; the warning was a
   guaranteed false positive once the script itself ran from `$HOME`, so it
   now runs from an empty temp dir and the warning is gone.)
-- **Web search is repo-owned policy**: order `perplexity` → `public`
-  (keyless tiers), `anthropic` excluded even as a fallback — consistent
+- **Web search is repo-owned policy**: order `parallel` → `exa` →
+  `firecrawl` → `duckduckgo` → `public` (keyless tiers; until 2026-12-31 it
+  was `perplexity` → `public` → the rest). Changed because keyless Perplexity
+  returned no sources, so every search waited for it and then for the slower
+  Public Web (39s in one test; Parallel took about 1s). Startpage, Ecosia,
+  Google and Mojeek were blocked or empty, and SearXNG is not configured. A
+  Perplexity key has no free credit; reconsider if one is added. `anthropic`
+  excluded even as a fallback — consistent
   with keeping the Anthropic OAuth surface out of third-party harness use.
 - **Coexistence rules with pi.** Never export `PI_CODING_AGENT_DIR` or
   `PI_CONFIG_DIR` globally — both agents obey them (use `omp --profile` for
