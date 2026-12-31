@@ -86,7 +86,12 @@ worktree. Its cost is a panel that reads a small status file from each nvim.
 
 ## Trial before Phase 2
 
-No code needed. Use two worktrees for a day or two:
+Do item 2 of [Phase 0](plan.md#phase-0-quick-fixes-on-todays-setup-about-60-lines)
+first. `:connect` raises `UILeave` but not `FocusLost` on the nvim you leave, so
+today that nvim thinks you're still looking and holds back its notifications.
+Without the fix, the trial would wrongly count against `:connect`.
+
+Nothing else needs building. Use two worktrees for a day or two:
 
 1. Start nvim in each, and run `:silent detach!` in each.
 2. Start an agent in each, as you do today.

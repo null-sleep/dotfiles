@@ -190,22 +190,22 @@ last or never.
 An agent in an nvim terminal is a child of that nvim. It can't be moved to
 another nvim while running. So this choice shapes everything else.
 
-**A. One nvim for everything.** Every agent is in one place, so the panel is
+**One nvim for everything.** Every agent is in one place, so the panel is
 simple and you can answer any agent from anywhere. Moving the editor to another
 worktree means swapping open files, the file tree, Neogit and language servers.
 
-**B. One nvim per worktree, each with its own agents.** `:connect` flips your
+**One nvim per worktree, each with its own agents.** `:connect` flips your
 window between them. Everything in each worktree stays as you left it, with the
 agent beside its code. But the panel has to gather information from several
 nvims, and you can't answer an agent without going to it.
 
-**C. A home nvim with all the agents, plus one nvim per worktree for editing.**
+**A home nvim with all the agents, plus one nvim per worktree for editing.**
 You can answer any agent from home, and worktrees keep their state. But the
 agent isn't beside the code, and sending a selection has to cross between nvims.
 
 **Zed** gets the best of all three because one program holds every worktree. It
 keeps each worktree's files and layout alive, and selecting a thread takes you
-there. B is the closest nvim equivalent.
+there. One nvim per worktree is the closest equivalent.
 
 **When should the editor move?** Moving on every cycle means passing three
 agents moves you three times. Zed's switcher previews while you move through it
@@ -341,8 +341,9 @@ worktrees, and the panel becomes much more valuable.
 **R2. When an agent needs you, do you usually want its code in front of you?**
 This is the most important question. It decides which nvim owns the agents (S1).
 
-- *Usually yes:* option B, one nvim per worktree.
-- *Often no, just approve and move on:* option A or C.
+- *Usually yes:* one nvim per worktree.
+- *Often no, just approve and move on:* one nvim for everything, or a home nvim
+  plus editors.
 
 > Answer:
 
@@ -364,6 +365,10 @@ This is the most important question. It decides which nvim owns the agents (S1).
 **R5. Which agents must work fully?**
 Claude and omp are suggested. Others could start and show a title, with less
 status and possibly no resume.
+
+omp has a gap today: its extension reports only running and done, so the panel
+can't show that omp needs you or that a turn failed. Both are Claude-only. If
+omp must work fully, closing that gap is extra work that no phase covers yet.
 
 > Answer:
 
@@ -388,13 +393,26 @@ Leave history, throwaway worktrees and moving the editor for later.
 
 ### Part 2: design
 
-Decide these after Part 1. The codes in brackets match
-[decisions.md](decisions.md).
+Decide these after Part 1, except S0, which comes first. The codes in brackets
+match [decisions.md](decisions.md).
+
+**S0. Zed or nvim?** (D0) Settle this first: the rest only matters if nvim stays
+in the picture. [decisions.md](decisions.md#d0-zed-or-nvim) leans towards Zed,
+pending a one-week trial that hasn't been run. [plan.md](plan.md) proposes nvim
+without it. *Suggested:* run the trial, or skip it on purpose and write down why.
+
+> Answer:
 
 **S1. Which nvim owns the agents?** (D1) Blocks Phase 2.
-A: one for everything. B: one per worktree. C: a home nvim plus editors.
+
+- *One nvim for everything:* option A in decisions.md.
+- *One nvim per worktree:* option C there, and 2a in
+  [worktree-follow.md](worktree-follow.md#option-2-one-nvim-per-worktree-flip-with-connect).
+- *A home nvim plus editors:* 2b in worktree-follow.md. It's newer than
+  decisions.md, so it has no letter there.
+
 *Suggested:* do the [two-day trial](worktree-follow.md#trial-before-phase-2),
-then choose. If you'd rather not, A is the safe default.
+then choose. If you'd rather not, one nvim for everything is the safe default.
 
 > Answer:
 
@@ -435,8 +453,11 @@ direnv isn't allowed there. nvim's own environment stays unchanged.
 > Answer:
 
 **S8. When does `:detach!` apply?**
-Always, or only while an agent is running. *Suggested:* only while one is
-running, so closed windows don't leave hidden nvims behind.
+Always, or only once you've used an agent in that nvim. *Suggested:* only once
+you've used one, so closed windows don't leave hidden nvims behind. The
+pre-warmed Claude doesn't count until you send it something, because it starts
+in nearly every project. An nvim left without a window should also quit after a
+while if no agent is busy or waiting for you.
 
 > Answer:
 
@@ -453,10 +474,13 @@ archive by hand, and never delete the conversation itself.
 
 ### Order to work through them
 
-1. Answer **R1 to R8** in one sitting.
-2. Settle **S3**. Phase 1 can then start. Phase 0 needs no decisions.
-3. Do the `:connect` trial, then settle **S1, S2 and S4**. Phase 2 can start.
-4. Settle **S5 to S10** as their phases come up. They're easy to change later.
+1. Settle **S0**. Stop here if the answer is Zed.
+2. Answer **R1 to R8** in one sitting.
+3. Settle **S3**. Phase 1 can then start. Phase 0 needs only **S8**.
+4. Do the `:connect` trial, which needs Phase 0's focus fix, then settle **S1,
+   S2 and S4**. Phase 2 can start.
+5. Settle the rest of **S5 to S10** as their phases come up. They're easy to
+   change later.
 
 Once Part 1 is filled in, update [plan.md](plan.md) to match before writing
 code.

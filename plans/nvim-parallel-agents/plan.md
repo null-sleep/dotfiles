@@ -103,6 +103,7 @@ Existing keys keep working. Additions, all currently free:
 - `<leader>aw`: start an agent in a chosen worktree
 - `<leader>au`: switch between recent agents, with a live preview
 - `<leader>ah`: history (dormant and archived sessions)
+- `<leader>ag`: move the editor to the current agent's worktree (Phase 5)
 - In the sidebar: `<CR>` on a dormant row resumes it, `d` archives a row, and
   `D` opens diffview on that row's worktree
 
@@ -241,8 +242,13 @@ its worktree, absolute otherwise.
   until you open one.
 - **`:detach!`** covers the most common accident, closing the terminal window.
   The same nvim keeps running, so hooks keep working unchanged. It should be on
-  only while an agent is live. Otherwise every closed window leaves an
+  only once an agent has been used, meaning it has been sent a prompt.
+  "Live" isn't enough: `ai.lua` pre-warms a hidden Claude about 3 seconds after
+  nvim starts in a Git project, so nearly every closed window would leave an
   invisible nvim and its language servers behind.
+  An nvim with no window also needs cleaning up. Proposed: after 8 hours
+  without one, it quits, unless an agent is mid-turn or waiting for you, or a
+  file has unsaved changes.
 - **herdr** covers an nvim crash or restart in the middle of a long turn. It
   adds a second server and a second terminal layer, so it's opt-in per agent.
 
@@ -254,17 +260,28 @@ Line counts are rough guesses at new Lua, excluding tests.
 
 Independent of everything else.
 
-1. Turn on `:detach!` while an agent is live, off when none is.
+1. Turn on `:detach!` once an agent has been used, off when no used agent is
+   left. The untouched pre-warmed Claude doesn't count. Add the cleanup for an
+   nvim with no window. Both rules are in
+   [Persistence, in layers](#persistence-in-layers).
 2. Track "no UI attached" as unfocused, using `UILeave` and `UIEnter`.
    `agent_events.lua` learns about focus only from `FocusGained` and
-   `FocusLost`. If closing the window raises no `FocusLost`, it would think you
-   are still looking and suppress the desktop notification exactly when you
-   need it.
+   `FocusLost`. In a test with two plain nvims, `:connect` raised only `UILeave`
+   on the one left behind, so it would think you are still looking and suppress
+   the desktop notification exactly when you need it. `UILeave` must also
+   promote deferred rings, as `FocusLost` does. The `:connect` trial depends on
+   this item.
 3. Ask before `:qa` when an agent is mid-turn. `:qa` still kills agents.
 4. Add the error state from `StopFailure`.
 
-**Done when:** closing the window mid-turn, then running `:connect`, shows the
-same agent with its turn finished, and a notification arrived meanwhile.
+**Done when:**
+
+- Closing the window mid-turn, then running `:connect`, shows the same agent
+  with its turn finished and marked unread.
+- Closing the window before Claude asks for permission brings up a desktop
+  notification. Finished turns don't raise one, by design: only "needs you"
+  does.
+- Closing a window where no agent was used leaves no nvim running.
 
 ### Phase 1: the registry (about 300 lines)
 
@@ -284,6 +301,13 @@ own.
 Add `agent_term.lua`, `agent_tools.lua` and `agent_env.lua` behind
 `vim.g.agent_backend`. Add `<leader>aw`. Fix file references. The sidekick
 adapter is deleted once the new backend has been the default for two weeks.
+
+Also in this phase, from [prior-art.md](prior-art.md#patterns-to-copy):
+
+- Check that the agent isn't blocked just before sending to it.
+- Keep a message that failed to send as a draft.
+- Create worktrees with the repo's setup command, only if the answer to R3 in
+  [guide.md](guide.md#part-1-requirements) includes new worktrees.
 
 **Done when:** from the main checkout you can start an agent in another
 worktree, it sees that worktree's direnv values, a selection sent to it opens
@@ -314,14 +338,19 @@ preferred way is one nvim per worktree and `:connect`, if the trial goes well.
 The fallback is changing directory in one nvim, designed in
 [worktree-switching.md](worktree-switching.md).
 
+This phase adds `<leader>ag`. If the trial picks one nvim per worktree, the key
+moves to Phase 2, because going to an agent then means going to its nvim.
+
 ## Decisions this plan proposes
 
 These are proposals until you confirm them.
 
 - **D0, Zed or nvim:** nvim. The remaining work is smaller than November
   assumed, and phases 0 to 3 don't depend on worktree switching, which was the
-  expensive part. Trying herdr's own sidebar first is
-  optional and doesn't block anything.
+  expensive part. [decisions.md](decisions.md#d0-zed-or-nvim) leans towards Zed,
+  pending a one-week trial that hasn't been run, so confirming this means
+  skipping that trial. Trying herdr's own sidebar first is optional and doesn't
+  block anything.
 - **D1, topology:** agents may run in any worktree (confirmed 2026-12-31). One
   nvim or one per worktree depends on the `:connect` trial.
 - **D2, identity:** option C, opaque ids with lookup by worktree.
