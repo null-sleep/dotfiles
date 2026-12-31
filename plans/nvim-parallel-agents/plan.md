@@ -246,9 +246,9 @@ its worktree, absolute otherwise.
   "Live" isn't enough: `ai.lua` pre-warms a hidden Claude about 3 seconds after
   nvim starts in a Git project, so nearly every closed window would leave an
   invisible nvim and its language servers behind.
-  An nvim with no window also needs cleaning up. Proposed: after 8 hours
-  without one, it quits, unless an agent is mid-turn or waiting for you, or a
-  file has unsaved changes.
+  An nvim whose agent was used stays until you quit it. Clean up leftovers by
+  hand: `:connect` lists running nvims, and `:qa` ends one. Add automatic
+  cleanup only if they pile up in practice.
 - **herdr** covers an nvim crash or restart in the middle of a long turn. It
   adds a second server and a second terminal layer, so it's opt-in per agent.
 
@@ -261,8 +261,7 @@ Line counts are rough guesses at new Lua, excluding tests.
 Independent of everything else.
 
 1. Turn on `:detach!` once an agent has been used, off when no used agent is
-   left. The untouched pre-warmed Claude doesn't count. Add the cleanup for an
-   nvim with no window. Both rules are in
+   left. The untouched pre-warmed Claude doesn't count. See
    [Persistence, in layers](#persistence-in-layers).
 2. Track "no UI attached" as unfocused, using `UILeave` and `UIEnter`.
    `agent_events.lua` learns about focus only from `FocusGained` and
