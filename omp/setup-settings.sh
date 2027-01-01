@@ -272,6 +272,10 @@ omp config set statusLine.rightSegments '["cost"]'
 # Keep the thinking indicator compact.
 omp config set statusLine.segmentOptions '{"model":{"showThinkingLevel":true}}'
 
+# Don't send Auto QA tool-issue reports to omp's developers.
+omp config set dev.autoqaConsent denied
+omp config set dev.autoqa false
+
 # Local project summaries.
 omp config set memory.backend local
 # Pin gopls for workers without the shell PATH.

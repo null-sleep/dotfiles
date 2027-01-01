@@ -26,7 +26,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 - [Obsidian agent skills](#obsidian-agent-skills)
 - [OpenRouter](#openrouter) — the model gateway behind omp
 - [omp](#omp) — [Speech-to-text](#omp-speech-to-text) · [Theme](#omp-theme) · [Status line](#omp-status-line) · [Claude subscription](#claude-subscription) · [Terminal setup](#omp-terminal-setup)
-- [AI telemetry](#ai-telemetry) — opt-outs for Claude Code, Codex/ChatGPT, and Grok
+- [AI telemetry](#ai-telemetry) — opt-outs for Claude Code, Codex/ChatGPT, Grok, and omp
 
 *Editors*
 - [Neovim](#neovim)
@@ -1628,6 +1628,7 @@ account-level privacy setting in each service.
 | Grok Bot.app | `SAND_DISABLE_TELEMETRY` | load the agent |
 | `grok` CLI | alias and `~/.grok/config.toml` | edit by hand |
 | Grok Build.app | Cursor's `settings.json` | edit by hand |
+| omp | `dev.autoqa`, `dev.autoqaConsent` | run `omp/setup-settings.sh` |
 
 ### Claude telemetry
 
@@ -1699,6 +1700,34 @@ enabled = false
    ```
 
    Privacy Mode is a separate setting in the app.
+
+### omp telemetry
+
+omp's Auto QA sends tool-issue reports to its developers (`qa.omp.sh`) once you
+consent. `omp/setup-settings.sh` turns it off; on a machine that is already set
+up, rerun the script or run:
+
+```bash
+omp config set dev.autoqaConsent denied
+omp config set dev.autoqa false
+```
+
+Other settings that can send data out (checked in 19.9.1):
+
+- **`telemetry.otlpExportEnabled`** — on by default, but exports only to an
+  endpoint you set in `OTEL_*` variables.
+- **`/share`, `/collab`, `omp stream`** — send session content to Stencil-run
+  servers, only when you use them. Keep `collab.autoStart` at `off`.
+- **`spotlight.experiment.enabled`** — off by default; would send tool output to
+  Stencil.
+- **`startup.checkUpdate`, `marketplace.autoUpdate`** — update checks.
+- **`secrets.enabled`** — `auto` hides only pasted and `@s:` secrets from
+  models; `on` also covers env vars, `secrets.yml`, and known credential
+  patterns.
+
+Prompts, files, and command output still go to whichever model provider you
+use. omp also loads `CLAUDE.md` files and `~/.claude` skills itself, so the Grok
+CLI's `[compat.claude]` settings don't apply to `grok-sub`.
 
 ## Neovim
 
