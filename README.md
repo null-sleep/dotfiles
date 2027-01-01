@@ -26,6 +26,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 - [Obsidian agent skills](#obsidian-agent-skills)
 - [OpenRouter](#openrouter) — the model gateway behind omp
 - [omp](#omp) — [Speech-to-text](#omp-speech-to-text) · [Theme](#omp-theme) · [Status line](#omp-status-line) · [Claude subscription](#claude-subscription) · [Terminal setup](#omp-terminal-setup)
+- [AI telemetry](#ai-telemetry) — opt-outs for Claude Code, Codex/ChatGPT, and Grok
 
 *Editors*
 - [Neovim](#neovim)
@@ -45,7 +46,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 - [Git](#git) — [SSH for GitHub](#ssh-for-github)
 
 *Optional / utilities*
-- [CMake](#cmake) · [Colima](#colima) · [macos](#macos) — [Grok telemetry](#grok-telemetry) · [rcmd](#rcmd) · [ripgrep](#ripgrep) · [Tabularis](#tabularis) — [MCP integration](#mcp-integration) · [viu](#viu) · [Vorssaint](#vorssaint) · [yknotify](#yknotify)
+- [CMake](#cmake) · [Colima](#colima) · [macos](#macos) · [rcmd](#rcmd) · [ripgrep](#ripgrep) · [Tabularis](#tabularis) — [MCP integration](#mcp-integration) · [viu](#viu) · [Vorssaint](#vorssaint) · [yknotify](#yknotify)
 
 
 # Part 1: Essentials
@@ -65,7 +66,7 @@ section below; the rest of this README is reference material for individual tool
 4. **Install everything from the [`Brewfile`](Brewfile)** — `cd ~/src/dotfiles && brew bundle`. Installs every core CLI, build tool (including [CMake](#cmake)), font, runtime, and GUI app in one shot — idempotent, safe to re-run (a few situational tools are left commented in the Brewfile). The SF Mono Square tap is marked `trusted: true` so `brew bundle` installs it without a prompt. Then finish the [Fonts](#fonts) step — SF Mono Square needs a manual symlink into `~/Library/Fonts`.
 5. **Rust** — not in the Brewfile; install via rustup ([Languages](#languages)).
 6. **Stow the configs** — `stow nvim zsh ghostty rcmd ripgrep && stow --no-folding agents claude cursor omp herdr zed` (add `zellij` only if you enabled that optional formula), then `stow --no-folding codebook` on its own, because it aborts if `~/.config/codebook/codebook.toml` already exists as a regular file ([Setup](#setup), [Codebook](#codebook)).
-7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)) and optional [speech-to-text](#omp-speech-to-text); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)); launchd agents ([macos](#macos)) and [Grok telemetry](#grok-telemetry) opt-outs.
+7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)) and optional [speech-to-text](#omp-speech-to-text); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)); launchd agents ([macos](#macos)); [AI telemetry](#ai-telemetry) opt-outs.
 8. **Open a new shell** (`exec zsh`). First launch clones antigen bundles (~20s); first `nvim` clones plugins + Mason servers (~1 min).
 9. **[Verify your setup](#verify-your-setup)** with the smoke test.
 
@@ -421,18 +422,21 @@ the repo routinely: commit a keeper deliberately or discard the diff — either
 way the test stays green, which is why it no longer pins an exact value. A checkout that needs a
 different user-wide configuration must maintain its own complete downstream
 version of the file; Claude Code does not support a machine-local
-user-settings overlay. One key stays a deliberate judgment call and is *not*
-in the stowed file:
+user-settings overlay.
 
-- **`env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`** — set to `"1"` to stop
-  Claude Code from sending non-essential telemetry (Statsig analytics,
-  Sentry error reports). Doesn't affect core inference traffic. **Tradeoff:**
-  this same flag also disables [artifact
+The stowed `env` block opts out of telemetry, at the cost of some features; see
+[AI telemetry](#ai-telemetry).
+
+One key stays a deliberate judgment call and is *not* in the stowed file:
+
+- **`env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`** — set to `"1"` to block
+  all non-essential traffic, beyond the opt-outs above. Doesn't affect core
+  inference traffic. **Tradeoff:** it also disables auto-updates, Remote
+  Control, and [artifact
   publishing](https://code.claude.com/docs/en/artifacts) with no override — set
   it, and Claude writes a local HTML file instead of publishing to a
   `claude.ai/code/artifact/…` URL. Leave it unset (the default) to keep
-  artifacts working; only set it on a machine where you'd rather suppress
-  telemetry than publish artifacts.
+  them working.
 
 <a id="lsp-plugins-code-intelligence"></a>
 ### LSP plugins (code intelligence)
@@ -1256,12 +1260,14 @@ them based on risk and user authorization. Command network access remains off
 inside the sandbox by default. See OpenAI's
 [approval and sandbox documentation](https://learn.chatgpt.com/docs/agent-approvals-security#automatic-approval-reviews).
 
+**Analytics** — opt out in the same file; see [AI telemetry](#ai-telemetry).
+
 **Nothing under `~/.codex/` is stowed**, so there is no `codex` stow package.
 The directory mixes credentials (`auth.json`) with session history and
 machine-local state. The permission policy above is documented rather than
-stowed so it can be deliberately enabled per machine; the install, login, and
-permission steps are the reproducible-on-a-new-machine record, as with the
-[Cursor CLI](#cursor-cli-cursor-agent).
+stowed so it can be deliberately enabled per machine; the install, login,
+permission, and analytics steps are the reproducible-on-a-new-machine record,
+as with the [Cursor CLI](#cursor-cli-cursor-agent).
 
 ## Codex desktop app
 
@@ -1607,6 +1613,74 @@ Terminal.app needs no config (not over SSH), and the VS Code/Cursor case is in
 
 New to omp? See [`docs/omp.md`](docs/omp.md) for the built-in features (plan
 mode, subagents, Agent Hub, LSP tools), config-layer behavior, and gotchas.
+
+## AI telemetry
+
+Each tool opts out differently. Restart an app or start a new session after
+changing its setting. None of this affects model training, which is an
+account-level privacy setting in each service.
+
+| Tool | Opt-out | New-machine step |
+|---|---|---|
+| Claude Code | `env` in `settings.json` | none (stowed) |
+| Claude Desktop | none | none |
+| Codex CLI, ChatGPT.app | `~/.codex/config.toml` | edit by hand |
+| Grok Bot.app | `SAND_DISABLE_TELEMETRY` | load the agent |
+| `grok` CLI | alias and `~/.grok/config.toml` | edit by hand |
+| Grok Build.app | Cursor's `settings.json` | edit by hand |
+
+### Claude telemetry
+
+The stowed `settings.json` turns off usage metrics (`DISABLE_TELEMETRY`), error
+reports (`DISABLE_ERROR_REPORTING`), and session surveys
+(`CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY`).
+
+**Tradeoff:** `DISABLE_TELEMETRY` also stops feature-flag fetching, which turns
+off `/ship`, `/steward`, ultrareview, `/skill-doctor`, MCP-served skills, and
+[other flag-gated features](https://code.claude.com/docs/en/env-vars#features-that-need-feature-flag-fetching).
+Remove that line to get them back; `0` and `false` still opt out.
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` stays unset on purpose; see
+[Recommended manual settings](#recommended-manual-settings).
+
+Claude Desktop has no opt-out for a personal account: its
+`disableEssentialTelemetry` and `disableNonessentialTelemetry` keys apply only
+in third-party deployments (checked in 20.12914.0).
+
+### Codex and ChatGPT telemetry
+
+The CLI and the desktop app read the same setting. Add this to the
+machine-local `~/.codex/config.toml`:
+
+```toml
+[analytics]
+enabled = false
+```
+
+### Grok telemetry
+
+1. **Grok Bot.app** — stow the [macos](#macos) package and load its
+   `com.dhruv.grok-bot-env` agent, then quit and reopen the app. Check with
+   `launchctl getenv SAND_DISABLE_TELEMETRY` (prints `1`). The app ignores
+   `DISABLE_TELEMETRY`; the `SAND_` name comes from its code (1.17.1), not
+   xAI's docs, so recheck it if the app changes.
+2. **`grok` CLI** — the `grok` alias in `.zshrc_config.zsh` sets both variables
+   for it alone, since a global export would reach other tools. For launches
+   that bypass the alias, add this to the machine-local `~/.grok/config.toml`:
+
+   ```toml
+   [features]
+   telemetry = false
+   ```
+
+3. **Grok Build.app** (the renamed Cursor editor) — reads neither variable. Run
+   "Preferences: Open User Settings (JSON)" and add this to the machine-local
+   `~/Library/Application Support/Cursor/User/settings.json`:
+
+   ```json
+   "telemetry.enableTelemetry": false
+   ```
+
+   Privacy Mode is a separate setting in the app.
 
 ## Neovim
 
@@ -2453,7 +2527,7 @@ Stow package for machine-level macOS launchd agents:
 - `macos/setup-theme-follow.sh` — loads the agent (`.stow-local-ignore`d, run
   from the repo).
 - `~/Library/LaunchAgents/com.dhruv.grok-bot-env.plist` — sets
-  `SAND_DISABLE_TELEMETRY=1` at login for Grok Bot.app.
+  `SAND_DISABLE_TELEMETRY=1` at login for Grok Bot.app ([AI telemetry](#ai-telemetry)).
 
 ```bash
 cd ~/src/dotfiles
@@ -2465,34 +2539,6 @@ launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.dhruv.grok-bot-env
 The mechanics (why the agent exists, how `theme watch` works) are documented
 in [Unified theme switching](#unified-theme-switching) → "Auto-follow on
 macOS appearance changes" — this section is just the package-level setup.
-
-### Grok telemetry
-
-Each Grok app turns telemetry off differently. On a new machine, do all three:
-
-1. **Grok Bot.app** — stow and load the `com.dhruv.grok-bot-env` agent with the
-   commands above, then quit and reopen the app. Check with
-   `launchctl getenv SAND_DISABLE_TELEMETRY` (prints `1`). The app ignores
-   `DISABLE_TELEMETRY`; the `SAND_` name comes from its code (1.17.1), not
-   xAI's docs, so recheck it if the app changes.
-2. **`grok` CLI** — the `grok` alias in `.zshrc_config.zsh` sets both variables
-   for it alone, since a global export would reach other tools. For launches
-   that bypass the alias, add this to the machine-local `~/.grok/config.toml`:
-
-   ```toml
-   [features]
-   telemetry = false
-   ```
-
-3. **Grok Build.app** (the renamed Cursor editor) — reads neither variable. Run
-   "Preferences: Open User Settings (JSON)" and add this to the machine-local
-   `~/Library/Application Support/Cursor/User/settings.json`:
-
-   ```json
-   "telemetry.enableTelemetry": false
-   ```
-
-   Privacy Mode is a separate setting in the app.
 
 ## rcmd
 
