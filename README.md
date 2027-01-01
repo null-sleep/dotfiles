@@ -1729,6 +1729,32 @@ Prompts, files, and command output still go to whichever model provider you
 use. omp also loads `CLAUDE.md` files and `~/.claude` skills itself, so the Grok
 CLI's `[compat.claude]` settings don't apply to `grok-sub`.
 
+### Windows telemetry
+
+The stow packages and the macOS agent don't apply to native Windows, so set
+these by hand. WSL has its own home directory and needs its own setup.
+
+1. **Grok Bot** — set the variable for your user in PowerShell, then quit the
+   app fully and reopen it:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("SAND_DISABLE_TELEMETRY", "1", "User")
+   ```
+
+   The name comes from the Mac app; the Windows app hasn't been checked. Set
+   the computer-access setting as on [macOS](#grok-telemetry).
+2. **Grok CLI** — add the `config.toml` blocks from
+   [Grok telemetry](#grok-telemetry) to `%USERPROFILE%\.grok\config.toml`. The
+   zsh alias doesn't apply.
+3. **Codex and ChatGPT** — add the `[analytics]` block from
+   [Codex and ChatGPT telemetry](#codex-and-chatgpt-telemetry) to
+   `%USERPROFILE%\.codex\config.toml`.
+4. **Cursor / Grok Build** — add `"telemetry.enableTelemetry": false` to
+   `%APPDATA%\Cursor\User\settings.json`.
+5. **Claude Code**, if installed — add only the `env` block from the stowed
+   `settings.json` to `%USERPROFILE%\.claude\settings.json`. Don't copy the
+   whole file: its hooks and status line are set up for macOS.
+
 ## Neovim
 
 Requires Neovim >= 0.13 (uses `vim.pack`, `vim.lsp.config`, native treesitter API).
