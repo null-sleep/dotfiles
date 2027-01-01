@@ -1732,7 +1732,7 @@ CLI's `[compat.claude]` settings don't apply to `grok-sub`.
 ### Windows telemetry
 
 The stow packages and the macOS agent don't apply to native Windows, so set
-these by hand. WSL has its own home directory and needs its own setup.
+these by hand. They don't reach WSL; see the note at the end.
 
 1. **Grok Bot** — set the variable for your user in PowerShell, then quit the
    app fully and reopen it:
@@ -1741,7 +1741,8 @@ these by hand. WSL has its own home directory and needs its own setup.
    [Environment]::SetEnvironmentVariable("SAND_DISABLE_TELEMETRY", "1", "User")
    ```
 
-   The name comes from the Mac app; the Windows app hasn't been checked. Set
+   The Windows app's code reads this name too, and only the value `1` (checked
+   in 1.11.1). xAI doesn't document it, so recheck it if the app changes. Set
    the computer-access setting as on [macOS](#grok-telemetry).
 2. **Grok CLI** — add the `config.toml` blocks from
    [Grok telemetry](#grok-telemetry) to `%USERPROFILE%\.grok\config.toml`. The
@@ -1754,6 +1755,11 @@ these by hand. WSL has its own home directory and needs its own setup.
 5. **Claude Code**, if installed — add only the `env` block from the stowed
    `settings.json` to `%USERPROFILE%\.claude\settings.json`. Don't copy the
    whole file: its hooks and status line are set up for macOS.
+
+**WSL:** if you set up any of these tools inside WSL, they need these settings
+again there. WSL has its own home directory, so use `~/.grok/config.toml`,
+`~/.codex/config.toml`, and `~/.claude/settings.json` inside the distro, and the
+[omp](#omp-telemetry) commands if you install omp.
 
 ## Neovim
 
