@@ -162,6 +162,9 @@ alias vi=nvim
 # Coding agents
 alias ompf='omp --service-tier priority'
 
+# Telemetry off for grok only; exporting DISABLE_TELEMETRY would reach other tools.
+alias grok='DISABLE_TELEMETRY=1 SAND_DISABLE_TELEMETRY=1 grok'
+
 # Exec the bundle's real executable, not the Homebrew shim that symlinks into it —
 # a symlinked exec never registers with LaunchServices, so rcmd can't see the window.
 # (whence -p = PATH-only lookup, skipping this function; :A resolves the symlink.)

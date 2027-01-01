@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  com.dhruv.grok-bot-env: sets SAND_DISABLE_TELEMETRY=1 for GUI apps at login.
+  Grok Bot.app reads that name (not DISABLE_TELEMETRY), and only the value "1".
+  Apps opened from the Dock don't see shell exports, hence launchctl setenv.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dhruv.grok-bot-env</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/launchctl</string>
+        <string>setenv</string>
+        <string>SAND_DISABLE_TELEMETRY</string>
+        <string>1</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

@@ -45,7 +45,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 - [Git](#git) — [SSH for GitHub](#ssh-for-github)
 
 *Optional / utilities*
-- [CMake](#cmake) · [Colima](#colima) · [macos](#macos) · [rcmd](#rcmd) · [ripgrep](#ripgrep) · [Tabularis](#tabularis) — [MCP integration](#mcp-integration) · [viu](#viu) · [Vorssaint](#vorssaint) · [yknotify](#yknotify)
+- [CMake](#cmake) · [Colima](#colima) · [macos](#macos) — [Grok telemetry](#grok-telemetry) · [rcmd](#rcmd) · [ripgrep](#ripgrep) · [Tabularis](#tabularis) — [MCP integration](#mcp-integration) · [viu](#viu) · [Vorssaint](#vorssaint) · [yknotify](#yknotify)
 
 
 # Part 1: Essentials
@@ -65,7 +65,7 @@ section below; the rest of this README is reference material for individual tool
 4. **Install everything from the [`Brewfile`](Brewfile)** — `cd ~/src/dotfiles && brew bundle`. Installs every core CLI, build tool (including [CMake](#cmake)), font, runtime, and GUI app in one shot — idempotent, safe to re-run (a few situational tools are left commented in the Brewfile). The SF Mono Square tap is marked `trusted: true` so `brew bundle` installs it without a prompt. Then finish the [Fonts](#fonts) step — SF Mono Square needs a manual symlink into `~/Library/Fonts`.
 5. **Rust** — not in the Brewfile; install via rustup ([Languages](#languages)).
 6. **Stow the configs** — `stow nvim zsh ghostty rcmd ripgrep && stow --no-folding agents claude cursor omp herdr zed` (add `zellij` only if you enabled that optional formula), then `stow --no-folding codebook` on its own, because it aborts if `~/.config/codebook/codebook.toml` already exists as a regular file ([Setup](#setup), [Codebook](#codebook)).
-7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)) and optional [speech-to-text](#omp-speech-to-text); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)).
+7. **Per-tool setup:** antigen + zsh-direnv + `~/.zshrc` ([ZSH](#zsh)); git identity + SSH key/config ([Git](#git)); Claude Code setup scripts ([Claude Code](#claude-code)); `agents/setup-obsidian-tools.sh` ([Obsidian agent skills](#obsidian-agent-skills)); Cursor CLI statusline setup ([Cursor CLI](#cursor-cli-cursor-agent)); Codex RTK instructions + login + permissions ([Codex CLI](#codex-cli)); `setup-zshenv.sh` + `OPENROUTER_API_KEY` in `~/.zshenv` ([OpenRouter](#openrouter)); `omp/setup-settings.sh` ([omp](#omp)) and optional [speech-to-text](#omp-speech-to-text); `herdr/setup-herdr.sh` ([Herdr](#herdr)); Neovide config symlink ([Neovide](#neovide)); `nix profile install nixpkgs#nixd` for Zed's Nix extension ([Zed → Language servers](#zed)); launchd agents ([macos](#macos)) and [Grok telemetry](#grok-telemetry) opt-outs.
 8. **Open a new shell** (`exec zsh`). First launch clones antigen bundles (~20s); first `nvim` clones plugins + Mason servers (~1 min).
 9. **[Verify your setup](#verify-your-setup)** with the smoke test.
 
@@ -2446,23 +2446,53 @@ change after the VM is built.
 
 ## macos
 
-Stow package for machine-level macOS launchd agents. It currently holds the
-theme-follow agent:
+Stow package for machine-level macOS launchd agents:
 
 - `~/Library/LaunchAgents/com.dhruv.theme-follow.plist` — runs `theme watch`
   so Claude Code and Neovim follow macOS appearance changes.
 - `macos/setup-theme-follow.sh` — loads the agent (`.stow-local-ignore`d, run
   from the repo).
+- `~/Library/LaunchAgents/com.dhruv.grok-bot-env.plist` — sets
+  `SAND_DISABLE_TELEMETRY=1` at login for Grok Bot.app.
 
 ```bash
 cd ~/src/dotfiles
 stow --no-folding macos
 bash macos/setup-theme-follow.sh
+launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.dhruv.grok-bot-env.plist
 ```
 
 The mechanics (why the agent exists, how `theme watch` works) are documented
 in [Unified theme switching](#unified-theme-switching) → "Auto-follow on
 macOS appearance changes" — this section is just the package-level setup.
+
+### Grok telemetry
+
+Each Grok app turns telemetry off differently. On a new machine, do all three:
+
+1. **Grok Bot.app** — stow and load the `com.dhruv.grok-bot-env` agent with the
+   commands above, then quit and reopen the app. Check with
+   `launchctl getenv SAND_DISABLE_TELEMETRY` (prints `1`). The app ignores
+   `DISABLE_TELEMETRY`; the `SAND_` name comes from its code (1.17.1), not
+   xAI's docs, so recheck it if the app changes.
+2. **`grok` CLI** — the `grok` alias in `.zshrc_config.zsh` sets both variables
+   for it alone, since a global export would reach other tools. For launches
+   that bypass the alias, add this to the machine-local `~/.grok/config.toml`:
+
+   ```toml
+   [features]
+   telemetry = false
+   ```
+
+3. **Grok Build.app** (the renamed Cursor editor) — reads neither variable. Run
+   "Preferences: Open User Settings (JSON)" and add this to the machine-local
+   `~/Library/Application Support/Cursor/User/settings.json`:
+
+   ```json
+   "telemetry.enableTelemetry": false
+   ```
+
+   Privacy Mode is a separate setting in the app.
 
 ## rcmd
 
