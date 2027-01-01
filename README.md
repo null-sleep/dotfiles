@@ -1662,7 +1662,9 @@ enabled = false
    `com.dhruv.grok-bot-env` agent, then quit and reopen the app. Check with
    `launchctl getenv SAND_DISABLE_TELEMETRY` (prints `1`). The app ignores
    `DISABLE_TELEMETRY`; the `SAND_` name comes from its code (1.17.1), not
-   xAI's docs, so recheck it if the app changes.
+   xAI's docs, so recheck it if the app changes. Also set Settings → Computer →
+   Your computer to "Ask every time" or "Never allow", and check that the app
+   has really stopped after you quit it: `pgrep -lf 'Grok Bot.app'`.
 2. **`grok` CLI** — the `grok` alias in `.zshrc_config.zsh` sets both variables
    for it alone, since a global export would reach other tools. For launches
    that bypass the alias, add this to the machine-local `~/.grok/config.toml`:
@@ -1670,7 +1672,23 @@ enabled = false
    ```toml
    [features]
    telemetry = false
+
+   # Don't load Claude's instructions, rules, skills, MCP servers, or hooks
+   [compat.claude]
+   agents = false
+   rules = false
+   skills = false
+   mcps = false
+   hooks = false
+
+   # Turn off the commands that open other tools' chats in Grok
+   [skills]
+   disabled = ["resume-claude", "resume-codex", "resume-cursor"]
    ```
+
+   The last two sections stop Grok from picking up Claude data and other tools'
+   chats, which it does by default. Check with `grok inspect`: those entries show `[disabled]`. A
+   project's top-level `CLAUDE.md` is still read.
 
 3. **Grok Build.app** (the renamed Cursor editor) — reads neither variable. Run
    "Preferences: Open User Settings (JSON)" and add this to the machine-local
